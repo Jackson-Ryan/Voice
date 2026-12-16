@@ -142,6 +142,8 @@ android {
   }
 
   packaging {
+    // product: compressed libs save 2.8 MB of download in the four-ABI FOSS APK.
+    jniLibs.useLegacyPackaging = true
     with(resources.pickFirsts) {
       add("META-INF/atomicfu.kotlin_module")
       add("META-INF/core.kotlin_module")
