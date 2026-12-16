@@ -157,6 +157,7 @@
         <item quantity="other">%d ثانیه</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">اتصال به Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">اتصال به Google Drive</string>
     <string name="folder.add.action.file">افزودن یک فایل به‌جای پوشه</string>
     <string name="folder.add.action.folder">انتخاب پوشه</string>
     <string name="folder.add.help.answer.no_files">هنوز کتاب صوتی ندارم</string>
@@ -227,6 +228,37 @@
         <item quantity="one">%d فایل صوتی</item>
         <item quantity="other">%d فایل صوتی</item>
     </plurals>
+    <string name="google.drive.downloads.channel">دانلودهای Google Drive</string>
+    <string name="google.drive.folders.add">افزودن به کتابخانهٔ من</string>
+    <string name="google.drive.folders.empty">هیچ زیرپوشه‌ای اینجا نیست</string>
+    <string name="google.drive.folders.error.failed">بارگیری پوشه‌ها انجام نشد.</string>
+    <string name="google.drive.folders.error.unauthorized">نشست شما منقضی شده است. برای مرور پوشه‌ها دوباره وارد شوید.</string>
+    <string name="google.drive.folders.error.unreachable">فعلاً دسترسی به Google Drive ممکن نیست.</string>
+    <string name="google.drive.folders.my_drive">درایو من</string>
+    <string name="google.drive.folders.select_current">انتخاب «%s»</string>
+    <string name="google.drive.folders.selected">پوشه‌های انتخاب‌شده</string>
+    <string name="google.drive.folders.shared">اشتراک‌گذاری‌شده با من</string>
+    <string name="google.drive.folders.subtitle">Voice این پوشه‌ها و همهٔ زیرپوشه‌هایشان را برای کتاب‌های صوتی شما اسکن می‌کند.</string>
+    <string name="google.drive.folders.title">پوشه‌های کتاب صوتی خود را انتخاب کنید</string>
+    <string name="google.drive.login.action">ورود با Google</string>
+    <string name="google.drive.login.error.cancelled">ورود لغو شد.</string>
+    <string name="google.drive.login.error.failed">ورود با Google انجام نشد. لطفاً دوباره امتحان کنید.</string>
+    <string name="google.drive.login.error.network">دسترسی به Google ممکن نشد. اتصال خود را بررسی کنید و دوباره امتحان کنید.</string>
+    <string name="google.drive.login.error.other_account">این حساب Google دیگری است. برای تغییر حساب، اول از حساب خارج شوید.</string>
+    <string name="google.drive.login.not_configured">ورود با Google هنوز در این نسخه پیکربندی نشده است.</string>
+    <string name="google.drive.login.subtitle">کتاب‌های صوتی را مستقیم از پوشه‌های Drive خود پخش کنید یا برای گوش دادن آفلاین ذخیره‌شان کنید.</string>
+    <string name="google.drive.login.title">اتصال به Google Drive</string>
+    <string name="google.drive.settings.folders">پوشه‌های کتاب صوتی</string>
+    <string name="google.drive.settings.folders.choose">انتخاب پوشه‌ها</string>
+    <string name="google.drive.settings.folders.none">هنوز هیچ پوشه‌ای انتخاب نشده</string>
+    <string name="google.drive.settings.folders.save">ذخیرهٔ پوشه‌ها</string>
+    <string name="google.drive.settings.sync_now">همگام‌سازی اکنون</string>
+    <string name="google.drive.sign_out.message">کتاب‌های آن و دانلودهایشان از این دستگاه حذف می‌شوند. فایل‌های شما در Google Drive دست‌نخورده می‌مانند.</string>
+    <string name="google.drive.sign_out.title">از Google Drive خارج می‌شوید؟</string>
+    <string name="google.drive.status.connected">متصل به Google Drive</string>
+    <string name="google.drive.status.needs_login">Google Drive می‌خواهد دوباره وارد شوید</string>
+    <string name="google.drive.status.offline">فعلاً دسترسی به Google Drive ممکن نیست. کتاب‌های دانلودشده همچنان پخش می‌شوند.</string>
+    <string name="google.drive.status.syncing">در حال اسکن پوشه‌های Drive…</string>
     <string name="history.empty.message">پخش‌ها، توقف‌ها و پرش‌ها اینجا نمایش داده می‌شوند تا همیشه بتوانید راه برگشت را پیدا کنید.</string>
     <string name="history.empty.title">هنوز چیزی اینجا نیست</string>
     <string name="history.event.bookmark_jump">رفتن به نشانه</string>
@@ -463,8 +495,12 @@
     <string name="playback.book_progress.remaining_at_speed">%1$s باقی‌مانده با سرعت %2$s</string>
     <string name="playback.chapter.counter">فصل %1$d از %2$d</string>
     <string name="playback.chapter.current.content_description">فصل فعلی</string>
+    <string name="playback.chapter.edit_roles">برچسب‌گذاری فصل‌ها</string>
     <string name="playback.chapter.next">تراک بعدی</string>
     <string name="playback.chapter.previous">تراک قبلی</string>
+    <string name="playback.chapter.role.chapter">فصل</string>
+    <string name="playback.chapter.role.credits">عوامل</string>
+    <string name="playback.chapter.role.intro">مقدمه</string>
     <string name="playback.chapter.unnamed">فصل %1$d</string>
     <string name="playback.chapters.title">فصل‌ها</string>
     <string name="playback.jump_back">بازگشت به %1$s</string>
@@ -549,6 +585,7 @@
     <string name="settings.auto_sleep_timer.title">تایمر خواب خودکار</string>
     <string name="settings.library.audiobookshelf.summary">کتاب‌های سرور خودتان را آنلاین پخش کنید</string>
     <string name="settings.library.folders.summary">مدیریت پوشه‌هایی که برای کتاب‌های صوتی اسکن می‌شوند</string>
+    <string name="settings.library.google_drive.summary">کتاب‌های صوتی را از پوشه‌های Drive خود آنلاین پخش کنید</string>
     <string name="settings.library.layout.grid">شبکه</string>
     <string name="settings.library.layout.list">فهرست</string>
     <string name="settings.library.title">کتابخانه</string>

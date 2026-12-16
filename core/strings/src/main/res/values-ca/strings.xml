@@ -163,6 +163,7 @@
         <item quantity="other">%d segons</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Connecta Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">Connecta Google Drive</string>
     <string name="folder.add.action.file">O afegeix un sol fitxer</string>
     <string name="folder.add.action.folder">Tria una carpeta</string>
     <string name="folder.add.help.answer.no_files">Encara no en tinc</string>
@@ -242,6 +243,37 @@
         <item quantity="many">%d fitxers d\'àudio</item>
         <item quantity="other">%d fitxers d\'àudio</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Baixades de Google Drive</string>
+    <string name="google.drive.folders.add">Afegeix a la meva biblioteca</string>
+    <string name="google.drive.folders.empty">Aquí no hi ha subcarpetes</string>
+    <string name="google.drive.folders.error.failed">No s\'han pogut carregar les carpetes.</string>
+    <string name="google.drive.folders.error.unauthorized">La vostra sessió ha caducat. Torneu a iniciar la sessió per explorar carpetes.</string>
+    <string name="google.drive.folders.error.unreachable">Ara no es pot accedir a Google Drive.</string>
+    <string name="google.drive.folders.my_drive">La meva unitat</string>
+    <string name="google.drive.folders.select_current">Selecciona «%s»</string>
+    <string name="google.drive.folders.selected">Carpetes seleccionades</string>
+    <string name="google.drive.folders.shared">Compartits amb mi</string>
+    <string name="google.drive.folders.subtitle">Voice cerca els vostres audiollibres en aquestes carpetes i en totes les subcarpetes.</string>
+    <string name="google.drive.folders.title">Trieu les vostres carpetes d\'audiollibres</string>
+    <string name="google.drive.login.action">Inicia la sessió amb Google</string>
+    <string name="google.drive.login.error.cancelled">S\'ha cancel·lat l\'inici de sessió.</string>
+    <string name="google.drive.login.error.failed">No s\'ha pogut iniciar la sessió amb Google. Torneu-ho a provar.</string>
+    <string name="google.drive.login.error.network">No s\'ha pogut contactar amb Google. Comproveu la connexió i torneu-ho a provar.</string>
+    <string name="google.drive.login.error.other_account">Aquest és un altre compte de Google. Per canviar de compte, primer tanqueu la sessió.</string>
+    <string name="google.drive.login.not_configured">L\'inici de sessió amb Google encara no està configurat en aquesta compilació.</string>
+    <string name="google.drive.login.subtitle">Escolteu audiollibres directament des de les vostres carpetes de Drive, o deseu-los per escoltar-los sense connexió.</string>
+    <string name="google.drive.login.title">Connecta Google Drive</string>
+    <string name="google.drive.settings.folders">Carpetes d\'audiollibres</string>
+    <string name="google.drive.settings.folders.choose">Tria carpetes</string>
+    <string name="google.drive.settings.folders.none">Encara no hi ha cap carpeta seleccionada</string>
+    <string name="google.drive.settings.folders.save">Desa les carpetes</string>
+    <string name="google.drive.settings.sync_now">Sincronitza ara</string>
+    <string name="google.drive.sign_out.message">Els seus llibres i les seves baixades se suprimiran d\'aquest dispositiu. Els vostres fitxers a Google Drive quedaran intactes.</string>
+    <string name="google.drive.sign_out.title">Voleu tancar la sessió de Google Drive?</string>
+    <string name="google.drive.status.connected">Connectat a Google Drive</string>
+    <string name="google.drive.status.needs_login">Google Drive us demana que torneu a iniciar la sessió</string>
+    <string name="google.drive.status.offline">Ara no es pot accedir a Google Drive. Els llibres baixats encara es poden escoltar.</string>
+    <string name="google.drive.status.syncing">S\'estan escanejant les carpetes de Drive…</string>
     <string name="history.empty.message">Les reproduccions, pauses i salts apareixen aquí, perquè sempre pugueu tornar on éreu.</string>
     <string name="history.empty.title">Encara no hi ha res</string>
     <string name="history.event.bookmark_jump">Salt a un punt de llibre</string>
@@ -495,8 +527,12 @@
     <string name="playback.book_progress.remaining_at_speed">Queden %1$s a %2$s</string>
     <string name="playback.chapter.counter">Capítol %1$d de %2$d</string>
     <string name="playback.chapter.current.content_description">Capítol actual</string>
+    <string name="playback.chapter.edit_roles">Etiqueta els capítols</string>
     <string name="playback.chapter.next">Pista següent</string>
     <string name="playback.chapter.previous">Pista anterior</string>
+    <string name="playback.chapter.role.chapter">Capítol</string>
+    <string name="playback.chapter.role.credits">Crèdits</string>
+    <string name="playback.chapter.role.intro">Intro</string>
     <string name="playback.chapter.unnamed">Capítol %1$d</string>
     <string name="playback.chapters.title">Capítols</string>
     <string name="playback.jump_back">Torna a %1$s</string>
@@ -585,6 +621,7 @@
     <string name="settings.auto_sleep_timer.title">Temporitzador de repòs automàtic</string>
     <string name="settings.library.audiobookshelf.summary">Escolteu els llibres del vostre propi servidor</string>
     <string name="settings.library.folders.summary">Gestiona les carpetes on es cerquen audiollibres</string>
+    <string name="settings.library.google_drive.summary">Escolteu audiollibres des de les vostres carpetes de Drive</string>
     <string name="settings.library.layout.grid">Quadrícula</string>
     <string name="settings.library.layout.list">Llista</string>
     <string name="settings.library.title">Biblioteca</string>

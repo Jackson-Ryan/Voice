@@ -1,6 +1,7 @@
 package voice.core.playback.di
 
 import android.content.Context
+import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -9,12 +10,14 @@ import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaLibraryService
+import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
@@ -23,6 +26,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import voice.core.data.AUDIOBOOKSHELF_SCHEME
+import voice.core.data.GOOGLE_DRIVE_SCHEME
 import voice.core.logging.api.Logger
 import voice.core.playback.Media3AudioOffloadFeatureFlag
 import voice.core.playback.history.AutomaticPauseRecorder
@@ -42,6 +46,18 @@ import voice.core.playback.stats.ListeningSessionRecorder
 import voice.core.strings.R as StringsR
 
 @BindingContainer
+@ContributesTo(AppScope::class)
+object RemoteMediaDataSourceModule {
+
+  @Provides
+  @SingleIn(AppScope::class)
+  @RemoteMediaDataSource
+  fun remoteDataSourceFactory(
+    @RemoteMediaDataSource factories: Set<Pair<String, DataSource.Factory>>,
+  ): DataSource.Factory = SchemeRoutingDataSourceFactory(factories.toMap())
+}
+
+@BindingContainer
 @ContributesTo(PlaybackScope::class)
 object PlaybackModule {
 
@@ -53,7 +69,11 @@ object PlaybackModule {
   ): MediaSource.Factory {
     // platform: schemes the default data source doesn't know, like the ids of server books, go to
     // the remote one
-    val dataSourceFactory = DefaultDataSource.Factory(context, remoteDataSourceFactory)
+    val dataSourceFactory =
+      DefaultDataSource.Factory(
+        context,
+        remoteDataSourceFactory,
+      )
     val extractorsFactory = DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
     return DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
   }
@@ -117,12 +137,18 @@ object PlaybackModule {
               mediaItem: MediaItem?,
               reason: Int,
             ) {
-              val streams = mediaItem?.localConfiguration?.uri?.scheme == AUDIOBOOKSHELF_SCHEME
+              val scheme = mediaItem?.localConfiguration?.uri?.scheme
+              val streams = scheme == AUDIOBOOKSHELF_SCHEME || scheme == GOOGLE_DRIVE_SCHEME
               player.setWakeMode(if (streams) C.WAKE_MODE_NETWORK else C.WAKE_MODE_LOCAL)
             }
 
             override fun onPlayerError(error: PlaybackException) {
               Logger.w(error, "Playback failed: ${error.errorCodeName}")
+              val _ =
+                Log.w(
+                  "VoicePlayback",
+                  "Playback failed: ${error.errorCodeName} (${error.errorCode}), cause=${error.nonPiiCauseSummary()}",
+                )
             }
           },
         )
@@ -163,3 +189,14 @@ object PlaybackModule {
       .also { commandSourceResolver.session = it }
   }
 }
+
+private fun PlaybackException.nonPiiCauseSummary(): String {
+  val httpError =
+    generateSequence<Throwable>(this) { it.cause }
+      .take(6)
+      .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
+      .firstOrNull()
+  if (httpError != null) return "HTTP ${httpError.responseCode}"
+  return cause?.let { it::class.simpleName } ?: "none"
+}
+

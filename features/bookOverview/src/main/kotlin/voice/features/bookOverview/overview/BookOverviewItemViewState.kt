@@ -4,13 +4,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.flow.combine
 import voice.core.audiobookshelf.ServerDownloads
 import voice.core.audiobookshelf.ServerLibrary
-import voice.core.audiobookshelf.download.BookDownloadState
-import voice.core.audiobookshelf.download.WaitingFor
 import voice.core.data.Book
 import voice.core.data.BookId
+import voice.core.data.download.BookDownloadState
+import voice.core.data.download.WaitingFor
+import voice.core.data.isAudiobookshelf
+import voice.core.data.isGoogleDrive
 import voice.core.data.seriesLine
+import voice.core.googledrive.GoogleDriveDownloads
+import voice.core.googledrive.GoogleDriveLibrary
 import voice.core.logging.api.Logger
 import voice.core.ui.formatTime
 
@@ -50,27 +55,43 @@ internal fun BookDownloadState?.badge(): DownloadBadge? =
 @Immutable
 internal data class ServerBookStates(
   val unavailable: Set<BookId>,
-  val downloads: Map<BookId, BookDownloadState>?,
-)
+  val absDownloads: Map<BookId, BookDownloadState>?,
+  val driveDownloads: Map<BookId, BookDownloadState>?,
+) {
+  fun downloadFor(bookId: BookId): BookDownloadState? =
+    if (bookId.isGoogleDrive) driveDownloads?.get(bookId) else absDownloads?.get(bookId)
+
+  fun isReady(bookId: BookId): Boolean =
+    when {
+      bookId.isAudiobookshelf -> absDownloads != null
+      bookId.isGoogleDrive -> driveDownloads != null
+      else -> true
+    }
+}
 
 @Composable
 internal fun rememberServerBookStates(
   serverLibrary: ServerLibrary,
   serverDownloads: ServerDownloads,
+  googleDriveLibrary: GoogleDriveLibrary,
+  googleDriveDownloads: GoogleDriveDownloads,
 ): ServerBookStates {
   val unavailable = remember {
-    serverLibrary.unavailableBooks
+    combine(serverLibrary.unavailableBooks, googleDriveLibrary.unavailableBooks) { abs, drive ->
+      abs + drive
+    }
   }
     .collectAsState(initial = emptySet())
     .value
-  val downloads = remember { serverDownloads.states }.collectAsState(initial = null).value
-  return ServerBookStates(unavailable, downloads)
+  val absDownloads = remember { serverDownloads.states }.collectAsState(initial = null).value
+  val driveDownloads = remember { googleDriveDownloads.states }.collectAsState(initial = null).value
+  return ServerBookStates(unavailable, absDownloads, driveDownloads)
 }
 
 internal fun Book.toItemViewState(serverStates: ServerBookStates) =
   toItemViewState(
     unavailable = id in serverStates.unavailable,
-    download = serverStates.downloads?.get(id).badge(),
+    download = serverStates.downloadFor(id).badge(),
   )
 
 internal fun Book.toItemViewState(

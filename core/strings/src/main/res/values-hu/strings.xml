@@ -157,6 +157,7 @@
         <item quantity="other">%d másodperc</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Audiobookshelf csatlakoztatása</string>
+    <string name="folder.add.action.google_drive">Google Drive csatlakoztatása</string>
     <string name="folder.add.action.file">Inkább egyetlen fájl hozzáadása</string>
     <string name="folder.add.action.folder">Mappa kiválasztása</string>
     <string name="folder.add.help.answer.no_files">Még nincs hangoskönyvem</string>
@@ -227,6 +228,37 @@
         <item quantity="one">%d hangfájl</item>
         <item quantity="other">%d hangfájl</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Google Drive-letöltések</string>
+    <string name="google.drive.folders.add">Hozzáadás a könyvtárhoz</string>
+    <string name="google.drive.folders.empty">Nincsenek itt almappák</string>
+    <string name="google.drive.folders.error.failed">Nem sikerült betölteni a mappákat.</string>
+    <string name="google.drive.folders.error.unauthorized">A munkamenete lejárt. Jelentkezzen be újra a mappák böngészéséhez.</string>
+    <string name="google.drive.folders.error.unreachable">A Google Drive most nem érhető el.</string>
+    <string name="google.drive.folders.my_drive">Saját meghajtó</string>
+    <string name="google.drive.folders.select_current">„%s” kiválasztása</string>
+    <string name="google.drive.folders.selected">Kiválasztott mappák</string>
+    <string name="google.drive.folders.shared">Velem megosztva</string>
+    <string name="google.drive.folders.subtitle">A Voice ezekben a mappákban és minden almappájukban keresi a hangoskönyveit.</string>
+    <string name="google.drive.folders.title">Válassza ki a hangoskönyves mappáit</string>
+    <string name="google.drive.login.action">Bejelentkezés a Google-lal</string>
+    <string name="google.drive.login.error.cancelled">A bejelentkezés megszakadt.</string>
+    <string name="google.drive.login.error.failed">Nem sikerült bejelentkezni a Google-lal. Próbálja újra.</string>
+    <string name="google.drive.login.error.network">Nem sikerült elérni a Google-t. Ellenőrizze a kapcsolatot, és próbálja újra.</string>
+    <string name="google.drive.login.error.other_account">Ez egy másik Google-fiók. Fiókváltáshoz előbb jelentkezzen ki.</string>
+    <string name="google.drive.login.not_configured">A Google-bejelentkezés még nincs beállítva ebben a verzióban.</string>
+    <string name="google.drive.login.subtitle">Streameljen hangoskönyveket közvetlenül a Google Drive-mappáiból, vagy mentse le őket offline hallgatáshoz.</string>
+    <string name="google.drive.login.title">Google Drive csatlakoztatása</string>
+    <string name="google.drive.settings.folders">Hangoskönyv mappák</string>
+    <string name="google.drive.settings.folders.choose">Mappák kiválasztása</string>
+    <string name="google.drive.settings.folders.none">Még nincsenek kiválasztott mappák</string>
+    <string name="google.drive.settings.folders.save">Mappák mentése</string>
+    <string name="google.drive.settings.sync_now">Szinkronizálás most</string>
+    <string name="google.drive.sign_out.message">A könyvei és azok letöltései eltűnnek erről az eszközről. A Google Drive-on lévő fájljai érintetlenek maradnak.</string>
+    <string name="google.drive.sign_out.title">Kijelentkezik a Google Drive-ból?</string>
+    <string name="google.drive.status.connected">Csatlakozva a Google Drive-hoz</string>
+    <string name="google.drive.status.needs_login">A Google Drive újbóli bejelentkezést kér</string>
+    <string name="google.drive.status.offline">A Google Drive most nem érhető el. A letöltött könyvek továbbra is lejátszhatók.</string>
+    <string name="google.drive.status.syncing">Google Drive-mappák átvizsgálása…</string>
     <string name="history.empty.message">A lejátszások, szünetek és ugrások itt láthatók, így mindig visszatalál.</string>
     <string name="history.empty.title">Még nincs itt semmi</string>
     <string name="history.event.bookmark_jump">Ugrás könyvjelzőhöz</string>
@@ -463,8 +495,12 @@
     <string name="playback.book_progress.remaining_at_speed">%1$s van hátra %2$s sebességgel</string>
     <string name="playback.chapter.counter">Fejezet: %1$d / %2$d</string>
     <string name="playback.chapter.current.content_description">Jelenlegi fejezet</string>
+    <string name="playback.chapter.edit_roles">Fejezetek jelölése</string>
     <string name="playback.chapter.next">Következő hangfelvétel</string>
     <string name="playback.chapter.previous">Előző hangfelvétel</string>
+    <string name="playback.chapter.role.chapter">Fejezet</string>
+    <string name="playback.chapter.role.credits">Stáblista</string>
+    <string name="playback.chapter.role.intro">Bevezető</string>
     <string name="playback.chapter.unnamed">%1$d. fejezet</string>
     <string name="playback.chapters.title">Fejezetek</string>
     <string name="playback.jump_back">Vissza ide: %1$s</string>
@@ -549,6 +585,7 @@
     <string name="settings.auto_sleep_timer.title">Automatikus alvásidőzítő</string>
     <string name="settings.library.audiobookshelf.summary">Könyvek streamelése a saját szerveréről</string>
     <string name="settings.library.folders.summary">A hangoskönyvek keresésére használt mappák kezelése</string>
+    <string name="settings.library.google_drive.summary">Hangoskönyvek streamelése a Google Drive-mappáiból</string>
     <string name="settings.library.layout.grid">Rács</string>
     <string name="settings.library.layout.list">Lista</string>
     <string name="settings.library.title">Könyvtár</string>

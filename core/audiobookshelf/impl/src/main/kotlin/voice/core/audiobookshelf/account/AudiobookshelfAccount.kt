@@ -19,7 +19,7 @@ import voice.core.audiobookshelf.login.LibrariesPreviews
 import voice.core.audiobookshelf.login.serverName
 import voice.core.audiobookshelf.sync.AudiobookshelfSync
 import voice.core.audiobookshelf.sync.ProgressSync
-import voice.core.data.isRemote
+import voice.core.data.isAudiobookshelf
 import voice.core.data.repo.BookContentRepo
 import voice.core.data.store.CurrentBookStore
 import voice.core.playback.PlayerController
@@ -65,12 +65,12 @@ internal constructor(
     // the books back
     accountStore.updateData { null }
     sync.cancel()
-    if (currentBookStore.data.first()?.isRemote == true) {
+    if (currentBookStore.data.first()?.isAudiobookshelf == true) {
       playerController.pause()
       currentBookStore.updateData { null }
     }
     downloads.removeAll()
-    val remoteBooks = contentRepo.all().filter { it.id.isRemote }
+    val remoteBooks = contentRepo.all().filter { it.id.isAudiobookshelf }
     remoteBooks.forEach { contentRepo.put(it.copy(isActive = false)) }
     progressSync.forget(remoteBooks.map { it.id }.toSet())
     sync.onSignedOut()

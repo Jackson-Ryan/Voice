@@ -157,6 +157,7 @@
         <item quantity="other">%d sekunder</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Tilslut Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">Tilslut Google Drive</string>
     <string name="folder.add.action.file">Tilføj en enkelt fil i stedet</string>
     <string name="folder.add.action.folder">Vælg en mappe</string>
     <string name="folder.add.help.answer.no_files">Ingen lydbøger endnu</string>
@@ -227,6 +228,37 @@
         <item quantity="one">%d lydfil</item>
         <item quantity="other">%d lydfiler</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Google Drive-downloads</string>
+    <string name="google.drive.folders.add">Tilføj til mit bibliotek</string>
+    <string name="google.drive.folders.empty">Ingen undermapper her</string>
+    <string name="google.drive.folders.error.failed">Kunne ikke indlæse mapper.</string>
+    <string name="google.drive.folders.error.unauthorized">Din session er udløbet. Log ind igen for at gennemse mapper.</string>
+    <string name="google.drive.folders.error.unreachable">Kan ikke få kontakt til Google Drive lige nu.</string>
+    <string name="google.drive.folders.my_drive">Mit drev</string>
+    <string name="google.drive.folders.select_current">Vælg »%s«</string>
+    <string name="google.drive.folders.selected">Valgte mapper</string>
+    <string name="google.drive.folders.shared">Delt med mig</string>
+    <string name="google.drive.folders.subtitle">Voice gennemsøger disse mapper og alle undermapper efter dine lydbøger.</string>
+    <string name="google.drive.folders.title">Vælg dine lydbogsmapper</string>
+    <string name="google.drive.login.action">Log ind med Google</string>
+    <string name="google.drive.login.error.cancelled">Login blev annulleret.</string>
+    <string name="google.drive.login.error.failed">Kunne ikke logge ind med Google. Prøv igen.</string>
+    <string name="google.drive.login.error.network">Kunne ikke få kontakt til Google. Tjek din forbindelse og prøv igen.</string>
+    <string name="google.drive.login.error.other_account">Det er en anden Google-konto. Log ud først for at skifte konto.</string>
+    <string name="google.drive.login.not_configured">Google-login er ikke konfigureret i denne version endnu.</string>
+    <string name="google.drive.login.subtitle">Stream lydbøger direkte fra dine Drive-mapper, eller gem dem, så du kan lytte offline.</string>
+    <string name="google.drive.login.title">Tilslut Google Drive</string>
+    <string name="google.drive.settings.folders">Lydbogsmapper</string>
+    <string name="google.drive.settings.folders.choose">Vælg mapper</string>
+    <string name="google.drive.settings.folders.none">Ingen mapper valgt endnu</string>
+    <string name="google.drive.settings.folders.save">Gem mapper</string>
+    <string name="google.drive.settings.sync_now">Synkroniser nu</string>
+    <string name="google.drive.sign_out.message">Bøgerne og deres downloads forsvinder fra denne enhed. Dine filer i Google Drive forbliver urørte.</string>
+    <string name="google.drive.sign_out.title">Log ud af Google Drive?</string>
+    <string name="google.drive.status.connected">Forbundet til Google Drive</string>
+    <string name="google.drive.status.needs_login">Google Drive vil have dig til at logge ind igen</string>
+    <string name="google.drive.status.offline">Kan ikke få kontakt til Google Drive lige nu. Downloadede bøger kan stadig afspilles.</string>
+    <string name="google.drive.status.syncing">Gennemsøger Drive-mapper…</string>
     <string name="history.empty.message">Afspilninger, pauser og spring vises her, så du altid kan finde tilbage.</string>
     <string name="history.empty.title">Intet her endnu</string>
     <string name="history.event.bookmark_jump">Gik til et bogmærke</string>
@@ -463,8 +495,12 @@
     <string name="playback.book_progress.remaining_at_speed">%1$s tilbage ved %2$s</string>
     <string name="playback.chapter.counter">Kapitel %1$d af %2$d</string>
     <string name="playback.chapter.current.content_description">Aktuelt kapitel</string>
+    <string name="playback.chapter.edit_roles">Mærk kapitler</string>
     <string name="playback.chapter.next">Næste nummer</string>
     <string name="playback.chapter.previous">Forrige nummer</string>
+    <string name="playback.chapter.role.chapter">Kapitel</string>
+    <string name="playback.chapter.role.credits">Medvirkende</string>
+    <string name="playback.chapter.role.intro">Intro</string>
     <string name="playback.chapter.unnamed">Kapitel %1$d</string>
     <string name="playback.chapters.title">Kapitler</string>
     <string name="playback.jump_back">Tilbage til %1$s</string>
@@ -549,6 +585,7 @@
     <string name="settings.auto_sleep_timer.title">Automatisk sleep-timer</string>
     <string name="settings.library.audiobookshelf.summary">Stream bøgerne på din egen server</string>
     <string name="settings.library.folders.summary">Administrer mapper, der søges efter lydbøger i</string>
+    <string name="settings.library.google_drive.summary">Stream lydbøger fra dine Drive-mapper</string>
     <string name="settings.library.layout.grid">Gitter</string>
     <string name="settings.library.layout.list">Liste</string>
     <string name="settings.library.title">Bibliotek</string>

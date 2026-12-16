@@ -14,6 +14,7 @@ dependencies {
 
   implementation(libs.slf4j.noop)
   implementation(libs.jebml)
+  api(libs.media3.exoplayer)
   implementation(libs.media3.inspector)
   implementation(libs.coroutines.guava)
 

@@ -2,7 +2,6 @@ package voice.core.scanner
 
 import android.content.Context
 import android.net.Uri
-import androidx.media3.common.FileTypes
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.source.TrackGroupArray
 import androidx.media3.extractor.metadata.flac.PictureFrame
@@ -42,41 +41,15 @@ internal class CoverExtractor(
     input: Uri,
     outputFile: File,
   ): Boolean? {
-    val fileType = FileTypes.inferFileTypeFromUri(input)
-    val extension =
-      (input.path ?: "").substringAfterLast(delimiter = ".", missingDelimiterValue = "").lowercase()
-    if (fileType == FileTypes.MATROSKA || extension == "mka" || extension == "mkv") {
+    val extension = inferAudioExtension(input.path ?: "")
+    if (isMatroskaAudio(input, extension)) {
       return matroskaCoverExtractor.extract(input, outputFile)
     }
 
     val trackGroups = retrieveMetadata(input) ?: return null
-
-    repeat(trackGroups.length) { trackGroupIndex ->
-      val trackGroup = trackGroups[trackGroupIndex]
-      repeat(trackGroup.length) { formatIndex ->
-        val format = trackGroup.getFormat(formatIndex)
-        val metadata = format.metadata
-        if (metadata != null) {
-          repeat(metadata.length()) { metadataIndex ->
-            when (val entry = metadata.get(metadataIndex)) {
-              is ApicFrame -> {
-                outputFile.outputStream().use { output ->
-                  output.write(entry.pictureData)
-                }
-                return true
-              }
-              is PictureFrame -> {
-                outputFile.outputStream().use { output ->
-                  output.write(entry.pictureData)
-                }
-                return true
-              }
-            }
-          }
-        }
-      }
-    }
-    return false
+    val pictureData = extractPictureData(trackGroups) ?: return false
+    outputFile.writeBytes(pictureData)
+    return true
   }
 
   private suspend fun retrieveMetadata(uri: Uri): TrackGroupArray? {
@@ -90,4 +63,20 @@ internal class CoverExtractor(
       null
     }
   }
+}
+
+internal fun extractPictureData(trackGroups: TrackGroupArray): ByteArray? {
+  for (trackGroupIndex in 0 until trackGroups.length) {
+    val trackGroup = trackGroups[trackGroupIndex]
+    for (formatIndex in 0 until trackGroup.length) {
+      val metadata = trackGroup.getFormat(formatIndex).metadata ?: continue
+      for (metadataIndex in 0 until metadata.length()) {
+        when (val entry = metadata.get(metadataIndex)) {
+          is ApicFrame -> return entry.pictureData
+          is PictureFrame -> return entry.pictureData
+        }
+      }
+    }
+  }
+  return null
 }

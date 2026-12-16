@@ -157,6 +157,7 @@
         <item quantity="other">%d Sekunden</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Audiobookshelf verbinden</string>
+    <string name="folder.add.action.google_drive">Google Drive verbinden</string>
     <string name="folder.add.action.file">Stattdessen eine einzelne Datei hinzufügen</string>
     <string name="folder.add.action.folder">Ordner auswählen</string>
     <string name="folder.add.help.answer.no_files">Noch keine Hörbücher</string>
@@ -227,6 +228,37 @@
         <item quantity="one">%d Audiodatei</item>
         <item quantity="other">%d Audiodateien</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Google Drive-Downloads</string>
+    <string name="google.drive.folders.add">Zur Bibliothek hinzufügen</string>
+    <string name="google.drive.folders.empty">Hier gibt es keine Unterordner</string>
+    <string name="google.drive.folders.error.failed">Ordner konnten nicht geladen werden.</string>
+    <string name="google.drive.folders.error.unauthorized">Deine Sitzung ist abgelaufen. Melde Dich erneut an, um Ordner zu durchsuchen.</string>
+    <string name="google.drive.folders.error.unreachable">Google Drive ist gerade nicht erreichbar.</string>
+    <string name="google.drive.folders.my_drive">Meine Ablage</string>
+    <string name="google.drive.folders.select_current">„%s“ auswählen</string>
+    <string name="google.drive.folders.selected">Ausgewählte Ordner</string>
+    <string name="google.drive.folders.shared">Für mich freigegeben</string>
+    <string name="google.drive.folders.subtitle">Voice durchsucht diese Ordner und alle Unterordner nach Deinen Hörbüchern.</string>
+    <string name="google.drive.folders.title">Wähle Deine Hörbuch-Ordner</string>
+    <string name="google.drive.login.action">Mit Google anmelden</string>
+    <string name="google.drive.login.error.cancelled">Die Anmeldung wurde abgebrochen.</string>
+    <string name="google.drive.login.error.failed">Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es noch einmal.</string>
+    <string name="google.drive.login.error.network">Google ist nicht erreichbar. Prüfe Deine Verbindung und versuche es noch einmal.</string>
+    <string name="google.drive.login.error.other_account">Das ist ein anderes Google-Konto. Um das Konto zu wechseln, melde Dich zuerst ab.</string>
+    <string name="google.drive.login.not_configured">Die Google-Anmeldung ist in diesem Build noch nicht eingerichtet.</string>
+    <string name="google.drive.login.subtitle">Streame Hörbücher direkt aus Deinen Drive-Ordnern oder speichere sie zum Offline-Hören.</string>
+    <string name="google.drive.login.title">Google Drive verbinden</string>
+    <string name="google.drive.settings.folders">Hörbuch-Ordner</string>
+    <string name="google.drive.settings.folders.choose">Ordner auswählen</string>
+    <string name="google.drive.settings.folders.none">Noch keine Ordner ausgewählt</string>
+    <string name="google.drive.settings.folders.save">Ordner speichern</string>
+    <string name="google.drive.settings.sync_now">Jetzt synchronisieren</string>
+    <string name="google.drive.sign_out.message">Die Bücher und ihre Downloads verschwinden von diesem Gerät. Deine Dateien in Google Drive bleiben unberührt.</string>
+    <string name="google.drive.sign_out.title">Von Google Drive abmelden?</string>
+    <string name="google.drive.status.connected">Mit Google Drive verbunden</string>
+    <string name="google.drive.status.needs_login">Google Drive möchte, dass Du Dich erneut anmeldest</string>
+    <string name="google.drive.status.offline">Google Drive ist gerade nicht erreichbar. Heruntergeladene Bücher kannst Du trotzdem hören.</string>
+    <string name="google.drive.status.syncing">Drive-Ordner werden durchsucht…</string>
     <string name="history.empty.message">Wiedergaben, Pausen und Sprünge erscheinen hier, damit Du immer zurückfindest.</string>
     <string name="history.empty.title">Noch nichts da</string>
     <string name="history.event.bookmark_jump">Zu Lesezeichen gesprungen</string>
@@ -463,8 +495,12 @@
     <string name="playback.book_progress.remaining_at_speed">Noch %1$s bei %2$s</string>
     <string name="playback.chapter.counter">Kapitel %1$d von %2$d</string>
     <string name="playback.chapter.current.content_description">Aktuelles Kapitel</string>
+    <string name="playback.chapter.edit_roles">Kapitel markieren</string>
     <string name="playback.chapter.next">Nächster Titel</string>
     <string name="playback.chapter.previous">Vorheriger Titel</string>
+    <string name="playback.chapter.role.chapter">Kapitel</string>
+    <string name="playback.chapter.role.credits">Abspann</string>
+    <string name="playback.chapter.role.intro">Intro</string>
     <string name="playback.chapter.unnamed">Kapitel %1$d</string>
     <string name="playback.chapters.title">Kapitel</string>
     <string name="playback.jump_back">Zurück zu %1$s</string>
@@ -549,6 +585,7 @@
     <string name="settings.auto_sleep_timer.title">Automatischer Einschlaf-Timer</string>
     <string name="settings.library.audiobookshelf.summary">Bücher von Deinem eigenen Server streamen</string>
     <string name="settings.library.folders.summary">Ordner verwalten, die nach Hörbüchern durchsucht werden sollen</string>
+    <string name="settings.library.google_drive.summary">Hörbücher aus Deinen Drive-Ordnern streamen</string>
     <string name="settings.library.layout.grid">Raster</string>
     <string name="settings.library.layout.list">Liste</string>
     <string name="settings.library.title">Bibliothek</string>

@@ -1,4 +1,4 @@
-package voice.core.audiobookshelf.download
+package voice.core.data.download
 
 import voice.core.data.Book
 

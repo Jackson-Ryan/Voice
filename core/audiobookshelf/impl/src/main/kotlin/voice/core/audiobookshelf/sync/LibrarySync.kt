@@ -16,7 +16,7 @@ import voice.core.data.Book
 import voice.core.data.BookContent
 import voice.core.data.Chapter
 import voice.core.data.CustomMetadata
-import voice.core.data.isRemote
+import voice.core.data.isAudiobookshelf
 import voice.core.data.repo.BookContentRepo
 import voice.core.data.repo.BookRepository
 import voice.core.data.repo.BookmarkRepo
@@ -50,7 +50,7 @@ internal class LibrarySync(
     val flagged =
       books.filter { it.isMissing || it.isInvalid }.map { AudiobookshelfIds.bookId(it.id) }.toSet()
 
-    val stored = contentRepo.all().filter { it.id.isRemote }.associateBy { it.id }
+    val stored = contentRepo.all().filter { it.id.isAudiobookshelf }.associateBy { it.id }
 
     val changed = items.filter { item ->
       val content = stored[AudiobookshelfIds.bookId(item.id)] ?: return@filter true
@@ -82,7 +82,7 @@ internal class LibrarySync(
 
     val onServer = items.map { AudiobookshelfIds.bookId(it.id) }.toSet()
     val libraryOf = books.associate { AudiobookshelfIds.bookId(it.id) to it.libraryId }
-    val remote = contentRepo.all().filter { it.id.isRemote }
+    val remote = contentRepo.all().filter { it.id.isAudiobookshelf }
     // compat: a backup leaves out the cover files of older versions, the cover then loads from the
     // server
     val missingCovers = remote.filter { it.metadata.cover?.exists() == false }.map { it.id }.toSet()

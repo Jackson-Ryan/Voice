@@ -16,6 +16,7 @@ dependencies {
   implementation(libs.coroutines.guava)
 
   implementation(libs.media3.exoplayer)
+  implementation(libs.media3.ffmpeg.decoder)
   implementation(libs.media3.session)
 
   testImplementation(libs.media3.testUtils.core)

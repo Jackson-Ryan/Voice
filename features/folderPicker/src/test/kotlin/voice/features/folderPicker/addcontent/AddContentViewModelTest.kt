@@ -14,6 +14,7 @@ import voice.core.analytics.api.Analytics
 import voice.core.common.DispatcherProvider
 import voice.core.data.folders.AudiobookFolders
 import voice.core.data.folders.FolderType
+import voice.core.googledrive.GoogleDriveAccount
 import voice.features.folderPicker.findBooks.FindBooksExperiment
 import voice.features.folderPicker.folderPicker.FileTypeSelection
 import voice.navigation.Destination
@@ -26,6 +27,10 @@ class AddContentViewModelTest {
   private val navigator = mockk<Navigator>(relaxUnitFun = true)
   private val audiobookFolders = mockk<AudiobookFolders>(relaxUnitFun = true)
   private val findBooksExperiment = mockk<FindBooksExperiment>(relaxUnitFun = true)
+  private val googleDriveAccount =
+    mockk<GoogleDriveAccount>(relaxUnitFun = true) {
+      coEvery { isConnected() } returns false
+    }
   private val uri = mockk<Uri>()
 
   @Test
@@ -77,11 +82,25 @@ class AddContentViewModelTest {
     verify { navigator.goTo(destination) }
   }
 
+  @Test
+  fun `connectGoogleDrive opens login when disconnected and settings when connected`() = runTest {
+    val vm = viewModel()
+    vm.connectGoogleDrive()
+    runCurrent()
+    verify { navigator.goTo(Destination.GoogleDriveLogin(Origin.Onboarding)) }
+
+    coEvery { googleDriveAccount.isConnected() } returns true
+    vm.connectGoogleDrive()
+    runCurrent()
+    verify { navigator.goTo(Destination.GoogleDriveSettings) }
+  }
+
   private fun TestScope.viewModel() =
     AddContentViewModel(
       audiobookFolders = audiobookFolders,
       navigator = navigator,
       serverAccount = mockk(),
+      googleDriveAccount = googleDriveAccount,
       analytics = analytics,
       findBooksExperiment = findBooksExperiment,
       dispatcherProvider = DispatcherProvider(coroutineContext, coroutineContext, coroutineContext),

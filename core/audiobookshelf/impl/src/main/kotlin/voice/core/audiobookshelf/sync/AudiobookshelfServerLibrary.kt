@@ -15,9 +15,9 @@ import voice.core.audiobookshelf.ServerLibrary
 import voice.core.audiobookshelf.ServerReachability
 import voice.core.audiobookshelf.account.AccountStore
 import voice.core.audiobookshelf.download.AudiobookshelfDownloads
-import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.data.BookId
-import voice.core.data.isRemote
+import voice.core.data.download.BookDownloadState
+import voice.core.data.isAudiobookshelf
 import voice.core.data.repo.BookRepository
 
 @ContributesBinding(AppScope::class)
@@ -43,7 +43,9 @@ internal constructor(
       ) { reachability, downloadStates, books ->
         if (reachability != ServerReachability.Unreachable) return@combine emptySet()
         books
-          .filter { it.id.isRemote && downloadStates[it.id] !is BookDownloadState.Downloaded }
+          .filter {
+            it.id.isAudiobookshelf && downloadStates[it.id] !is BookDownloadState.Downloaded
+          }
           .map { it.id }
           .toSet()
       }

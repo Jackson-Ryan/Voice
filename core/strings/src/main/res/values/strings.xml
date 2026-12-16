@@ -270,6 +270,8 @@
     </plurals>
     <!-- Action on the add audiobooks screen that connects an Audiobookshelf server instead of picking a folder. Audiobookshelf is a product name. -->
     <string name="folder.add.action.audiobookshelf">Connect Audiobookshelf</string>
+    <!-- Action on the add audiobooks screen that connects Google Drive instead of picking a local folder. -->
+    <string name="folder.add.action.google_drive">Connect Google Drive</string>
     <!-- Text button on the add content screen for adding one audio file instead of a folder. -->
     <string name="folder.add.action.file">Add a single file instead</string>
     <!-- Main button on the add content screen that opens the system folder picker. Also shown when a picked folder has no audio files. -->
@@ -383,6 +385,70 @@
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+    <!-- Name of the notification channel for books that download from Google Drive. -->
+    <string name="google.drive.downloads.channel">Google Drive downloads</string>
+    <!-- Primary button after picking Google Drive folders to add their audiobooks to the library. -->
+    <string name="google.drive.folders.add">Add to my library</string>
+    <!-- Shown inside a Google Drive folder that has no subfolders. -->
+    <string name="google.drive.folders.empty">No subfolders here</string>
+    <!-- Error shown when loading Google Drive folders fails for an unknown reason. -->
+    <string name="google.drive.folders.error.failed">Could not load folders.</string>
+    <!-- Error shown when Google Drive rejects folder access because the sign-in expired. -->
+    <string name="google.drive.folders.error.unauthorized">Your session expired. Sign in again to browse folders.</string>
+    <!-- Error shown when Google Drive cannot be reached while browsing folders. -->
+    <string name="google.drive.folders.error.unreachable">Can\'t reach Google Drive right now.</string>
+    <!-- Tab chip in the Google Drive folder picker for the listener's own Drive root ("My Drive" in Google Drive). -->
+    <string name="google.drive.folders.my_drive">My Drive</string>
+    <!-- Row inside a Google Drive subfolder that lets the listener select the folder they currently have open. %s is the folder name. -->
+    <string name="google.drive.folders.select_current">Select “%s”</string>
+    <!-- Heading above the chips showing which Google Drive folders are currently selected. -->
+    <string name="google.drive.folders.selected">Selected folders</string>
+    <!-- Tab chip in the Google Drive folder picker for folders shared with the listener ("Shared with me" in Google Drive). -->
+    <string name="google.drive.folders.shared">Shared with me</string>
+    <!-- Subtitle on the screen where the listener picks Google Drive folders for their audiobooks. -->
+    <string name="google.drive.folders.subtitle">Voice scans these folders and all subfolders for your audiobooks.</string>
+    <!-- Title on the screen where the listener picks Google Drive folders for their audiobooks. -->
+    <string name="google.drive.folders.title">Choose your audiobook folders</string>
+    <!-- Primary button on the Google Drive sign-in screen. -->
+    <string name="google.drive.login.action">Sign in with Google</string>
+    <!-- Error shown when the listener cancels Google sign-in before finishing. -->
+    <string name="google.drive.login.error.cancelled">Sign-in was cancelled.</string>
+    <!-- Error shown when Google sign-in fails. -->
+    <string name="google.drive.login.error.failed">Could not sign in with Google. Please try again.</string>
+    <!-- Error shown when Google sign-in fails because of a network problem. -->
+    <string name="google.drive.login.error.network">Could not reach Google. Check your connection and try again.</string>
+    <!-- Error shown when renewing an expired Google Drive sign-in with a different Google account. -->
+    <string name="google.drive.login.error.other_account">That\'s another Google account. To switch accounts, sign out first.</string>
+    <!-- Message shown when the app was built without a Google OAuth client ID. -->
+    <string name="google.drive.login.not_configured">Google sign-in is not configured in this build yet.</string>
+    <!-- Subtitle on the Google Drive sign-in screen explaining streaming and offline downloads. -->
+    <string name="google.drive.login.subtitle">Stream audiobooks straight from your Drive folders, or save them for offline listening.</string>
+    <!-- Title on the Google Drive sign-in screen. -->
+    <string name="google.drive.login.title">Connect Google Drive</string>
+    <!-- Section heading in Google Drive settings for the chosen audiobook folders. -->
+    <string name="google.drive.settings.folders">Audiobook folders</string>
+    <!-- Button in Google Drive settings to open the folder picker sheet. -->
+    <string name="google.drive.settings.folders.choose">Choose folders</string>
+    <!-- Shown in Google Drive settings when no Drive folders are chosen yet. -->
+    <string name="google.drive.settings.folders.none">No folders selected yet</string>
+    <!-- Button in the Google Drive folder picker sheet to save the selected folders. -->
+    <string name="google.drive.settings.folders.save">Save folders</string>
+    <!-- Action button in Google Drive settings to scan folders again right away. -->
+    <string name="google.drive.settings.sync_now">Sync now</string>
+    <!-- Message in the sheet that confirms signing out of Google Drive: books and downloads leave the device, Drive files stay untouched. -->
+    <string name="google.drive.sign_out.message">Its books and their downloads leave this device. Your files in Google Drive stay untouched.</string>
+    <!-- Title of the sheet that confirms signing out of Google Drive. -->
+    <string name="google.drive.sign_out.title">Sign out of Google Drive?</string>
+    <!-- Status line in Google Drive settings when the account is connected. -->
+    <string name="google.drive.status.connected">Connected to Google Drive</string>
+    <!-- Status line in Google Drive settings when the Google sign-in expired or was revoked. -->
+    <string name="google.drive.status.needs_login">Google Drive wants you to sign in again</string>
+    <!-- Status line in Google Drive settings when Google Drive cannot be reached right now. -->
+    <string name="google.drive.status.offline">Can\'t reach Google Drive right now. Downloaded books still play.</string>
+    <!-- Status line in Google Drive settings while scanning Drive folders for audiobooks. -->
+    <string name="google.drive.status.syncing">Scanning Drive folders…</string>
+    <!-- Product name for Google Drive in settings and source labels. -->
+    <string name="google.drive.title" translatable="false">Google Drive</string>
     <string name="history.empty.message">Plays, pauses and jumps show up here, so you can always find your way back.</string>
     <string name="history.empty.title">Nothing here yet</string>
     <string name="history.event.bookmark_jump">Went to a bookmark</string>
@@ -787,10 +853,18 @@
     <string name="playback.chapter.counter">Chapter %1$d of %2$d</string>
     <!-- Content description prefix for the currently playing chapter. -->
     <string name="playback.chapter.current.content_description">Current chapter</string>
+    <!-- Action button and long-press label in the chapters sheet to mark a track as intro, chapter, or credits. -->
+    <string name="playback.chapter.edit_roles">Label chapters</string>
     <!-- Content description for moving to the next chapter or track. -->
     <string name="playback.chapter.next">Next track</string>
     <!-- Content description for moving to the previous chapter or track. -->
     <string name="playback.chapter.previous">Previous track</string>
+    <!-- Short pill label for a standard numbered audiobook chapter in the chapter role selector. -->
+    <string name="playback.chapter.role.chapter">Chapter</string>
+    <!-- Short label for closing credits or outro tracks of an audiobook (shown in the player header and role selector). -->
+    <string name="playback.chapter.role.credits">Credits</string>
+    <!-- Short label for opening credits or intro tracks before Chapter 1 (shown in the player header and role selector). -->
+    <string name="playback.chapter.role.intro">Intro</string>
     <!-- Label in the chapters sheet for a chapter whose file has no name for it, e.g. "Chapter 3". -->
     <string name="playback.chapter.unnamed">Chapter %1$d</string>
     <!-- Title of the sheet that lists all chapters of a book. -->
@@ -946,6 +1020,8 @@
     <string name="settings.library.audiobookshelf.summary">Stream the books on your own server</string>
     <!-- Summary text for the audiobook folders settings row. Also the subtitle of the audiobook folders screen. -->
     <string name="settings.library.folders.summary">Manage folders scanned for audiobooks</string>
+    <!-- Summary of the Google Drive row in the library settings when no account is connected. -->
+    <string name="settings.library.google_drive.summary">Stream audiobooks from your Drive folders</string>
     <!-- Label of the preview tile that shows the library as a grid of covers. -->
     <string name="settings.library.layout.grid">Grid</string>
     <!-- Label of the preview tile that shows the library as a list. -->

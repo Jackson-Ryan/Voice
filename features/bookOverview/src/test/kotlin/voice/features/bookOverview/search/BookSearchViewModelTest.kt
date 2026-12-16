@@ -26,13 +26,15 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.common.DispatcherProvider
 import voice.core.data.Book
 import voice.core.data.BookId
+import voice.core.data.download.BookDownloadState
 import voice.core.data.repo.BookRepository
 import voice.core.data.repo.RecentBookSearchRepo
 import voice.core.data.store.CurrentBookStore
+import voice.core.googledrive.GoogleDriveDownloads
+import voice.core.googledrive.GoogleDriveLibrary
 import voice.core.playback.LivePlaybackState
 import voice.core.playback.PlayerController
 import voice.core.playback.overlay
@@ -614,6 +616,14 @@ class BookSearchViewModelTest {
       serverDownloads =
         mockk {
           every { states } returns downloads
+        },
+      googleDriveLibrary =
+        mockk<GoogleDriveLibrary> {
+          every { unavailableBooks } returns MutableStateFlow<Set<BookId>>(emptySet())
+        },
+      googleDriveDownloads =
+        mockk<GoogleDriveDownloads> {
+          every { states } returns MutableStateFlow<Map<BookId, BookDownloadState>>(emptyMap())
         },
       dispatcherProvider = dispatcherProvider,
     )

@@ -1030,6 +1030,15 @@ class VoicePlayerTest {
   }
 
   @Test
+  fun `a google drive book, press play, play from googledrive`() = scope.runTest {
+    setMediaItems(oneChapter(), bookId = BookId("gdrive://folder/a-folder"))
+
+    playFromTheApp(ListeningEvent.Source.App)
+
+    assertEquals(expected = "googledrive", actual = plays.single()["book_from"])
+  }
+
+  @Test
   fun `bookmarks screen, playing, tap a bookmark, no second play`() = scope.runTest {
     setMediaItems(oneChapter())
     player.prepare()

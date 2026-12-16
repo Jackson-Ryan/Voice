@@ -169,6 +169,7 @@
         <item quantity="other">%d sekund</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Połącz z Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">Połącz z Google Drive</string>
     <string name="folder.add.action.file">Zamiast tego dodaj pojedynczy plik</string>
     <string name="folder.add.action.folder">Wybierz folder</string>
     <string name="folder.add.help.answer.no_files">Nie mam jeszcze audiobooków</string>
@@ -257,6 +258,37 @@
         <item quantity="many">%d plików audio</item>
         <item quantity="other">%d plików audio</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Pobieranie z Google Drive</string>
+    <string name="google.drive.folders.add">Dodaj do biblioteki</string>
+    <string name="google.drive.folders.empty">Brak podfolderów</string>
+    <string name="google.drive.folders.error.failed">Nie udało się wczytać folderów.</string>
+    <string name="google.drive.folders.error.unauthorized">Twoja sesja wygasła. Zaloguj się ponownie, aby przeglądać foldery.</string>
+    <string name="google.drive.folders.error.unreachable">Nie można teraz połączyć się z Google Drive.</string>
+    <string name="google.drive.folders.my_drive">Mój dysk</string>
+    <string name="google.drive.folders.select_current">Wybierz „%s”</string>
+    <string name="google.drive.folders.selected">Wybrane foldery</string>
+    <string name="google.drive.folders.shared">Udostępnione dla mnie</string>
+    <string name="google.drive.folders.subtitle">Voice przeszukuje te foldery i wszystkie podfoldery w poszukiwaniu twoich audiobooków.</string>
+    <string name="google.drive.folders.title">Wybierz foldery z audiobookami</string>
+    <string name="google.drive.login.action">Zaloguj się przez Google</string>
+    <string name="google.drive.login.error.cancelled">Logowanie zostało anulowane.</string>
+    <string name="google.drive.login.error.failed">Nie udało się zalogować przez Google. Spróbuj ponownie.</string>
+    <string name="google.drive.login.error.network">Nie udało się połączyć z Google. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="google.drive.login.error.other_account">To inne konto Google. Aby zmienić konto, najpierw się wyloguj.</string>
+    <string name="google.drive.login.not_configured">Logowanie przez Google nie jest jeszcze skonfigurowane w tej wersji.</string>
+    <string name="google.drive.login.subtitle">Słuchaj audiobooków prosto ze swoich folderów na Google Drive albo zapisz je, aby słuchać offline.</string>
+    <string name="google.drive.login.title">Połącz z Google Drive</string>
+    <string name="google.drive.settings.folders">Foldery audiobooków</string>
+    <string name="google.drive.settings.folders.choose">Wybierz foldery</string>
+    <string name="google.drive.settings.folders.none">Nie wybrano jeszcze folderów</string>
+    <string name="google.drive.settings.folders.save">Zapisz foldery</string>
+    <string name="google.drive.settings.sync_now">Synchronizuj teraz</string>
+    <string name="google.drive.sign_out.message">Książki z Google Drive i ich pobrane pliki znikną z tego urządzenia. Twoje pliki na Google Drive pozostaną nietknięte.</string>
+    <string name="google.drive.sign_out.title">Wylogować się z Google Drive?</string>
+    <string name="google.drive.status.connected">Połączono z Google Drive</string>
+    <string name="google.drive.status.needs_login">Google Drive prosi o ponowne zalogowanie</string>
+    <string name="google.drive.status.offline">Nie można teraz połączyć się z Google Drive. Pobranych książek nadal możesz słuchać.</string>
+    <string name="google.drive.status.syncing">Skanowanie folderów Google Drive…</string>
     <string name="history.empty.message">Odtworzenia, pauzy i skoki są tu widoczne, więc zawsze odnajdziesz drogę powrotną.</string>
     <string name="history.empty.title">Na razie nic tu nie ma</string>
     <string name="history.event.bookmark_jump">Przejście do zakładki</string>
@@ -527,8 +559,12 @@
     <string name="playback.book_progress.remaining_at_speed">Pozostało %1$s przy %2$s</string>
     <string name="playback.chapter.counter">Rozdział %1$d z %2$d</string>
     <string name="playback.chapter.current.content_description">Aktualny rozdział</string>
+    <string name="playback.chapter.edit_roles">Oznacz rozdziały</string>
     <string name="playback.chapter.next">Następna ścieżka</string>
     <string name="playback.chapter.previous">Poprzednia ścieżka</string>
+    <string name="playback.chapter.role.chapter">Rozdział</string>
+    <string name="playback.chapter.role.credits">Twórcy</string>
+    <string name="playback.chapter.role.intro">Wstęp</string>
     <string name="playback.chapter.unnamed">Rozdział %1$d</string>
     <string name="playback.chapters.title">Rozdziały</string>
     <string name="playback.jump_back">Wróć do %1$s</string>
@@ -621,6 +657,7 @@
     <string name="settings.auto_sleep_timer.title">Automatyczny wyłącznik czasowy</string>
     <string name="settings.library.audiobookshelf.summary">Słuchaj książek prosto z własnego serwera</string>
     <string name="settings.library.folders.summary">Zarządzaj folderami skanowanymi w poszukiwaniu audiobooków</string>
+    <string name="settings.library.google_drive.summary">Słuchaj audiobooków ze swoich folderów na Google Drive</string>
     <string name="settings.library.layout.grid">Siatka</string>
     <string name="settings.library.layout.list">Lista</string>
     <string name="settings.library.title">Biblioteka</string>

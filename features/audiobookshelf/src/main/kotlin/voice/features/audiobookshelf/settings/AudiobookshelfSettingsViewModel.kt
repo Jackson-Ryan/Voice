@@ -14,10 +14,10 @@ import voice.core.audiobookshelf.ServerAccount
 import voice.core.audiobookshelf.ServerDownloads
 import voice.core.audiobookshelf.ServerLibrary
 import voice.core.audiobookshelf.ServerReachability
-import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.common.DispatcherProvider
 import voice.core.common.MainScope
 import voice.core.data.BookId
+import voice.core.data.download.BookDownloadState
 import voice.navigation.Destination
 import voice.navigation.Navigator
 import voice.navigation.Origin

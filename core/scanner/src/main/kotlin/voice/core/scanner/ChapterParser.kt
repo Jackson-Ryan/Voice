@@ -20,6 +20,8 @@ import voice.core.documentfile.CachedDocumentFile
 // compat: Raise it when a fix in reading files should reach the files already in the library.
 internal const val SCAN_VERSION = 2
 
+public const val CURRENT_SCAN_VERSION: Int = SCAN_VERSION
+
 internal data class ChapterParseResult(
   val chapters: List<Chapter>,
   val firstChapterMetadata: Metadata?,

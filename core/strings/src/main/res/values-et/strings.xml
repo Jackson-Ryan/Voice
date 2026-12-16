@@ -157,6 +157,7 @@
         <item quantity="other">%d sekundit</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Ühenda Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">Ühenda Google Drive</string>
     <string name="folder.add.action.file">Lisa hoopis üksik fail</string>
     <string name="folder.add.action.folder">Vali kaust</string>
     <string name="folder.add.help.answer.no_files">Pole veel heliraamatuid</string>
@@ -227,6 +228,37 @@
         <item quantity="one">%d helifail</item>
         <item quantity="other">%d helifaili</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Google Drive\'i allalaadimised</string>
+    <string name="google.drive.folders.add">Lisa raamatukokku</string>
+    <string name="google.drive.folders.empty">Siin pole alamkaustu</string>
+    <string name="google.drive.folders.error.failed">Kaustu ei õnnestunud laadida.</string>
+    <string name="google.drive.folders.error.unauthorized">Sinu seanss aegus. Kaustade sirvimiseks logi uuesti sisse.</string>
+    <string name="google.drive.folders.error.unreachable">Google Drive pole praegu kättesaadav.</string>
+    <string name="google.drive.folders.my_drive">Minu ketas</string>
+    <string name="google.drive.folders.select_current">Vali „%s“</string>
+    <string name="google.drive.folders.selected">Valitud kaustad</string>
+    <string name="google.drive.folders.shared">Minuga jagatud</string>
+    <string name="google.drive.folders.subtitle">Voice otsib nendest kaustadest ja kõigist alamkaustadest sinu heliraamatuid.</string>
+    <string name="google.drive.folders.title">Vali oma heliraamatute kaustad</string>
+    <string name="google.drive.login.action">Logi sisse Google\'iga</string>
+    <string name="google.drive.login.error.cancelled">Sisselogimine katkestati.</string>
+    <string name="google.drive.login.error.failed">Google\'iga sisselogimine ei õnnestunud. Palun proovi uuesti.</string>
+    <string name="google.drive.login.error.network">Google\'iga ei saadud ühendust. Kontrolli oma ühendust ja proovi uuesti.</string>
+    <string name="google.drive.login.error.other_account">See on teine Google\'i konto. Konto vahetamiseks logi esmalt välja.</string>
+    <string name="google.drive.login.not_configured">Google\'iga sisselogimine pole selles versioonis veel seadistatud.</string>
+    <string name="google.drive.login.subtitle">Voogedasta heliraamatuid otse oma Drive\'i kaustadest või salvesta need võrguühenduseta kuulamiseks.</string>
+    <string name="google.drive.login.title">Ühenda Google Drive</string>
+    <string name="google.drive.settings.folders">Heliraamatute kaustad</string>
+    <string name="google.drive.settings.folders.choose">Vali kaustad</string>
+    <string name="google.drive.settings.folders.none">Ühtegi kausta pole veel valitud</string>
+    <string name="google.drive.settings.folders.save">Salvesta kaustad</string>
+    <string name="google.drive.settings.sync_now">Sünkrooni kohe</string>
+    <string name="google.drive.sign_out.message">Selle raamatud ja nende allalaadimised kaovad sellest seadmest. Sinu failid Google Drive\'is jäävad puutumata.</string>
+    <string name="google.drive.sign_out.title">Kas logida Google Drive\'ist välja?</string>
+    <string name="google.drive.status.connected">Ühendatud Google Drive\'iga</string>
+    <string name="google.drive.status.needs_login">Google Drive soovib, et logiksid uuesti sisse</string>
+    <string name="google.drive.status.offline">Google Drive pole praegu kättesaadav. Allalaaditud raamatuid saad ikka kuulata.</string>
+    <string name="google.drive.status.syncing">Drive\'i kaustade skannimine…</string>
     <string name="history.empty.message">Esitused, pausid ja hüpped on siin näha, nii et leiad alati tee tagasi.</string>
     <string name="history.empty.title">Siin pole veel midagi</string>
     <string name="history.event.bookmark_jump">Hüpe järjehoidjale</string>
@@ -463,8 +495,12 @@
     <string name="playback.book_progress.remaining_at_speed">%1$s jäänud kiirusel %2$s</string>
     <string name="playback.chapter.counter">Peatükk %1$d/%2$d</string>
     <string name="playback.chapter.current.content_description">Praegune peatükk</string>
+    <string name="playback.chapter.edit_roles">Märgi peatükid</string>
     <string name="playback.chapter.next">Järgmine lugu</string>
     <string name="playback.chapter.previous">Eelmine lugu</string>
+    <string name="playback.chapter.role.chapter">Peatükk</string>
+    <string name="playback.chapter.role.credits">Tiitrid</string>
+    <string name="playback.chapter.role.intro">Intro</string>
     <string name="playback.chapter.unnamed">Peatükk %1$d</string>
     <string name="playback.chapters.title">Peatükid</string>
     <string name="playback.jump_back">Tagasi: %1$s</string>
@@ -549,6 +585,7 @@
     <string name="settings.auto_sleep_timer.title">Automaatne unetaimer</string>
     <string name="settings.library.audiobookshelf.summary">Voogedasta raamatuid oma serverist</string>
     <string name="settings.library.folders.summary">Halda kaustu, kust otsitakse heliraamatuid</string>
+    <string name="settings.library.google_drive.summary">Voogedasta heliraamatuid oma Drive\'i kaustadest</string>
     <string name="settings.library.layout.grid">Ruudustik</string>
     <string name="settings.library.layout.list">Loend</string>
     <string name="settings.library.title">Raamatukogu</string>

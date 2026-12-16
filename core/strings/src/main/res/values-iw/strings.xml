@@ -163,6 +163,7 @@
         <item quantity="other">%d שניות</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">חיבור ל-Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">חיבור ל-Google Drive</string>
     <string name="folder.add.action.file">הוספת קובץ בודד במקום זאת</string>
     <string name="folder.add.action.folder">בחירת תיקייה</string>
     <string name="folder.add.help.answer.no_files">עדיין אין לי קולספרים</string>
@@ -242,6 +243,37 @@
         <item quantity="two">%d קבצי שמע</item>
         <item quantity="other">%d קבצי שמע</item>
     </plurals>
+    <string name="google.drive.downloads.channel">הורדות מ-Google Drive</string>
+    <string name="google.drive.folders.add">הוספה לספרייה שלי</string>
+    <string name="google.drive.folders.empty">אין כאן תיקיות משנה</string>
+    <string name="google.drive.folders.error.failed">טעינת התיקיות נכשלה.</string>
+    <string name="google.drive.folders.error.unauthorized">פג תוקף ההתחברות שלכם. היכנסו שוב כדי לעיין בתיקיות.</string>
+    <string name="google.drive.folders.error.unreachable">אי אפשר להתחבר ל-Google Drive כרגע.</string>
+    <string name="google.drive.folders.my_drive">האחסון שלי</string>
+    <string name="google.drive.folders.select_current">בחירת \"%s\"</string>
+    <string name="google.drive.folders.selected">תיקיות שנבחרו</string>
+    <string name="google.drive.folders.shared">שותפו איתי</string>
+    <string name="google.drive.folders.subtitle">Voice סורקת את התיקיות האלה ואת כל תיקיות המשנה שלהן כדי למצוא את הקולספרים שלכם.</string>
+    <string name="google.drive.folders.title">בחרו את תיקיות הקולספרים שלכם</string>
+    <string name="google.drive.login.action">כניסה עם Google</string>
+    <string name="google.drive.login.error.cancelled">הכניסה בוטלה.</string>
+    <string name="google.drive.login.error.failed">הכניסה עם Google לא הצליחה. נסו שוב.</string>
+    <string name="google.drive.login.error.network">אין גישה ל-Google. בדקו את החיבור ונסו שוב.</string>
+    <string name="google.drive.login.error.other_account">זה חשבון Google אחר. כדי להחליף חשבון, צריך לצאת קודם.</string>
+    <string name="google.drive.login.not_configured">כניסה עם Google עדיין לא הוגדרה בגרסה הזו.</string>
+    <string name="google.drive.login.subtitle">הזרימו קולספרים ישירות מתיקיות ה-Drive שלכם, או שמרו אותם להאזנה בלי חיבור.</string>
+    <string name="google.drive.login.title">חיבור ל-Google Drive</string>
+    <string name="google.drive.settings.folders">תיקיות קולספרים</string>
+    <string name="google.drive.settings.folders.choose">בחירת תיקיות</string>
+    <string name="google.drive.settings.folders.none">עדיין לא נבחרו תיקיות</string>
+    <string name="google.drive.settings.folders.save">שמירת תיקיות</string>
+    <string name="google.drive.settings.sync_now">סנכרון עכשיו</string>
+    <string name="google.drive.sign_out.message">הספרים שלו וההורדות שלהם יוסרו מהמכשיר הזה. הקבצים שלכם ב-Google Drive נשארים ללא שינוי.</string>
+    <string name="google.drive.sign_out.title">לצאת מ-Google Drive?</string>
+    <string name="google.drive.status.connected">מחובר ל-Google Drive</string>
+    <string name="google.drive.status.needs_login">Google Drive מבקש שתיכנסו שוב</string>
+    <string name="google.drive.status.offline">אין כרגע חיבור ל-Google Drive. ספרים שהורדו ממשיכים להתנגן.</string>
+    <string name="google.drive.status.syncing">סורקים תיקיות Drive…</string>
     <string name="history.empty.message">הפעלות, השהיות וקפיצות מופיעות כאן, כך שתמיד אפשר למצוא את הדרך חזרה.</string>
     <string name="history.empty.title">אין כאן עדיין כלום</string>
     <string name="history.event.bookmark_jump">מעבר לסימנייה</string>
@@ -495,8 +527,12 @@
     <string name="playback.book_progress.remaining_at_speed">נותרו %1$s במהירות %2$s</string>
     <string name="playback.chapter.counter">פרק %1$d מתוך %2$d</string>
     <string name="playback.chapter.current.content_description">פרק נוכחי</string>
+    <string name="playback.chapter.edit_roles">סימון פרקים</string>
     <string name="playback.chapter.next">רצועה הבאה</string>
     <string name="playback.chapter.previous">רצועה קודמת</string>
+    <string name="playback.chapter.role.chapter">פרק</string>
+    <string name="playback.chapter.role.credits">קרדיטים</string>
+    <string name="playback.chapter.role.intro">פתיח</string>
     <string name="playback.chapter.unnamed">פרק %1$d</string>
     <string name="playback.chapters.title">פרקים</string>
     <string name="playback.jump_back">חזרה ל-%1$s</string>
@@ -585,6 +621,7 @@
     <string name="settings.auto_sleep_timer.title">טיימר-שינה אוטומטי</string>
     <string name="settings.library.audiobookshelf.summary">הזרמת הספרים מהשרת שלכם</string>
     <string name="settings.library.folders.summary">ניהול תיקיות שנסרקות עבור קולספרים</string>
+    <string name="settings.library.google_drive.summary">הזרמת קולספרים מתיקיות ה-Drive שלכם</string>
     <string name="settings.library.layout.grid">רשת</string>
     <string name="settings.library.layout.list">רשימה</string>
     <string name="settings.library.title">ספרייה</string>

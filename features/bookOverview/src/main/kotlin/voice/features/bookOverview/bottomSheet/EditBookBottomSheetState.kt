@@ -2,8 +2,8 @@ package voice.features.bookOverview.bottomSheet
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.data.BookCategory
+import voice.core.data.download.BookDownloadState
 import voice.core.strings.R as StringsR
 import voice.core.ui.R as UiR
 import voice.features.bookOverview.overview.BookOverviewItemViewState
@@ -23,6 +23,10 @@ internal sealed interface BookSource {
 
   data class Server(
     val name: String,
+    val download: Download,
+  ) : BookSource
+
+  data class GoogleDrive(
     val download: Download,
   ) : BookSource
 

@@ -185,4 +185,18 @@ sealed interface Destination {
     override val trackingName: String
       get() = "AudiobookshelfSettings"
   }
+
+  @Serializable
+  data class GoogleDriveLogin(
+    val origin: Origin,
+    val renew: Boolean = false,
+  ) : Compose {
+    override val trackingName: String = "GoogleDriveLogin"
+  }
+
+  @Serializable
+  data object GoogleDriveSettings : Compose {
+    override val trackingName: String
+      get() = "GoogleDriveSettings"
+  }
 }

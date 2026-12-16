@@ -27,6 +27,7 @@ import voice.core.common.MainScope
 import voice.core.data.folders.AudiobookFolders
 import voice.core.data.supporter.SupporterStatusStore
 import voice.core.documentfile.nameWithoutExtension
+import voice.core.googledrive.GoogleDriveAccount
 import voice.core.kioskmode.KioskModeDemoData
 import voice.core.kioskmode.KioskModeFeatureFlag
 import voice.core.playback.AutoRewindAmountStore
@@ -70,6 +71,7 @@ class SettingsViewModel(
   private val zone: () -> ZoneId,
   private val dispatcherProvider: DispatcherProvider,
   private val serverAccount: ServerAccount,
+  private val googleDriveAccount: GoogleDriveAccount,
   private val analytics: Analytics,
 ) : SettingsListener {
 
@@ -141,6 +143,11 @@ class SettingsViewModel(
     }
       .collectAsState(initial = null)
       .value
+    val googleDriveEmail = remember {
+      googleDriveAccount.accountEmail.map(::GoogleDriveEmail)
+    }
+      .collectAsState(initial = null)
+      .value
     val dynamicColorAvailable = remember {
       dynamicColorAvailability.isSupported()
     }
@@ -159,7 +166,8 @@ class SettingsViewModel(
         foldersWithoutAccess == null ||
         showDeveloperMenu == null ||
         supporterStatus == null ||
-        audiobookshelfServer == null
+        audiobookshelfServer == null ||
+        googleDriveEmail == null
     ) {
       return null
     }
@@ -196,11 +204,15 @@ class SettingsViewModel(
       folderNames = folderNames,
       foldersWithoutAccess = foldersWithoutAccess,
       audiobookshelfServer = audiobookshelfServer.name,
+      googleDriveEmail = googleDriveEmail.email,
     )
   }
 
   /** ux: Tells a server that is still loading apart from no server at all. */
   private data class AudiobookshelfServerName(val name: String?)
+
+  /** ux: Tells a Google account that is still loading apart from no account at all. */
+  private data class GoogleDriveEmail(val email: String?)
 
   private fun folderNames(): Flow<List<String>> {
     if (kioskModeFeatureFlag.get()) {
@@ -322,6 +334,18 @@ class SettingsViewModel(
           Destination.AudiobookshelfSettings
         } else {
           Destination.AudiobookshelfLogin(Origin.Default)
+        },
+      )
+    }
+  }
+
+  override fun openGoogleDrive() {
+    mainScope.launch {
+      navigator.goTo(
+        if (googleDriveAccount.isConnected()) {
+          Destination.GoogleDriveSettings
+        } else {
+          Destination.GoogleDriveLogin(Origin.Default)
         },
       )
     }

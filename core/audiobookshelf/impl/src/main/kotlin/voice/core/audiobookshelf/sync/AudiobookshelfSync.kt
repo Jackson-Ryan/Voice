@@ -35,7 +35,7 @@ import voice.core.audiobookshelf.account.AccountStore
 import voice.core.audiobookshelf.download.AudiobookshelfDownloads
 import voice.core.audiobookshelf.http.AudiobookshelfHttp
 import voice.core.data.BookId
-import voice.core.data.isRemote
+import voice.core.data.isAudiobookshelf
 import voice.core.data.repo.BookContentRepo
 import voice.core.data.repo.BookRepository
 import voice.core.logging.api.Logger
@@ -135,7 +135,7 @@ internal constructor(
     if (accountStore.data.first() != null) return
     contentRepo
       .all()
-      .filter { it.isActive && it.id.isRemote }
+      .filter { it.isActive && it.id.isAudiobookshelf }
       .forEach { contentRepo.put(it.copy(isActive = false)) }
   }
 
@@ -171,7 +171,7 @@ internal constructor(
       bookRepository
         .flow()
         .map { books ->
-          books.filter { it.id.isRemote }.associate { it.id to it.position }
+          books.filter { it.id.isAudiobookshelf }.associate { it.id to it.position }
         }
         .distinctUntilChanged()
         // perf: while playing the position changes all the time and the listening session sends it

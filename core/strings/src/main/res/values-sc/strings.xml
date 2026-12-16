@@ -157,6 +157,7 @@
         <item quantity="other">%d segundos</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Connete Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">Connete Google Drive</string>
     <string name="folder.add.action.file">Agiunghe imbetzes unu documentu sìngulu</string>
     <string name="folder.add.action.folder">Issèbera una cartella</string>
     <string name="folder.add.help.answer.no_files">Galu perunu audiolibru</string>
@@ -227,6 +228,37 @@
         <item quantity="one">%d documentu àudio</item>
         <item quantity="other">%d documentos àudio</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Iscarrigamentos de Google Drive</string>
+    <string name="google.drive.folders.add">Agiunghe a sa biblioteca mea</string>
+    <string name="google.drive.folders.empty">Peruna sutacartella inoghe</string>
+    <string name="google.drive.folders.error.failed">No est istadu possìbile carrigare sas cartellas.</string>
+    <string name="google.drive.folders.error.unauthorized">Sa sessione tua est iscadida. Torra a intrare pro esplorare sas cartellas.</string>
+    <string name="google.drive.folders.error.unreachable">Como non si podet atzèdere a Google Drive.</string>
+    <string name="google.drive.folders.my_drive">Su Drive meu</string>
+    <string name="google.drive.folders.select_current">Seletziona “%s”</string>
+    <string name="google.drive.folders.selected">Cartellas seletzionadas</string>
+    <string name="google.drive.folders.shared">Cumpartzidos cun megus</string>
+    <string name="google.drive.folders.subtitle">Voice chircat sos audiolibros tuos in custas cartellas e in totu sas sutacartellas.</string>
+    <string name="google.drive.folders.title">Issèbera sas cartellas de sos audiolibros tuos</string>
+    <string name="google.drive.login.action">Intra cun Google</string>
+    <string name="google.drive.login.error.cancelled">S\'atzessu est istadu annulladu.</string>
+    <string name="google.drive.login.error.failed">S\'atzessu cun Google no at funtzionadu. Torra a proare.</string>
+    <string name="google.drive.login.error.network">No est istadu possìbile atzèdere a Google. Controlla sa connessione tua e torra a proare.</string>
+    <string name="google.drive.login.error.other_account">Cussu est un\'àteru contu Google. Pro cambiare contu, in antis essi.</string>
+    <string name="google.drive.login.not_configured">S\'atzessu cun Google no est galu cunfiguradu in custa versione.</string>
+    <string name="google.drive.login.subtitle">Ascurta audiolibros deretu dae sas cartellas tuas de Drive, o sarva·los pro los ascurtare chene connessione.</string>
+    <string name="google.drive.login.title">Connete Google Drive</string>
+    <string name="google.drive.settings.folders">Cartellas de sos audiolibros</string>
+    <string name="google.drive.settings.folders.choose">Issèbera cartellas</string>
+    <string name="google.drive.settings.folders.none">Galu peruna cartella seletzionada</string>
+    <string name="google.drive.settings.folders.save">Sarva sas cartellas</string>
+    <string name="google.drive.settings.sync_now">Sincroniza como</string>
+    <string name="google.drive.sign_out.message">Sos libros suos e sos iscarrigamentos issoro ant a èssere bogados dae custu dispositivu. Sos documentos tuos in Google Drive abarrant intatos.</string>
+    <string name="google.drive.sign_out.title">Boles essire dae Google Drive?</string>
+    <string name="google.drive.status.connected">Connètidu a Google Drive</string>
+    <string name="google.drive.status.needs_login">Google Drive ti pedit de torrare a atzèdere</string>
+    <string name="google.drive.status.offline">Como non si podet atzèdere a Google Drive. Podes ascurtare su matessi sos libros iscarrigados.</string>
+    <string name="google.drive.status.syncing">Chirchende in sas cartellas de Drive…</string>
     <string name="history.empty.message">Riprodutziones, pàusas e brincos aparint inoghe, gasi podes semper torrare a agatare in ue fias.</string>
     <string name="history.empty.title">Galu nudda inoghe</string>
     <string name="history.event.bookmark_jump">Brincu a unu sinnalibru</string>
@@ -463,8 +495,12 @@
     <string name="playback.book_progress.remaining_at_speed">Mancant %1$s a %2$s</string>
     <string name="playback.chapter.counter">Capìtulu %1$d de %2$d</string>
     <string name="playback.chapter.current.content_description">Capìtulu atuale</string>
+    <string name="playback.chapter.edit_roles">Marca sos capìtulos</string>
     <string name="playback.chapter.next">Rasta imbeniente</string>
     <string name="playback.chapter.previous">Rasta anteposta</string>
+    <string name="playback.chapter.role.chapter">Capìtulu</string>
+    <string name="playback.chapter.role.credits">Crèditos</string>
+    <string name="playback.chapter.role.intro">Intro</string>
     <string name="playback.chapter.unnamed">Capìtulu %1$d</string>
     <string name="playback.chapters.title">Capìtulos</string>
     <string name="playback.jump_back">Torra a %1$s</string>
@@ -549,6 +585,7 @@
     <string name="settings.auto_sleep_timer.title">Temporizadore de suspensione automàticu</string>
     <string name="settings.library.audiobookshelf.summary">Ascurta sos libros de su serbidore tuo</string>
     <string name="settings.library.folders.summary">Manìgia sas cartellas in ue Voice chircat audiolibros</string>
+    <string name="settings.library.google_drive.summary">Ascurta audiolibros dae sas cartellas tuas de Drive</string>
     <string name="settings.library.layout.grid">Grìllia</string>
     <string name="settings.library.layout.list">Lista</string>
     <string name="settings.library.title">Biblioteca</string>

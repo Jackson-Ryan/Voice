@@ -23,8 +23,16 @@ public data class BookId(val value: String) {
 
 public const val AUDIOBOOKSHELF_SCHEME: String = "abs"
 
-public val BookId.isRemote: Boolean
+public const val GOOGLE_DRIVE_SCHEME: String = "gdrive"
+
+public val BookId.isAudiobookshelf: Boolean
   get() = value.startsWith("$AUDIOBOOKSHELF_SCHEME:")
+
+public val BookId.isGoogleDrive: Boolean
+  get() = value.startsWith("$GOOGLE_DRIVE_SCHEME:")
+
+public val BookId.isRemote: Boolean
+  get() = isAudiobookshelf || isGoogleDrive
 
 public fun BookId.isIn(folder: Uri): Boolean {
   val book = toUri()

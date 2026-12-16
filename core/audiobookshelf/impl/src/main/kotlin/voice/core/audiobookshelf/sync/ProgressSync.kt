@@ -20,7 +20,7 @@ import voice.core.data.Book
 import voice.core.data.BookContent
 import voice.core.data.BookId
 import voice.core.data.ListeningEvent
-import voice.core.data.isRemote
+import voice.core.data.isAudiobookshelf
 import voice.core.data.repo.BookRepository
 import voice.core.logging.api.Logger
 import voice.core.playback.PlayerController
@@ -56,7 +56,7 @@ internal class ProgressSync(
     val changes = Changes()
     bookRepository
       .all()
-      .filter { it.id.isRemote }
+      .filter { it.id.isAudiobookshelf }
       .forEach { stale ->
         val itemId = stale.id.itemId ?: return@forEach
         // guard: read right before deciding, as sending the books before can take a while

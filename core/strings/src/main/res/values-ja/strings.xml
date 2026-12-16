@@ -151,6 +151,7 @@
         <item quantity="other">%d 秒</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Audiobookshelf に接続</string>
+    <string name="folder.add.action.google_drive">Google Drive に接続</string>
     <string name="folder.add.action.file">代わりに単一ファイルを追加</string>
     <string name="folder.add.action.folder">フォルダーを選択</string>
     <string name="folder.add.help.answer.no_files">まだ持っていない</string>
@@ -212,6 +213,37 @@
     <plurals name="folder.type.file_count">
         <item quantity="other">%d 個の音声ファイル</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Google Drive のダウンロード</string>
+    <string name="google.drive.folders.add">ライブラリに追加</string>
+    <string name="google.drive.folders.empty">サブフォルダーはありません</string>
+    <string name="google.drive.folders.error.failed">フォルダーを読み込めませんでした。</string>
+    <string name="google.drive.folders.error.unauthorized">セッションの有効期限が切れました。フォルダーを見るにはもう一度ログインしてください。</string>
+    <string name="google.drive.folders.error.unreachable">現在 Google Drive に接続できません。</string>
+    <string name="google.drive.folders.my_drive">マイドライブ</string>
+    <string name="google.drive.folders.select_current">「%s」を選択</string>
+    <string name="google.drive.folders.selected">選択したフォルダー</string>
+    <string name="google.drive.folders.shared">共有アイテム</string>
+    <string name="google.drive.folders.subtitle">Voice はこれらのフォルダーとすべてのサブフォルダーをスキャンしてオーディオブックを探します。</string>
+    <string name="google.drive.folders.title">オーディオブックのフォルダーを選択</string>
+    <string name="google.drive.login.action">Google でログイン</string>
+    <string name="google.drive.login.error.cancelled">ログインがキャンセルされました。</string>
+    <string name="google.drive.login.error.failed">Google でログインできませんでした。もう一度お試しください。</string>
+    <string name="google.drive.login.error.network">Google に接続できませんでした。接続を確認してもう一度お試しください。</string>
+    <string name="google.drive.login.error.other_account">別の Google アカウントです。アカウントを切り替えるには、先にログアウトしてください。</string>
+    <string name="google.drive.login.not_configured">このビルドでは Google ログインがまだ設定されていません。</string>
+    <string name="google.drive.login.subtitle">Drive のフォルダーからオーディオブックを直接ストリーミング再生したり、保存してオフラインで聴いたりできます。</string>
+    <string name="google.drive.login.title">Google Drive に接続</string>
+    <string name="google.drive.settings.folders">オーディオブック フォルダー</string>
+    <string name="google.drive.settings.folders.choose">フォルダーを選択</string>
+    <string name="google.drive.settings.folders.none">選択されたフォルダーはまだありません</string>
+    <string name="google.drive.settings.folders.save">フォルダーを保存</string>
+    <string name="google.drive.settings.sync_now">今すぐ同期</string>
+    <string name="google.drive.sign_out.message">このアカウントの本とダウンロードは、この端末から削除されます。Google Drive 上のファイルはそのまま残ります。</string>
+    <string name="google.drive.sign_out.title">Google Drive からログアウトしますか？</string>
+    <string name="google.drive.status.connected">Google Drive に接続済み</string>
+    <string name="google.drive.status.needs_login">Google Drive にもう一度ログインしてください</string>
+    <string name="google.drive.status.offline">現在 Google Drive に接続できません。ダウンロード済みの本は引き続き再生できます。</string>
+    <string name="google.drive.status.syncing">Drive フォルダーをスキャン中…</string>
     <string name="history.empty.message">再生・一時停止・ジャンプの記録がここに表示されるので、いつでも元の位置に戻れます。</string>
     <string name="history.empty.title">まだ何もありません</string>
     <string name="history.event.bookmark_jump">ブックマークへ移動</string>
@@ -431,8 +463,12 @@
     <string name="playback.book_progress.remaining_at_speed">%2$s で残り %1$s</string>
     <string name="playback.chapter.counter">チャプター %1$d / %2$d</string>
     <string name="playback.chapter.current.content_description">現在のチャプター</string>
+    <string name="playback.chapter.edit_roles">チャプターを分類</string>
     <string name="playback.chapter.next">次のトラック</string>
     <string name="playback.chapter.previous">前のトラック</string>
+    <string name="playback.chapter.role.chapter">チャプター</string>
+    <string name="playback.chapter.role.credits">クレジット</string>
+    <string name="playback.chapter.role.intro">イントロ</string>
     <string name="playback.chapter.unnamed">チャプター %1$d</string>
     <string name="playback.chapters.title">チャプター</string>
     <string name="playback.jump_back">%1$s に戻る</string>
@@ -513,6 +549,7 @@
     <string name="settings.auto_sleep_timer.title">自動スリープタイマー</string>
     <string name="settings.library.audiobookshelf.summary">自分のサーバーの本をストリーミング再生</string>
     <string name="settings.library.folders.summary">オーディオブックをスキャンするフォルダーを管理</string>
+    <string name="settings.library.google_drive.summary">Drive フォルダーのオーディオブックをストリーミング再生</string>
     <string name="settings.library.layout.grid">グリッド</string>
     <string name="settings.library.layout.list">リスト</string>
     <string name="settings.library.title">ライブラリ</string>

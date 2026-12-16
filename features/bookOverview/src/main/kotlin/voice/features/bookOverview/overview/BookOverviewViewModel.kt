@@ -28,13 +28,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import voice.core.audiobookshelf.ServerDownloads
 import voice.core.audiobookshelf.ServerLibrary
-import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.common.DispatcherProvider
 import voice.core.common.MainScope
 import voice.core.data.Book
 import voice.core.data.BookCategory
 import voice.core.data.BookId
 import voice.core.data.category
+import voice.core.data.download.BookDownloadState
 import voice.core.data.folders.AudiobookFolders
 import voice.core.data.folders.FolderType
 import voice.core.data.isRemote
@@ -42,6 +42,8 @@ import voice.core.data.nextInSeries
 import voice.core.data.repo.BookRepository
 import voice.core.data.store.CurrentBookStore
 import voice.core.documentfile.nameWithoutExtension
+import voice.core.googledrive.GoogleDriveDownloads
+import voice.core.googledrive.GoogleDriveLibrary
 import voice.core.kioskmode.DemoAudiobook
 import voice.core.kioskmode.KioskModeDemoData
 import voice.core.kioskmode.KioskModeFeatureFlag
@@ -90,6 +92,8 @@ class BookOverviewViewModel(
   private val dispatcherProvider: DispatcherProvider,
   private val serverLibrary: ServerLibrary,
   private val serverDownloads: ServerDownloads,
+  private val googleDriveLibrary: GoogleDriveLibrary,
+  private val googleDriveDownloads: GoogleDriveDownloads,
   private val audiobookFolders: AudiobookFolders,
   private val emptyLibraryTracker: EmptyLibraryTracker,
   private val survey: Survey,
@@ -122,6 +126,7 @@ class BookOverviewViewModel(
   fun attach() {
     mediaScanner.scan()
     serverLibrary.sync()
+    googleDriveLibrary.sync()
   }
 
   @Composable
@@ -149,9 +154,19 @@ class BookOverviewViewModel(
       .value
     val scanning = remember { mediaScanner.scannerActive }.collectAsState(initial = false).value
     val syncing = remember { serverLibrary.syncing }.collectAsState(initial = false).value
-    val scannerActive = scanning || syncing
-    val serverStates = rememberServerBookStates(serverLibrary, serverDownloads)
-    val downloadStates = serverStates.downloads
+    val driveSyncing = remember {
+      googleDriveLibrary.syncing
+    }
+      .collectAsState(initial = false)
+      .value
+    val scannerActive = scanning || syncing || driveSyncing
+    val serverStates =
+      rememberServerBookStates(
+        serverLibrary = serverLibrary,
+        serverDownloads = serverDownloads,
+        googleDriveLibrary = googleDriveLibrary,
+        googleDriveDownloads = googleDriveDownloads,
+      )
     val gridMode = remember { gridModeStore.data }.collectAsState(initial = null).value
     val hasFoldersWithoutAccess = remember {
       audiobookFolders.withoutAccess().map { folders -> folders.values.any { it.isNotEmpty() } }
@@ -196,7 +211,7 @@ class BookOverviewViewModel(
         showNotDownloadedBooks == null ||
         grouping == null ||
         // ux: server books would pop in and out of the library while their downloads load
-        (downloadStates == null && library.books.any { it.id.isRemote })
+        library.books.any { !serverStates.isReady(it.id) }
     ) {
       return BookOverviewViewState.Loading
     }
@@ -204,7 +219,7 @@ class BookOverviewViewModel(
     fun Book.notDownloaded() =
       id.isRemote &&
         id != currentBook.id &&
-        downloadStates?.get(id) !is BookDownloadState.Downloaded
+        serverStates.downloadFor(id) !is BookDownloadState.Downloaded
     fun Book.passesHiddenFilter() = showHiddenBooks || !custom.hidden
     fun Book.passesNotDownloadedFilter() = showNotDownloadedBooks || !notDownloaded()
     // product: each count is what its switch changes, with the other switch as it is
@@ -215,7 +230,7 @@ class BookOverviewViewModel(
     val books =
       remember(
         library,
-        downloadStates,
+        serverStates,
         currentBook,
         showHiddenBooks,
         showNotDownloadedBooks,
@@ -291,7 +306,7 @@ class BookOverviewViewModel(
         currentBookId = currentBookId,
         livePlaybackState = { livePlaybackState.value },
         unavailable = id in serverStates.unavailable,
-        download = downloadStates?.get(id).badge(),
+        download = serverStates.downloadFor(id).badge(),
       )
 
     val currentBookItem = currentBookId?.let { id -> books.find { it.id == id } }
@@ -402,7 +417,11 @@ class BookOverviewViewModel(
   }
 
   private fun sources(): Flow<List<Pair<LibrarySource, String>>> {
-    return combine(audiobookFolders.all(), serverLibrary.libraries) { folders, libraries ->
+    return combine(
+      audiobookFolders.all(),
+      serverLibrary.libraries,
+      googleDriveLibrary.folders,
+    ) { folders, libraries, driveFolders ->
       // product: a book that is a folder or a file of its own can be hidden on its own
       val sourceFolders =
         listOf(FolderType.Root, FolderType.Author, FolderType.Auto).flatMap {
@@ -411,7 +430,8 @@ class BookOverviewViewModel(
       sourceFolders
         .map { LibrarySource.Folder(it.uri.toString()) to it.documentFile.nameWithoutExtension() }
         .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.second }) +
-        libraries.map { LibrarySource.ServerLibrary(it.id) to it.name }
+        libraries.map { LibrarySource.ServerLibrary(it.id) to it.name } +
+        driveFolders.map { LibrarySource.GoogleDriveFolder(it.id) to it.name }
     }
   }
 

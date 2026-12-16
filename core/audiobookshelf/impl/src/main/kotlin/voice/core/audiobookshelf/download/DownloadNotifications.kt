@@ -24,6 +24,8 @@ import java.text.NumberFormat
 import kotlin.math.roundToInt
 import voice.core.data.Book
 import voice.core.data.BookId
+import voice.core.data.download.BookDownloadState
+import voice.core.data.download.WaitingFor
 import voice.core.playback.notification.MainActivityIntentProvider
 import voice.core.strings.R as StringsR
 

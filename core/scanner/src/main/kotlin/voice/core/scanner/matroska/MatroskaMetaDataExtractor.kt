@@ -6,18 +6,21 @@ import dev.zacsweers.metro.Inject
 import java.util.Locale
 import org.ebml.EBMLReader
 import org.ebml.Element
+import org.ebml.io.DataSource
 import org.ebml.matroska.MatroskaDocTypes
 import voice.core.data.MarkData
 
 internal class MatroskaMetaDataExtractor(
-  private val dataSource: SafSeekableDataSource,
+  private val dataSource: DataSource,
   private val reader: EBMLReader,
 ) : AutoCloseable {
 
   @Inject
   class Factory(private val context: Context) {
-    fun create(uri: Uri): MatroskaMetaDataExtractor {
-      val dataSource = SafSeekableDataSource(context.contentResolver, uri)
+    fun create(uri: Uri): MatroskaMetaDataExtractor =
+      create(SafSeekableDataSource(context.contentResolver, uri))
+
+    fun create(dataSource: DataSource): MatroskaMetaDataExtractor {
       val reader = EBMLReader(dataSource)
       return MatroskaMetaDataExtractor(dataSource, reader)
     }
@@ -202,7 +205,9 @@ internal class MatroskaMetaDataExtractor(
 
   private fun Element.readString(): String = readString(dataSource)
 
-  override fun close() = dataSource.close()
+  override fun close() {
+    (dataSource as? AutoCloseable)?.close()
+  }
 }
 
 internal class MatroskaParseException : RuntimeException {

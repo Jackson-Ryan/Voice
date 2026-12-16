@@ -149,9 +149,11 @@ private fun LazyListScope.sections(
       folderNames = viewState.folderNames,
       foldersWithoutAccess = viewState.foldersWithoutAccess,
       audiobookshelfServer = viewState.audiobookshelfServer,
+      googleDriveEmail = viewState.googleDriveEmail,
       useGrid = viewState.useGrid,
       onFoldersClick = listener::openFolderPicker,
       onAudiobookshelfClick = listener::openAudiobookshelf,
+      onGoogleDriveClick = listener::openGoogleDrive,
       onUseGridChange = listener::setUseGrid,
     )
   }

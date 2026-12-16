@@ -144,3 +144,9 @@ include(":features:audiobookshelf")
 include(":core:foldersync")
 
 include(":core:datastore")
+
+include(":core:googledrive:api")
+
+include(":core:googledrive:impl")
+
+include(":features:googledrive")

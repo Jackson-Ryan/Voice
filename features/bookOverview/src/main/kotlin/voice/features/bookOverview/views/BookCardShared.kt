@@ -29,8 +29,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import voice.core.audiobookshelf.download.WaitingFor
 import voice.core.data.BookId
+import voice.core.data.download.WaitingFor
 import voice.core.strings.R as StringsR
 import voice.core.ui.R as UiR
 import voice.core.ui.rememberCoverThumbnailRequest

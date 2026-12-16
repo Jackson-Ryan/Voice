@@ -27,6 +27,7 @@ internal fun ColumnScope.ContentTypeChoices(
   onFolderPickerCancel: () -> Unit,
   onNoPicker: () -> Unit,
   onConnectAudiobookshelf: () -> Unit,
+  onConnectGoogleDrive: () -> Unit,
 ) {
   val openDocumentLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -57,6 +58,11 @@ internal fun ColumnScope.ContentTypeChoices(
   OnboardingButton(
     text = stringResource(StringsR.string.folder_add_action_audiobookshelf),
     onClick = onConnectAudiobookshelf,
+    primary = false,
+  )
+  OnboardingButton(
+    text = stringResource(StringsR.string.folder_add_action_google_drive),
+    onClick = onConnectGoogleDrive,
     primary = false,
   )
   TextButton(

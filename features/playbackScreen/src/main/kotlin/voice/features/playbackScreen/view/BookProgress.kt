@@ -55,7 +55,7 @@ internal fun BookProgress(
       (if (atSpeed) viewState.playbackSpeed.coerceAtLeast(0.1F) else 1F).toDouble()
   val colors = MaterialTheme.colorScheme
   val segments = viewState.chapterSegments
-  val currentSegment = viewState.chapterNumber - 1
+  val currentSegment = viewState.effectiveMarkIndex
 
   Column(
     modifier =

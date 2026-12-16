@@ -5,6 +5,7 @@ import app.cash.molecule.RecompositionMode
 import app.cash.molecule.launchMolecule
 import app.cash.turbine.test
 import io.mockk.Runs
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -43,6 +44,7 @@ import voice.core.data.supporter.SupporterStatus
 import voice.core.data.supporter.SupporterStatusStore
 import voice.core.documentfile.CachedDocumentFile
 import voice.core.featureflag.MemoryFeatureFlag
+import voice.core.googledrive.GoogleDriveAccount
 import voice.core.kioskmode.KioskModeDemoData
 import voice.core.kioskmode.KioskModeFeatureFlag
 import voice.core.playback.AutoRewindAmountStore
@@ -97,6 +99,12 @@ class SettingsViewModelTest {
     mockk<ServerAccount>(relaxUnitFun = true) {
       every { serverName } returns this@SettingsViewModelTest.serverName
     }
+  private val googleDriveEmail = MutableStateFlow<String?>(null)
+  private val googleDriveAccount =
+    mockk<GoogleDriveAccount>(relaxUnitFun = true) {
+      every { accountEmail } returns this@SettingsViewModelTest.googleDriveEmail
+      coEvery { isConnected() } returns false
+    }
   private val supporterStatusStore = MemoryDataStore(SupporterStatus())
   private val analytics = mockk<Analytics>(relaxUnitFun = true)
   private val dynamicColorAvailability =
@@ -133,6 +141,7 @@ class SettingsViewModelTest {
       dispatcherProvider =
         DispatcherProvider(scope.coroutineContext, scope.coroutineContext, scope.coroutineContext),
       serverAccount = serverAccount,
+      googleDriveAccount = googleDriveAccount,
       analytics = analytics,
     )
 
@@ -528,6 +537,38 @@ class SettingsViewModelTest {
         assertTrue(awaitItem().coverColors)
       }
   }
+
+  @Test
+  fun `view state exposes connected google drive email`() = scope.runTest {
+    googleDriveEmail.value = "listener@example.com"
+
+    backgroundScope
+      .launchMolecule(RecompositionMode.Immediate) {
+        viewModel.viewState()
+      }
+      .filterNotNull()
+      .test {
+        assertEquals(expected = "listener@example.com", actual = awaitItem().googleDriveEmail)
+      }
+  }
+
+  @Test
+  fun `openGoogleDrive opens login when disconnected and settings when connected`() =
+    scope.runTest {
+      coEvery { googleDriveAccount.isConnected() } returns false
+      viewModel.openGoogleDrive()
+      runCurrent()
+      verify(exactly = 1) {
+        navigator.goTo(Destination.GoogleDriveLogin(voice.navigation.Origin.Default))
+      }
+
+      coEvery { googleDriveAccount.isConnected() } returns true
+      viewModel.openGoogleDrive()
+      runCurrent()
+      verify(exactly = 1) {
+        navigator.goTo(Destination.GoogleDriveSettings)
+      }
+    }
 }
 
 private fun folder(name: String) =

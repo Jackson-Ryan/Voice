@@ -157,6 +157,7 @@
         <item quantity="other">%d விநாடிகள்</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Audiobookshelf-ஐ இணைக்கவும்</string>
+    <string name="folder.add.action.google_drive">Google Drive-ஐ இணைக்கவும்</string>
     <string name="folder.add.action.file">பதிலாக ஒரு கோப்பை மட்டும் சேர்க்கவும்</string>
     <string name="folder.add.action.folder">கோப்புறையைத் தேர்ந்தெடுக்கவும்</string>
     <string name="folder.add.help.answer.no_files">இன்னும் ஆடியோபுக் இல்லை</string>
@@ -227,6 +228,37 @@
         <item quantity="one">%d ஆடியோ கோப்பு</item>
         <item quantity="other">%d ஆடியோ கோப்புகள்</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Google Drive பதிவிறக்கங்கள்</string>
+    <string name="google.drive.folders.add">எனது நூலகத்தில் சேர்</string>
+    <string name="google.drive.folders.empty">இங்கே துணைக்கோப்புறைகள் இல்லை</string>
+    <string name="google.drive.folders.error.failed">கோப்புறைகளை ஏற்ற முடியவில்லை.</string>
+    <string name="google.drive.folders.error.unauthorized">உங்கள் அமர்வு காலாவதியாகிவிட்டது. கோப்புறைகளைப் பார்க்க மீண்டும் உள்நுழையவும்.</string>
+    <string name="google.drive.folders.error.unreachable">இப்போது Google Drive-ஐ அணுக முடியவில்லை.</string>
+    <string name="google.drive.folders.my_drive">எனது Drive</string>
+    <string name="google.drive.folders.select_current">“%s”-ஐத் தேர்ந்தெடு</string>
+    <string name="google.drive.folders.selected">தேர்ந்தெடுத்த கோப்புறைகள்</string>
+    <string name="google.drive.folders.shared">என்னுடன் பகிர்ந்தவை</string>
+    <string name="google.drive.folders.subtitle">உங்கள் ஆடியோபுக்குகளுக்காக இந்தக் கோப்புறைகளையும் அனைத்துத் துணைக்கோப்புறைகளையும் Voice ஸ்கேன் செய்யும்.</string>
+    <string name="google.drive.folders.title">உங்கள் ஆடியோபுக் கோப்புறைகளைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="google.drive.login.action">Google மூலம் உள்நுழை</string>
+    <string name="google.drive.login.error.cancelled">உள்நுழைவு ரத்துசெய்யப்பட்டது.</string>
+    <string name="google.drive.login.error.failed">Google மூலம் உள்நுழைய முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="google.drive.login.error.network">Google-ஐ அணுக முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.</string>
+    <string name="google.drive.login.error.other_account">இது வேறொரு Google கணக்கு. கணக்கை மாற்ற, முதலில் வெளியேறுங்கள்.</string>
+    <string name="google.drive.login.not_configured">இந்தப் பதிப்பில் Google உள்நுழைவு இன்னும் அமைக்கப்படவில்லை.</string>
+    <string name="google.drive.login.subtitle">உங்கள் Drive கோப்புறைகளிலிருந்து நேரடியாக ஆடியோபுக்குகளை ஸ்ட்ரீம் செய்யுங்கள், அல்லது ஆஃப்லைனில் கேட்கச் சேமித்து வையுங்கள்.</string>
+    <string name="google.drive.login.title">Google Drive-ஐ இணைக்கவும்</string>
+    <string name="google.drive.settings.folders">ஆடியோபுக் கோப்புறைகள்</string>
+    <string name="google.drive.settings.folders.choose">கோப்புறைகளைத் தேர்ந்தெடு</string>
+    <string name="google.drive.settings.folders.none">இன்னும் எந்தக் கோப்புறையும் தேர்ந்தெடுக்கப்படவில்லை</string>
+    <string name="google.drive.settings.folders.save">கோப்புறைகளைச் சேமி</string>
+    <string name="google.drive.settings.sync_now">இப்போதே ஒத்திசை</string>
+    <string name="google.drive.sign_out.message">அதன் புத்தகங்களும் அவற்றின் பதிவிறக்கங்களும் இந்தச் சாதனத்திலிருந்து அகற்றப்படும். Google Drive-இல் உள்ள உங்கள் கோப்புகள் எதுவும் மாறாது.</string>
+    <string name="google.drive.sign_out.title">Google Drive-இலிருந்து வெளியேறவா?</string>
+    <string name="google.drive.status.connected">Google Drive-உடன் இணைக்கப்பட்டது</string>
+    <string name="google.drive.status.needs_login">நீங்கள் மீண்டும் உள்நுழைய வேண்டும் என Google Drive கேட்கிறது</string>
+    <string name="google.drive.status.offline">இப்போது Google Drive-ஐ அணுக முடியவில்லை. பதிவிறக்கிய புத்தகங்கள் தொடர்ந்து இயங்கும்.</string>
+    <string name="google.drive.status.syncing">Drive கோப்புறைகளை ஸ்கேன் செய்கிறது…</string>
     <string name="history.empty.message">இயக்கங்கள், இடைநிறுத்தங்கள், தாவல்கள் இங்கே காட்டப்படும், எனவே விட்ட இடத்திற்கு நீங்கள் எப்போதும் திரும்பலாம்.</string>
     <string name="history.empty.title">இங்கே இன்னும் எதுவும் இல்லை</string>
     <string name="history.event.bookmark_jump">புக்மார்க்கிற்குச் சென்றது</string>
@@ -463,8 +495,12 @@
     <string name="playback.book_progress.remaining_at_speed">%2$s வேகத்தில் %1$s மீதமுள்ளது</string>
     <string name="playback.chapter.counter">அத்தியாயம் %1$d / %2$d</string>
     <string name="playback.chapter.current.content_description">தற்போதைய அத்தியாயம்</string>
+    <string name="playback.chapter.edit_roles">அத்தியாயங்களைக் குறி</string>
     <string name="playback.chapter.next">அடுத்த அத்தியாயம்</string>
     <string name="playback.chapter.previous">முந்தைய அத்தியாயம்</string>
+    <string name="playback.chapter.role.chapter">அத்தியாயம்</string>
+    <string name="playback.chapter.role.credits">நன்றியுரை</string>
+    <string name="playback.chapter.role.intro">முன்னுரை</string>
     <string name="playback.chapter.unnamed">அத்தியாயம் %1$d</string>
     <string name="playback.chapters.title">அத்தியாயங்கள்</string>
     <string name="playback.jump_back">%1$s-க்குத் திரும்பு</string>
@@ -549,6 +585,7 @@
     <string name="settings.auto_sleep_timer.title">தானியங்கி ஸ்லீப் டைமர்</string>
     <string name="settings.library.audiobookshelf.summary">உங்கள் சொந்த சர்வரில் உள்ள புத்தகங்களை ஸ்ட்ரீம் செய்யுங்கள்</string>
     <string name="settings.library.folders.summary">ஆடியோபுக்குகளுக்காக ஸ்கேன் செய்யப்படும் கோப்புறைகளை நிர்வகி</string>
+    <string name="settings.library.google_drive.summary">உங்கள் Drive கோப்புறைகளிலிருந்து ஆடியோபுக்குகளை ஸ்ட்ரீம் செய்யுங்கள்</string>
     <string name="settings.library.layout.grid">கட்டம்</string>
     <string name="settings.library.layout.list">பட்டியல்</string>
     <string name="settings.library.title">நூலகம்</string>

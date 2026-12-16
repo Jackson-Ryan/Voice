@@ -101,7 +101,7 @@ internal fun BookPlayContent(
     }
   }
   // product: with a single chapter, the seek bar already spans the whole book
-  val showBookProgress = viewState.chapterCount > 1
+  val showBookProgress = viewState.effectiveMarkCount > 1
   val percentFormat = remember { NumberFormat.getPercentInstance() }
   val title: @Composable () -> Unit = {
     TitleBlock(
@@ -123,6 +123,8 @@ internal fun BookPlayContent(
               chapterName = viewState.chapterName,
               chapterNumber = viewState.chapterNumber,
               chapterCount = viewState.chapterCount,
+              chapterRole = viewState.chapterRole,
+              chapterIndex = viewState.effectiveMarkIndex,
               onSkipToPrevious = onSkipToPrevious,
               onSkipToNext = onSkipToNext,
               onChapterClick = onCurrentChapterClick,

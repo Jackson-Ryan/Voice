@@ -6,6 +6,7 @@ import dev.zacsweers.metro.Inject
 import java.io.File
 import org.ebml.EBMLReader
 import org.ebml.Element
+import org.ebml.io.DataSource
 import org.ebml.matroska.MatroskaDocTypes
 import voice.core.logging.api.Logger
 
@@ -27,9 +28,14 @@ internal class MatroskaCoverExtractor(private val context: Context) {
   fun extract(
     input: Uri,
     outputFile: File,
+  ): Boolean = extract(SafSeekableDataSource(context.contentResolver, input), outputFile)
+
+  fun extract(
+    dataSource: DataSource,
+    outputFile: File,
   ): Boolean {
     return try {
-      SafSeekableDataSource(context.contentResolver, input).use { dataSource ->
+      val run = {
         val reader = EBMLReader(dataSource)
 
         validateHeader(dataSource, reader)
@@ -57,20 +63,25 @@ internal class MatroskaCoverExtractor(private val context: Context) {
         val bestCover = findBestCover(attachments)
         if (bestCover != null) {
           outputFile.writeBytes(bestCover.data)
-          return true
+          true
+        } else {
+          false
         }
-
-        false
+      }
+      if (dataSource is AutoCloseable) {
+        dataSource.use { run() }
+      } else {
+        run()
       }
     } catch (e: RuntimeException) {
       // platform: jebml throws undeclared exceptions, so we need to wrap them
       Logger.w(e, "Can't extract the Matroska cover")
-      return false
+      false
     }
   }
 
   private fun processAttachment(
-    dataSource: SafSeekableDataSource,
+    dataSource: DataSource,
     reader: EBMLReader,
     attachedFile: Element,
   ): AttachmentInfo? {

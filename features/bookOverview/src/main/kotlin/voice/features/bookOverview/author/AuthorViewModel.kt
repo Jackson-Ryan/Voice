@@ -24,6 +24,8 @@ import voice.core.data.BookCategory
 import voice.core.data.BookId
 import voice.core.data.category
 import voice.core.data.repo.BookRepository
+import voice.core.googledrive.GoogleDriveDownloads
+import voice.core.googledrive.GoogleDriveLibrary
 import voice.core.logging.api.Logger
 import voice.features.bookOverview.overview.LibraryEntry
 import voice.features.bookOverview.overview.authorKey
@@ -42,6 +44,8 @@ class AuthorViewModel(
   private val navigator: Navigator,
   private val serverLibrary: ServerLibrary,
   private val serverDownloads: ServerDownloads,
+  private val googleDriveLibrary: GoogleDriveLibrary,
+  private val googleDriveDownloads: GoogleDriveDownloads,
   private val authorInfoLookup: AuthorInfoLookup,
   dispatcherProvider: DispatcherProvider,
   @Assisted private val name: String?,
@@ -60,7 +64,13 @@ class AuthorViewModel(
   @Composable
   internal fun viewState(): AuthorViewState? {
     val books = remember { repo.flow() }.collectAsState(initial = null).value ?: return null
-    val serverStates = rememberServerBookStates(serverLibrary, serverDownloads)
+    val serverStates =
+      rememberServerBookStates(
+        serverLibrary = serverLibrary,
+        serverDownloads = serverDownloads,
+        googleDriveLibrary = googleDriveLibrary,
+        googleDriveDownloads = googleDriveDownloads,
+      )
     val authorInfo = info.collectAsState().value
     val authorBooks = remember(books) { books.byAuthor(name) }
     LaunchedEffect(authorBooks.isEmpty()) {

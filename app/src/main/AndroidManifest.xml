@@ -68,6 +68,20 @@
       </intent-filter>
     </activity>
 
+    <activity
+      android:name="voice.core.googledrive.auth.GoogleDriveOAuthRedirectActivity"
+      android:exported="true"
+      android:launchMode="singleTop"
+      android:noHistory="true"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="${googleDriveRedirectScheme}" />
+      </intent-filter>
+    </activity>
+
     <service
       android:name="voice.core.playback.session.PlaybackService"
       android:foregroundServiceType="mediaPlayback"

@@ -181,6 +181,7 @@
         <item quantity="other">%d ثانية</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">ربط Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">ربط Google Drive</string>
     <string name="folder.add.action.file">إضافة ملف واحد بدلًا من ذلك</string>
     <string name="folder.add.action.folder">اختيار مجلد</string>
     <string name="folder.add.help.answer.no_files">ليس لديّ كتب صوتية بعد</string>
@@ -287,6 +288,37 @@
         <item quantity="many">%d ملفًا صوتيًا</item>
         <item quantity="other">%d ملف صوتي</item>
     </plurals>
+    <string name="google.drive.downloads.channel">تنزيلات Google Drive</string>
+    <string name="google.drive.folders.add">إضافة إلى مكتبتي</string>
+    <string name="google.drive.folders.empty">لا توجد مجلدات فرعية هنا</string>
+    <string name="google.drive.folders.error.failed">تعذّر تحميل المجلدات.</string>
+    <string name="google.drive.folders.error.unauthorized">انتهت صلاحية جلستك. يمكنك تسجيل الدخول مجددًا لتصفّح المجلدات.</string>
+    <string name="google.drive.folders.error.unreachable">يتعذّر الوصول إلى Google Drive حاليًا.</string>
+    <string name="google.drive.folders.my_drive">ملفاتي</string>
+    <string name="google.drive.folders.select_current">تحديد «%s»</string>
+    <string name="google.drive.folders.selected">المجلدات المحددة</string>
+    <string name="google.drive.folders.shared">تمت مشاركتها معي</string>
+    <string name="google.drive.folders.subtitle">يبحث Voice في هذه المجلدات وجميع مجلداتها الفرعية عن كتبك الصوتية.</string>
+    <string name="google.drive.folders.title">اختيار مجلدات كتبك الصوتية</string>
+    <string name="google.drive.login.action">تسجيل الدخول باستخدام Google</string>
+    <string name="google.drive.login.error.cancelled">تم إلغاء تسجيل الدخول.</string>
+    <string name="google.drive.login.error.failed">تعذّر تسجيل الدخول باستخدام Google. يمكنك المحاولة مجددًا.</string>
+    <string name="google.drive.login.error.network">تعذّر الوصول إلى Google. يمكنك التحقّق من اتصالك ثم المحاولة مجددًا.</string>
+    <string name="google.drive.login.error.other_account">هذا حساب Google آخر. لتبديل الحساب، يلزم تسجيل الخروج أولًا.</string>
+    <string name="google.drive.login.not_configured">تسجيل الدخول عبر Google غير مُعدّ في هذا الإصدار بعد.</string>
+    <string name="google.drive.login.subtitle">يمكنك بث الكتب الصوتية مباشرةً من مجلدات Drive، أو حفظها للاستماع بلا اتصال.</string>
+    <string name="google.drive.login.title">ربط Google Drive</string>
+    <string name="google.drive.settings.folders">مجلدات الكتب الصوتية</string>
+    <string name="google.drive.settings.folders.choose">اختيار المجلدات</string>
+    <string name="google.drive.settings.folders.none">لم تُحدَّد أي مجلدات بعد</string>
+    <string name="google.drive.settings.folders.save">حفظ المجلدات</string>
+    <string name="google.drive.settings.sync_now">المزامنة الآن</string>
+    <string name="google.drive.sign_out.message">ستُزال كتبه وتنزيلاتها من هذا الجهاز، وتبقى ملفاتك في Google Drive دون تغيير.</string>
+    <string name="google.drive.sign_out.title">تسجيل الخروج من Google Drive؟</string>
+    <string name="google.drive.status.connected">متصل بـ Google Drive</string>
+    <string name="google.drive.status.needs_login">يطلب Google Drive تسجيل الدخول مجددًا</string>
+    <string name="google.drive.status.offline">يتعذّر الوصول إلى Google Drive حاليًا. لا يزال بالإمكان تشغيل الكتب المنزّلة.</string>
+    <string name="google.drive.status.syncing">جارٍ البحث في مجلدات Drive…</string>
     <string name="history.empty.message">يظهر هنا التشغيل والإيقاف المؤقت والقفزات، ليبقى طريق العودة واضحًا دائمًا.</string>
     <string name="history.empty.title">لا شيء هنا بعد</string>
     <string name="history.event.bookmark_jump">انتقال إلى علامة مرجعية</string>
@@ -591,8 +623,12 @@
     <string name="playback.book_progress.remaining_at_speed">تبقّى %1$s بسرعة %2$s</string>
     <string name="playback.chapter.counter">الفصل %1$d من %2$d</string>
     <string name="playback.chapter.current.content_description">الفصل الحالي</string>
+    <string name="playback.chapter.edit_roles">تصنيف الفصول</string>
     <string name="playback.chapter.next">المسار التالي</string>
     <string name="playback.chapter.previous">المسار السابق</string>
+    <string name="playback.chapter.role.chapter">فصل</string>
+    <string name="playback.chapter.role.credits">فريق العمل</string>
+    <string name="playback.chapter.role.intro">مقدمة</string>
     <string name="playback.chapter.unnamed">الفصل %1$d</string>
     <string name="playback.chapters.title">الفصول</string>
     <string name="playback.jump_back">العودة إلى %1$s</string>
@@ -693,6 +729,7 @@
     <string name="settings.auto_sleep_timer.title">مؤقت النوم التلقائي</string>
     <string name="settings.library.audiobookshelf.summary">بث الكتب من خادمك الخاص</string>
     <string name="settings.library.folders.summary">إدارة المجلدات التي يُبحث فيها عن كتب صوتية</string>
+    <string name="settings.library.google_drive.summary">بث الكتب الصوتية من مجلدات Drive</string>
     <string name="settings.library.layout.grid">شبكة</string>
     <string name="settings.library.layout.list">قائمة</string>
     <string name="settings.library.title">المكتبة</string>

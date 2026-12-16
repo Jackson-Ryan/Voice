@@ -151,6 +151,7 @@
         <item quantity="other">%d 秒</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">連結 Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">連結 Google Drive</string>
     <string name="folder.add.action.file">改為新增單一檔案</string>
     <string name="folder.add.action.folder">選擇資料夾</string>
     <string name="folder.add.help.answer.no_files">還沒有有聲書</string>
@@ -212,6 +213,37 @@
     <plurals name="folder.type.file_count">
         <item quantity="other">%d 個音訊檔案</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Google Drive 下載</string>
+    <string name="google.drive.folders.add">加入我的書庫</string>
+    <string name="google.drive.folders.empty">這裡沒有子資料夾</string>
+    <string name="google.drive.folders.error.failed">無法載入資料夾。</string>
+    <string name="google.drive.folders.error.unauthorized">你的登入階段已過期。請重新登入以瀏覽資料夾。</string>
+    <string name="google.drive.folders.error.unreachable">目前無法連上 Google Drive。</string>
+    <string name="google.drive.folders.my_drive">我的雲端硬碟</string>
+    <string name="google.drive.folders.select_current">選取「%s」</string>
+    <string name="google.drive.folders.selected">已選取的資料夾</string>
+    <string name="google.drive.folders.shared">與我共用</string>
+    <string name="google.drive.folders.subtitle">Voice 會掃描這些資料夾及所有子資料夾來尋找你的有聲書。</string>
+    <string name="google.drive.folders.title">選擇你的有聲書資料夾</string>
+    <string name="google.drive.login.action">使用 Google 登入</string>
+    <string name="google.drive.login.error.cancelled">已取消登入。</string>
+    <string name="google.drive.login.error.failed">無法使用 Google 登入，請再試一次。</string>
+    <string name="google.drive.login.error.network">無法連上 Google。請檢查網路連線後再試一次。</string>
+    <string name="google.drive.login.error.other_account">這是另一個 Google 帳號。如要切換帳號，請先登出。</string>
+    <string name="google.drive.login.not_configured">這個版本尚未設定 Google 登入。</string>
+    <string name="google.drive.login.subtitle">直接串流播放 Drive 資料夾中的有聲書，或儲存下來以便離線收聽。</string>
+    <string name="google.drive.login.title">連結 Google Drive</string>
+    <string name="google.drive.settings.folders">有聲書資料夾</string>
+    <string name="google.drive.settings.folders.choose">選擇資料夾</string>
+    <string name="google.drive.settings.folders.none">還沒有選取任何資料夾</string>
+    <string name="google.drive.settings.folders.save">儲存資料夾</string>
+    <string name="google.drive.settings.sync_now">立即同步</string>
+    <string name="google.drive.sign_out.message">其中的書和已下載的內容都會從這部裝置移除。你在 Google Drive 中的檔案會保持原樣。</string>
+    <string name="google.drive.sign_out.title">要登出 Google Drive 嗎？</string>
+    <string name="google.drive.status.connected">已連線到 Google Drive</string>
+    <string name="google.drive.status.needs_login">Google Drive 需要你重新登入</string>
+    <string name="google.drive.status.offline">目前無法連上 Google Drive。已下載的書仍然可以播放。</string>
+    <string name="google.drive.status.syncing">正在掃描 Drive 資料夾…</string>
     <string name="history.empty.message">播放、暫停和跳轉都會記錄在這裡，讓你隨時都能找回原本的位置。</string>
     <string name="history.empty.title">這裡還沒有東西</string>
     <string name="history.event.bookmark_jump">跳到書籤</string>
@@ -431,8 +463,12 @@
     <string name="playback.book_progress.remaining_at_speed">%2$s 速度下剩餘 %1$s</string>
     <string name="playback.chapter.counter">第 %1$d 章，共 %2$d 章</string>
     <string name="playback.chapter.current.content_description">目前章節</string>
+    <string name="playback.chapter.edit_roles">標記章節</string>
     <string name="playback.chapter.next">下一章</string>
     <string name="playback.chapter.previous">上一章</string>
+    <string name="playback.chapter.role.chapter">章節</string>
+    <string name="playback.chapter.role.credits">致謝</string>
+    <string name="playback.chapter.role.intro">引言</string>
     <string name="playback.chapter.unnamed">第 %1$d 章</string>
     <string name="playback.chapters.title">章節</string>
     <string name="playback.jump_back">回到 %1$s</string>
@@ -513,6 +549,7 @@
     <string name="settings.auto_sleep_timer.title">自動睡眠定時器</string>
     <string name="settings.library.audiobookshelf.summary">串流播放你自己伺服器上的書</string>
     <string name="settings.library.folders.summary">管理要掃描有聲書的資料夾</string>
+    <string name="settings.library.google_drive.summary">串流播放你 Drive 資料夾中的有聲書</string>
     <string name="settings.library.layout.grid">格狀</string>
     <string name="settings.library.layout.list">清單</string>
     <string name="settings.library.title">書庫</string>

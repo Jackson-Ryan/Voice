@@ -157,6 +157,7 @@
         <item quantity="other">%d sekuntia</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Yhdistä Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">Yhdistä Google Drive</string>
     <string name="folder.add.action.file">Lisää sen sijaan yksittäinen tiedosto</string>
     <string name="folder.add.action.folder">Valitse kansio</string>
     <string name="folder.add.help.answer.no_files">Ei vielä äänikirjoja</string>
@@ -227,6 +228,37 @@
         <item quantity="one">%d äänitiedosto</item>
         <item quantity="other">%d äänitiedostoa</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Google Drive -lataukset</string>
+    <string name="google.drive.folders.add">Lisää kirjastoon</string>
+    <string name="google.drive.folders.empty">Täällä ei ole alikansioita</string>
+    <string name="google.drive.folders.error.failed">Kansioiden lataaminen epäonnistui.</string>
+    <string name="google.drive.folders.error.unauthorized">Istuntosi vanheni. Kirjaudu uudelleen selataksesi kansioita.</string>
+    <string name="google.drive.folders.error.unreachable">Google Driveen ei saada nyt yhteyttä.</string>
+    <string name="google.drive.folders.my_drive">Oma Drive</string>
+    <string name="google.drive.folders.select_current">Valitse ”%s”</string>
+    <string name="google.drive.folders.selected">Valitut kansiot</string>
+    <string name="google.drive.folders.shared">Jaettu minulle</string>
+    <string name="google.drive.folders.subtitle">Voice etsii äänikirjojasi näistä kansioista ja kaikista niiden alikansioista.</string>
+    <string name="google.drive.folders.title">Valitse äänikirjakansiosi</string>
+    <string name="google.drive.login.action">Kirjaudu Google-tilillä</string>
+    <string name="google.drive.login.error.cancelled">Kirjautuminen peruttiin.</string>
+    <string name="google.drive.login.error.failed">Kirjautuminen Google-tilillä epäonnistui. Yritä uudelleen.</string>
+    <string name="google.drive.login.error.network">Googleen ei saatu yhteyttä. Tarkista yhteytesi ja yritä uudelleen.</string>
+    <string name="google.drive.login.error.other_account">Tämä on eri Google-tili. Jos haluat vaihtaa tiliä, kirjaudu ensin ulos.</string>
+    <string name="google.drive.login.not_configured">Google-kirjautumista ei ole vielä määritetty tässä versiossa.</string>
+    <string name="google.drive.login.subtitle">Suoratoista äänikirjoja suoraan Drive-kansioistasi tai tallenna ne kuunneltavaksi ilman verkkoyhteyttä.</string>
+    <string name="google.drive.login.title">Yhdistä Google Drive</string>
+    <string name="google.drive.settings.folders">Äänikirjakansiot</string>
+    <string name="google.drive.settings.folders.choose">Valitse kansiot</string>
+    <string name="google.drive.settings.folders.none">Kansioita ei ole vielä valittu</string>
+    <string name="google.drive.settings.folders.save">Tallenna kansiot</string>
+    <string name="google.drive.settings.sync_now">Synkronoi nyt</string>
+    <string name="google.drive.sign_out.message">Sen kirjat ja niiden lataukset poistuvat tältä laitteelta. Tiedostosi Google Drivessa pysyvät koskemattomina.</string>
+    <string name="google.drive.sign_out.title">Kirjaudutaanko ulos Google Drivesta?</string>
+    <string name="google.drive.status.connected">Yhdistetty Google Driveen</string>
+    <string name="google.drive.status.needs_login">Google Drive pyytää sinua kirjautumaan uudelleen</string>
+    <string name="google.drive.status.offline">Google Driveen ei saada nyt yhteyttä. Ladattuja kirjoja voit silti kuunnella.</string>
+    <string name="google.drive.status.syncing">Skannataan Drive-kansioita…</string>
     <string name="history.empty.message">Toistot, tauot ja siirtymät näkyvät täällä, joten löydät aina takaisin.</string>
     <string name="history.empty.title">Täällä ei ole vielä mitään</string>
     <string name="history.event.bookmark_jump">Siirryttiin kirjanmerkkiin</string>
@@ -463,8 +495,12 @@
     <string name="playback.book_progress.remaining_at_speed">%1$s jäljellä nopeudella %2$s</string>
     <string name="playback.chapter.counter">Luku %1$d/%2$d</string>
     <string name="playback.chapter.current.content_description">Nykyinen luku</string>
+    <string name="playback.chapter.edit_roles">Merkitse luvut</string>
     <string name="playback.chapter.next">Seuraava ääniraita</string>
     <string name="playback.chapter.previous">Edellinen ääniraita</string>
+    <string name="playback.chapter.role.chapter">Luku</string>
+    <string name="playback.chapter.role.credits">Tekijät</string>
+    <string name="playback.chapter.role.intro">Johdanto</string>
     <string name="playback.chapter.unnamed">Luku %1$d</string>
     <string name="playback.chapters.title">Luvut</string>
     <string name="playback.jump_back">Takaisin kohtaan %1$s</string>
@@ -549,6 +585,7 @@
     <string name="settings.auto_sleep_timer.title">Automaattinen uniajastin</string>
     <string name="settings.library.audiobookshelf.summary">Suoratoista kirjoja omalta palvelimeltasi</string>
     <string name="settings.library.folders.summary">Hallitse kansioita, joista etsitään äänikirjoja</string>
+    <string name="settings.library.google_drive.summary">Suoratoista äänikirjoja Drive-kansioistasi</string>
     <string name="settings.library.layout.grid">Ruudukko</string>
     <string name="settings.library.layout.list">Luettelo</string>
     <string name="settings.library.title">Kirjasto</string>

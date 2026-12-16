@@ -35,16 +35,19 @@ import androidx.compose.ui.unit.dp
 import voice.core.strings.R
 import voice.core.ui.R as UiR
 import voice.core.ui.bookText
+import voice.features.playbackScreen.ChapterRole
 
 @Composable
 internal fun ChapterSwitcher(
   chapterName: String?,
-  chapterNumber: Int,
+  chapterNumber: Int?,
   chapterCount: Int,
   onSkipToPrevious: () -> Unit,
   onSkipToNext: () -> Unit,
   onChapterClick: () -> Unit,
   modifier: Modifier = Modifier,
+  chapterRole: ChapterRole = ChapterRole.Normal,
+  chapterIndex: Int = (chapterNumber ?: 1) - 1,
 ) {
   Row(
     modifier = modifier.fillMaxWidth(),
@@ -74,9 +77,9 @@ internal fun ChapterSwitcher(
       ) {
         AnimatedContent(
           modifier = Modifier.weight(1F),
-          targetState = ChapterLabel(chapterNumber, chapterName),
+          targetState = ChapterLabel(chapterIndex, chapterNumber, chapterRole, chapterName),
           transitionSpec = {
-            val forward = targetState.number >= initialState.number
+            val forward = targetState.index >= initialState.index
             val enter =
               slideInHorizontally { width -> if (forward) width / 2 else -width / 2 } + fadeIn()
             val exit =
@@ -87,9 +90,20 @@ internal fun ChapterSwitcher(
           label = "chapterLabel",
         ) { label ->
           Column {
+            val counterText =
+              when (label.role) {
+                ChapterRole.Intro -> stringResource(R.string.playback_chapter_role_intro)
+                ChapterRole.Credits -> stringResource(R.string.playback_chapter_role_credits)
+                ChapterRole.Normal ->
+                  stringResource(
+                    R.string.playback_chapter_counter,
+                    label.number ?: 1,
+                    chapterCount.coerceAtLeast(1),
+                  )
+              }
             Text(
               modifier = Modifier.testTag("chapter_counter"),
-              text = stringResource(R.string.playback_chapter_counter, label.number, chapterCount),
+              text = counterText,
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.primary,
             )
@@ -123,6 +137,8 @@ internal fun ChapterSwitcher(
 }
 
 private data class ChapterLabel(
-  val number: Int,
+  val index: Int,
+  val number: Int?,
+  val role: ChapterRole,
   val name: String?,
 )

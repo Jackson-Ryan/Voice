@@ -72,9 +72,11 @@ internal fun LibrarySection(
   folderNames: List<String>,
   foldersWithoutAccess: Boolean,
   audiobookshelfServer: String?,
+  googleDriveEmail: String?,
   useGrid: Boolean,
   onFoldersClick: () -> Unit,
   onAudiobookshelfClick: () -> Unit,
+  onGoogleDriveClick: () -> Unit,
   onUseGridChange: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -111,6 +113,7 @@ internal fun LibrarySection(
       summary = { FolderNames(folderNames) },
     )
     AudiobookshelfRow(audiobookshelfServer, onAudiobookshelfClick)
+    GoogleDriveRow(googleDriveEmail, onGoogleDriveClick)
     Spacer(Modifier.height(12.dp))
     Row(
       modifier = Modifier.selectableGroup().padding(horizontal = 16.dp),
@@ -386,6 +389,36 @@ private fun AudiobookshelfRow(
   )
 }
 
+@Composable
+private fun GoogleDriveRow(
+  email: String?,
+  onClick: () -> Unit,
+) {
+  IslandRow(
+    title = stringResource(StringsR.string.google_drive_title),
+    onClick = onClick,
+    leading = {
+      ShapedIcon(
+        icon = UiR.drawable.ic_cloud,
+        shape = MaterialShapes.Clover4Leaf,
+        containerColor = MaterialTheme.colorScheme.tertiary,
+        contentColor = MaterialTheme.colorScheme.onTertiary,
+      )
+    },
+    summary = {
+      if (email != null) {
+        Text(
+          text = email,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      } else {
+        Text(stringResource(StringsR.string.settings_library_google_drive_summary))
+      }
+    },
+  )
+}
+
 @Preview
 @Composable
 private fun LibrarySectionFoldersWithoutAccessPreview() {
@@ -394,9 +427,11 @@ private fun LibrarySectionFoldersWithoutAccessPreview() {
       folderNames = listOf("Audiobooks"),
       foldersWithoutAccess = true,
       audiobookshelfServer = null,
+      googleDriveEmail = null,
       useGrid = false,
       onFoldersClick = {},
       onAudiobookshelfClick = {},
+      onGoogleDriveClick = {},
       onUseGridChange = {},
     )
   }

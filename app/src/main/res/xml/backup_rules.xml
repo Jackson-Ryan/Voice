@@ -6,9 +6,15 @@
 -->
 <full-backup-content>
   <exclude domain="file" path="audiobookshelf/account.json" />
+  <exclude domain="file" path="googledrive/account.json" />
+  <exclude domain="file" path="googledrive/pendingAuth.json" />
   <exclude domain="file" path="bookCovers" />
   <exclude domain="database" path="exoplayer_internal.db" />
   <exclude domain="database" path="exoplayer_internal.db-journal" />
   <exclude domain="database" path="exoplayer_internal.db-wal" />
   <exclude domain="database" path="exoplayer_internal.db-shm" />
+  <exclude domain="database" path="googledrive_exoplayer.db" />
+  <exclude domain="database" path="googledrive_exoplayer.db-journal" />
+  <exclude domain="database" path="googledrive_exoplayer.db-wal" />
+  <exclude domain="database" path="googledrive_exoplayer.db-shm" />
 </full-backup-content>

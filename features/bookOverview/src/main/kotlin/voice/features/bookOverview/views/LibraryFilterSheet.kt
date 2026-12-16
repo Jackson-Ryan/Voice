@@ -139,6 +139,7 @@ internal fun LibraryFilterContent(
             when (source.source) {
               is LibrarySource.Folder -> UiR.drawable.ic_folder
               is LibrarySource.ServerLibrary -> UiR.drawable.ic_dns
+              is LibrarySource.GoogleDriveFolder -> UiR.drawable.ic_cloud
             }
           LibraryChip(
             selected = source.shown,
@@ -149,6 +150,7 @@ internal fun LibraryFilterContent(
                 when (source.source) {
                   is LibrarySource.Folder -> StringsR.string.book_source_device
                   is LibrarySource.ServerLibrary -> StringsR.string.audiobookshelf_title
+                  is LibrarySource.GoogleDriveFolder -> StringsR.string.google_drive_title
                 },
               ),
             label = source.name,

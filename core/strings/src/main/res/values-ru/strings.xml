@@ -169,6 +169,7 @@
         <item quantity="other">%d секунд</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Подключить Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">Подключить Google Drive</string>
     <string name="folder.add.action.file">Добавить один файл вместо папки</string>
     <string name="folder.add.action.folder">Выбрать папку</string>
     <string name="folder.add.help.answer.no_files">Аудиокниг пока нет</string>
@@ -257,6 +258,37 @@
         <item quantity="many">%d аудиофайлов</item>
         <item quantity="other">%d аудиофайлов</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Загрузки из Google Drive</string>
+    <string name="google.drive.folders.add">Добавить в библиотеку</string>
+    <string name="google.drive.folders.empty">Здесь нет подпапок</string>
+    <string name="google.drive.folders.error.failed">Не удалось загрузить папки.</string>
+    <string name="google.drive.folders.error.unauthorized">Время сеанса истекло. Войдите снова, чтобы просматривать папки.</string>
+    <string name="google.drive.folders.error.unreachable">Google Drive сейчас недоступен.</string>
+    <string name="google.drive.folders.my_drive">Мой диск</string>
+    <string name="google.drive.folders.select_current">Выбрать «%s»</string>
+    <string name="google.drive.folders.selected">Выбранные папки</string>
+    <string name="google.drive.folders.shared">Доступные мне</string>
+    <string name="google.drive.folders.subtitle">Voice ищет ваши аудиокниги в этих папках и всех их подпапках.</string>
+    <string name="google.drive.folders.title">Выберите папки с аудиокнигами</string>
+    <string name="google.drive.login.action">Войти через Google</string>
+    <string name="google.drive.login.error.cancelled">Вход отменён.</string>
+    <string name="google.drive.login.error.failed">Не удалось войти через Google. Попробуйте ещё раз.</string>
+    <string name="google.drive.login.error.network">Не удалось связаться с Google. Проверьте подключение и попробуйте ещё раз.</string>
+    <string name="google.drive.login.error.other_account">Это другая учётная запись Google. Чтобы сменить учётную запись, сначала выйдите.</string>
+    <string name="google.drive.login.not_configured">Вход через Google ещё не настроен в этой сборке.</string>
+    <string name="google.drive.login.subtitle">Слушайте аудиокниги прямо из папок Google Drive или сохраняйте их, чтобы слушать офлайн.</string>
+    <string name="google.drive.login.title">Подключить Google Drive</string>
+    <string name="google.drive.settings.folders">Папки с аудиокнигами</string>
+    <string name="google.drive.settings.folders.choose">Выбрать папки</string>
+    <string name="google.drive.settings.folders.none">Папки пока не выбраны</string>
+    <string name="google.drive.settings.folders.save">Сохранить папки</string>
+    <string name="google.drive.settings.sync_now">Синхронизировать сейчас</string>
+    <string name="google.drive.sign_out.message">Книги из него и их загрузки исчезнут с этого устройства. Ваши файлы на Google Drive останутся нетронутыми.</string>
+    <string name="google.drive.sign_out.title">Выйти из Google Drive?</string>
+    <string name="google.drive.status.connected">Подключено к Google Drive</string>
+    <string name="google.drive.status.needs_login">Google Drive просит войти снова</string>
+    <string name="google.drive.status.offline">Google Drive сейчас недоступен. Скачанные книги по-прежнему можно слушать.</string>
+    <string name="google.drive.status.syncing">Сканирование папок Google Drive…</string>
     <string name="history.empty.message">Воспроизведения, паузы и переходы хранятся здесь, чтобы вы всегда могли найти, где остановились.</string>
     <string name="history.empty.title">Здесь пока пусто</string>
     <string name="history.event.bookmark_jump">Переход к закладке</string>
@@ -527,8 +559,12 @@
     <string name="playback.book_progress.remaining_at_speed">Осталось %1$s при %2$s</string>
     <string name="playback.chapter.counter">Глава %1$d из %2$d</string>
     <string name="playback.chapter.current.content_description">Текущая глава</string>
+    <string name="playback.chapter.edit_roles">Отметить главы</string>
     <string name="playback.chapter.next">Следующий файл</string>
     <string name="playback.chapter.previous">Предыдущий файл</string>
+    <string name="playback.chapter.role.chapter">Глава</string>
+    <string name="playback.chapter.role.credits">Титры</string>
+    <string name="playback.chapter.role.intro">Вступление</string>
     <string name="playback.chapter.unnamed">Глава %1$d</string>
     <string name="playback.chapters.title">Главы</string>
     <string name="playback.jump_back">Вернуться к %1$s</string>
@@ -621,6 +657,7 @@
     <string name="settings.auto_sleep_timer.title">Автоматический таймер сна</string>
     <string name="settings.library.audiobookshelf.summary">Слушайте книги прямо со своего сервера</string>
     <string name="settings.library.folders.summary">Управление папками, в которых Voice ищет аудиокниги</string>
+    <string name="settings.library.google_drive.summary">Слушайте аудиокниги из папок Google Drive</string>
     <string name="settings.library.layout.grid">Сетка</string>
     <string name="settings.library.layout.list">Список</string>
     <string name="settings.library.title">Библиотека</string>

@@ -157,6 +157,7 @@
         <item quantity="other">%d sekunder</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Koble til Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">Koble til Google Drive</string>
     <string name="folder.add.action.file">Legg til en enkelt fil i stedet</string>
     <string name="folder.add.action.folder">Velg en mappe</string>
     <string name="folder.add.help.answer.no_files">Ingen lydbøker ennå</string>
@@ -227,6 +228,37 @@
         <item quantity="one">%d lydfil</item>
         <item quantity="other">%d lydfiler</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Google Drive-nedlastinger</string>
+    <string name="google.drive.folders.add">Legg til i biblioteket</string>
+    <string name="google.drive.folders.empty">Ingen undermapper her</string>
+    <string name="google.drive.folders.error.failed">Kunne ikke laste inn mapper.</string>
+    <string name="google.drive.folders.error.unauthorized">Økten din har utløpt. Logg på igjen for å bla gjennom mapper.</string>
+    <string name="google.drive.folders.error.unreachable">Får ikke kontakt med Google Drive akkurat nå.</string>
+    <string name="google.drive.folders.my_drive">Min disk</string>
+    <string name="google.drive.folders.select_current">Velg «%s»</string>
+    <string name="google.drive.folders.selected">Valgte mapper</string>
+    <string name="google.drive.folders.shared">Delt med meg</string>
+    <string name="google.drive.folders.subtitle">Voice skanner disse mappene og alle undermapper etter lydbøkene dine.</string>
+    <string name="google.drive.folders.title">Velg lydbokmappene dine</string>
+    <string name="google.drive.login.action">Logg på med Google</string>
+    <string name="google.drive.login.error.cancelled">Påloggingen ble avbrutt.</string>
+    <string name="google.drive.login.error.failed">Kunne ikke logge på med Google. Prøv igjen.</string>
+    <string name="google.drive.login.error.network">Får ikke kontakt med Google. Sjekk tilkoblingen og prøv igjen.</string>
+    <string name="google.drive.login.error.other_account">Det er en annen Google-konto. Logg av først for å bytte konto.</string>
+    <string name="google.drive.login.not_configured">Google-pålogging er ikke konfigurert i denne versjonen ennå.</string>
+    <string name="google.drive.login.subtitle">Strøm lydbøker rett fra Drive-mappene dine, eller lagre dem for å lytte uten nett.</string>
+    <string name="google.drive.login.title">Koble til Google Drive</string>
+    <string name="google.drive.settings.folders">Lydbokmapper</string>
+    <string name="google.drive.settings.folders.choose">Velg mapper</string>
+    <string name="google.drive.settings.folders.none">Ingen mapper valgt ennå</string>
+    <string name="google.drive.settings.folders.save">Lagre mapper</string>
+    <string name="google.drive.settings.sync_now">Synkroniser nå</string>
+    <string name="google.drive.sign_out.message">Bøkene og nedlastingene deres forsvinner fra denne enheten. Filene dine i Google Drive blir stående urørt.</string>
+    <string name="google.drive.sign_out.title">Logge av Google Drive?</string>
+    <string name="google.drive.status.connected">Koblet til Google Drive</string>
+    <string name="google.drive.status.needs_login">Google Drive vil at du logger på igjen</string>
+    <string name="google.drive.status.offline">Får ikke kontakt med Google Drive akkurat nå. Nedlastede bøker kan fortsatt spilles av.</string>
+    <string name="google.drive.status.syncing">Skanner Drive-mapper…</string>
     <string name="history.empty.message">Avspillinger, pauser og hopp vises her, så du alltid finner tilbake.</string>
     <string name="history.empty.title">Ingenting her ennå</string>
     <string name="history.event.bookmark_jump">Gikk til et bokmerke</string>
@@ -463,8 +495,12 @@
     <string name="playback.book_progress.remaining_at_speed">%1$s igjen ved %2$s</string>
     <string name="playback.chapter.counter">Kapittel %1$d av %2$d</string>
     <string name="playback.chapter.current.content_description">Gjeldende kapittel</string>
+    <string name="playback.chapter.edit_roles">Merk kapitler</string>
     <string name="playback.chapter.next">Neste spor</string>
     <string name="playback.chapter.previous">Forrige spor</string>
+    <string name="playback.chapter.role.chapter">Kapittel</string>
+    <string name="playback.chapter.role.credits">Medvirkende</string>
+    <string name="playback.chapter.role.intro">Intro</string>
     <string name="playback.chapter.unnamed">Kapittel %1$d</string>
     <string name="playback.chapters.title">Kapitler</string>
     <string name="playback.jump_back">Tilbake til %1$s</string>
@@ -549,6 +585,7 @@
     <string name="settings.auto_sleep_timer.title">Automatisk innsovningstidsur</string>
     <string name="settings.library.audiobookshelf.summary">Strøm bøkene fra din egen server</string>
     <string name="settings.library.folders.summary">Administrer mappene Voice ser etter lydbøker i</string>
+    <string name="settings.library.google_drive.summary">Strøm lydbøker fra Drive-mappene dine</string>
     <string name="settings.library.layout.grid">Rutenett</string>
     <string name="settings.library.layout.list">Liste</string>
     <string name="settings.library.title">Bibliotek</string>

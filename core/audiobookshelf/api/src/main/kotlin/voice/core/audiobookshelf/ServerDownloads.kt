@@ -1,9 +1,9 @@
 package voice.core.audiobookshelf
 
 import kotlinx.coroutines.flow.Flow
-import voice.core.audiobookshelf.download.BookDownload
-import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.data.BookId
+import voice.core.data.download.BookDownload
+import voice.core.data.download.BookDownloadState
 
 interface ServerDownloads {
 

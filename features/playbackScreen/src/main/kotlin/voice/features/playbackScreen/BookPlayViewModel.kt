@@ -18,6 +18,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -36,7 +37,6 @@ import voice.core.data.BookId
 import voice.core.data.Bookmark
 import voice.core.data.ListeningEvent
 import voice.core.data.category
-import voice.core.data.displayName
 import voice.core.data.durationMs
 import voice.core.data.markForPosition
 import voice.core.data.nextInSeries
@@ -44,6 +44,7 @@ import voice.core.data.repo.BookRepository
 import voice.core.data.repo.BookmarkRepo
 import voice.core.data.seriesLine
 import voice.core.data.store.CurrentBookStore
+import voice.core.googledrive.GoogleDriveLibrary
 import voice.core.kioskmode.KioskModeDemoData
 import voice.core.kioskmode.KioskModeFeatureFlag
 import voice.core.playback.CurrentBookResolver
@@ -85,8 +86,10 @@ class BookPlayViewModel(
   private val historyRecorder: ListeningHistoryRecorder,
   private val clock: Clock,
   private val serverLibrary: ServerLibrary,
+  private val googleDriveLibrary: GoogleDriveLibrary,
   private val lastPlaybackSpeedStore: LastPlaybackSpeedStore,
   private val playerTimesStore: PlayerTimesStore,
+  private val chapterRolesStore: ChapterRolesStore,
   private val analytics: Analytics,
   @Assisted private val bookId: BookId,
 ) {
@@ -99,15 +102,6 @@ class BookPlayViewModel(
 
   internal val dialogState: State<BookPlayDialogViewState?>
     field = mutableStateOf<BookPlayDialogViewState?>(null)
-
-  init {
-    // product: a playing book goes on, only an idle player switches to the opened book
-    inOrder {
-      if (playStateManager.playState !is PlayStateManager.PlayState.Playing) {
-        selectBook()
-      }
-    }
-  }
 
   @Composable
   fun viewState(): BookPlayViewState? {
@@ -151,15 +145,26 @@ class BookPlayViewModel(
     val sleepTime = remember { sleepTimer.state }.collectAsState().value
     val skipAmount =
       remember { seekTimeStore.data }.collectAsState(initial = null).value ?: DEFAULT_SKIP_AMOUNT
-    val chapterCount = book.chapters.sumOf { it.chapterMarks.count() }
-    val hasMoreThanOneChapter = chapterCount > 1
-    val chapterNumber =
-      book.chapters.take(book.content.currentChapterIndex).sumOf { it.chapterMarks.count() } +
-        book.currentChapter.chapterMarks.indexOf(currentMark) +
-        1
+    val bookRoleOverrides =
+      remember(bookId) { chapterRolesStore.data.map { it.overridesByBook[bookId.value].orEmpty() } }
+        .collectAsState(initial = emptyMap())
+        .value
+    val resolved = book.resolveChapters(bookRoleOverrides)
+    val totalMarks = resolved.marks.size
+    val currentFlatIndex =
+      (book.chapters.take(book.content.currentChapterIndex).sumOf { it.chapterMarks.count() } +
+          book.currentChapter.chapterMarks.indexOf(currentMark).coerceAtLeast(0))
+        .coerceIn(0, (totalMarks - 1).coerceAtLeast(0))
+    val resolvedCurrent = resolved.marks.getOrNull(currentFlatIndex)
+    val chapterCount = resolved.numberedChapterCount
+    val hasMoreThanOneChapter = totalMarks > 1
+    val chapterNumber = resolvedCurrent?.displayNumber
+    val chapterRole = resolvedCurrent?.role ?: ChapterRole.Normal
     val lastJump = remember { historyRecorder.lastJump }.collectAsState().value
     val unavailableBooks = remember {
-      serverLibrary.unavailableBooks
+      combine(serverLibrary.unavailableBooks, googleDriveLibrary.unavailableBooks) { abs, drive ->
+        abs + drive
+      }
     }
       .collectAsState(initial = emptySet())
       .value
@@ -184,20 +189,20 @@ class BookPlayViewModel(
       title = book.name,
       author = book.author,
       showPreviousNextButtons = hasMoreThanOneChapter,
-      chapterName = currentMark.displayName(chapterNumber, chapterCount),
+      chapterName = resolvedCurrent?.resolveDisplayName(totalMarks),
       duration = currentMark.durationMs.milliseconds,
       playedTime = positionInCurrentMark.milliseconds,
       cover = book.coverUrl,
       skipSilence = book.content.skipSilence,
       playbackSpeed = book.content.playbackSpeed,
       volumeBoostActive = book.content.gain > 0F,
-      chapterNumber = chapterNumber.coerceAtLeast(1),
+      chapterNumber = chapterNumber,
       chapterCount = chapterCount,
       bookPlayedTime = book.position.coerceIn(0L, book.duration).milliseconds,
       bookDuration = book.duration.milliseconds,
       chapterSegments = book.chapterSegments(),
       skipAmount = skipAmount,
-      jumpBack = lastJump?.let { jumpBackViewState(book, it, chapterNumber) },
+      jumpBack = lastJump?.let { jumpBackViewState(book, it, resolved, currentFlatIndex) },
       unavailable = book.id in unavailableBooks,
       upNext =
         nextBook?.let { next ->
@@ -210,27 +215,31 @@ class BookPlayViewModel(
           )
         },
       times = times,
+      chapterRole = chapterRole,
+      currentMarkIndex = currentFlatIndex,
+      totalMarkCount = totalMarks,
     )
   }
 
   private fun jumpBackViewState(
     book: Book,
     jump: Jump,
-    currentChapterNumber: Int,
+    resolved: ResolvedBookChapters,
+    currentFlatIndex: Int,
   ): BookPlayViewState.JumpBackViewState? {
     if (jump.from.bookId != book.id) return null
     val chapterIndex = book.chapters.indexOfFirst { it.id == jump.from.chapterId }
     if (chapterIndex == -1) return null
     val chapter = book.chapters[chapterIndex]
     val mark = chapter.markForPosition(jump.from.time)
-    val number =
+    val flatIndex =
       book.chapters.take(chapterIndex).sumOf { it.chapterMarks.count() } +
-        chapter.chapterMarks.indexOf(mark) +
-        1
+        chapter.chapterMarks.indexOf(mark).coerceAtLeast(0)
+    val resolvedMark = resolved.marks.getOrNull(flatIndex) ?: return null
     return BookPlayViewState.JumpBackViewState(
       id = jump.at.toEpochMilliseconds(),
       time = formatTime(jump.from.time - mark.startMs, mark.durationMs),
-      chapterNumber = number.takeIf { it != currentChapterNumber },
+      chapterNumber = resolvedMark.displayNumber.takeIf { flatIndex != currentFlatIndex },
       elapsed = (clock.now() - jump.at).coerceAtLeast(Duration.ZERO),
     )
   }
@@ -387,23 +396,55 @@ class BookPlayViewModel(
   fun onCurrentChapterClick() {
     scope.launch {
       val book = currentBook() ?: return@launch
-      val chapterCount = book.chapters.sumOf { it.chapterMarks.count() }
-      dialogState.value =
-        BookPlayDialogViewState.SelectChapterDialog(
-          items =
-            book.chapters.flatMapIndexed { chapterIndex, chapter ->
-              chapter.chapterMarks.mapIndexed { markIndex, chapterMark ->
-                val previousChapters = book.chapters.take(chapterIndex)
-                val number = previousChapters.sumOf { it.chapterMarks.count() } + markIndex + 1
-                BookPlayDialogViewState.SelectChapterDialog.ItemViewState(
-                  number = number,
-                  name = chapterMark.displayName(number, chapterCount),
-                  time = formatTime(previousChapters.sumOf { it.duration } + chapterMark.startMs),
-                )
-              }
-            },
-        )
+      val overrides = chapterRolesStore.data.first().overridesByBook[bookId.value].orEmpty()
+      dialogState.value = buildSelectChapterDialog(book, overrides)
     }
+  }
+
+  fun onChapterRoleChange(
+    number: Int,
+    role: ChapterRole,
+  ) {
+    scope.launch {
+      val book = currentBook() ?: return@launch
+      val flatIndex = number - 1
+      val target = book.resolveChapters().marks.getOrNull(flatIndex) ?: return@launch
+      val updated = chapterRolesStore.updateData { data ->
+        data.withRole(
+          bookId = bookId,
+          flatIndex = flatIndex,
+          role = role,
+          autoRole = target.role,
+        )
+      }
+      if (dialogState.value is BookPlayDialogViewState.SelectChapterDialog) {
+        dialogState.value =
+          buildSelectChapterDialog(
+            book = book,
+            overrides = updated.overridesByBook[bookId.value].orEmpty(),
+          )
+      }
+    }
+  }
+
+  private fun buildSelectChapterDialog(
+    book: Book,
+    overrides: Map<Int, ChapterRole>,
+  ): BookPlayDialogViewState.SelectChapterDialog {
+    val resolved = book.resolveChapters(overrides)
+    val totalMarks = resolved.marks.size
+    return BookPlayDialogViewState.SelectChapterDialog(
+      items =
+        resolved.marks.map { mark ->
+          BookPlayDialogViewState.SelectChapterDialog.ItemViewState(
+            number = mark.rawNumber,
+            name = mark.resolveDisplayName(totalMarks),
+            time = formatTime(mark.startInBookMs),
+            displayNumber = mark.displayNumber,
+            role = mark.role,
+          )
+        },
+    )
   }
 
   fun onChapterClick(number: Int) {

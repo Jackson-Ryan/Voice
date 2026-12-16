@@ -36,6 +36,9 @@ class LibraryFilterSheetTest {
     compose
       .onNode(hasText("Audiobooks") and hasContentDescription("Audiobooks, Audiobookshelf"))
       .assertIsSelected()
+    compose
+      .onNode(hasText("Drive Books") and hasContentDescription("Drive Books, Google Drive"))
+      .assertIsSelected()
   }
 
   @Test
@@ -75,6 +78,11 @@ class LibraryFilterSheetTest {
                   LibrarySourceViewState(
                     LibrarySource.ServerLibrary("library"),
                     name = "Audiobooks",
+                    shown = true,
+                  ),
+                  LibrarySourceViewState(
+                    LibrarySource.GoogleDriveFolder("drive-folder"),
+                    name = "Drive Books",
                     shown = true,
                   ),
                 ),

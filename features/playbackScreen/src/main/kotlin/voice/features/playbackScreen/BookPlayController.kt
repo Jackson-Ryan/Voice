@@ -113,10 +113,11 @@ fun BookPlayScreen(bookId: BookId) {
       is BookPlayDialogViewState.SelectChapterDialog -> {
         ChapterSheet(
           dialogState = dialogState,
-          currentChapterNumber = viewState.chapterNumber,
+          currentChapterNumber = viewState.effectiveMarkIndex + 1,
           playing = viewState.playing,
           onChapterClick = viewModel::onChapterClick,
           onDismiss = viewModel::dismissDialog,
+          onChapterRoleChange = viewModel::onChapterRoleChange,
         )
       }
       is BookPlayDialogViewState.SleepTimer -> {

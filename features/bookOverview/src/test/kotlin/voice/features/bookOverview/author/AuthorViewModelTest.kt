@@ -17,11 +17,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.common.DispatcherProvider
 import voice.core.data.Book
 import voice.core.data.BookId
+import voice.core.data.download.BookDownloadState
 import voice.core.data.repo.BookRepository
+import voice.core.googledrive.GoogleDriveDownloads
+import voice.core.googledrive.GoogleDriveLibrary
 import voice.features.bookOverview.book
 import voice.features.bookOverview.overview.toItemViewState
 import voice.navigation.Destination
@@ -151,6 +153,14 @@ class AuthorViewModelTest {
         },
       serverDownloads =
         mockk {
+          every { states } returns MutableStateFlow<Map<BookId, BookDownloadState>>(emptyMap())
+        },
+      googleDriveLibrary =
+        mockk<GoogleDriveLibrary> {
+          every { unavailableBooks } returns MutableStateFlow<Set<BookId>>(emptySet())
+        },
+      googleDriveDownloads =
+        mockk<GoogleDriveDownloads> {
           every { states } returns MutableStateFlow<Map<BookId, BookDownloadState>>(emptyMap())
         },
       authorInfoLookup = authorInfoLookup,

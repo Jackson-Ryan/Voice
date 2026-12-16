@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.media3.common.util.ParsableByteArray
 import androidx.media3.container.Mp4Box
+import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import dev.zacsweers.metro.Inject
 import java.io.IOException
@@ -16,8 +17,14 @@ import voice.core.logging.api.Logger
 internal class Mp4ChapterExtractor(private val context: Context) {
 
   suspend fun extractChapters(uri: Uri): List<MarkData> =
+    extractChapters(uri, DefaultDataSource.Factory(context))
+
+  suspend fun extractChapters(
+    uri: Uri,
+    dataSourceFactory: DataSource.Factory,
+  ): List<MarkData> =
     withContext(Dispatchers.IO) {
-      val dataSource = DefaultDataSource.Factory(context).createDataSource()
+      val dataSource = dataSourceFactory.createDataSource()
       try {
         val input = Mp4Input(dataSource, uri)
         val boxes = readBoxes(input)

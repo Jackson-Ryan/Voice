@@ -19,7 +19,7 @@ data class BookPlayViewState(
   val skipSilence: Boolean,
   val playbackSpeed: Float,
   val volumeBoostActive: Boolean,
-  val chapterNumber: Int,
+  val chapterNumber: Int?,
   val chapterCount: Int,
   val bookPlayedTime: Duration,
   val bookDuration: Duration,
@@ -29,7 +29,16 @@ data class BookPlayViewState(
   val unavailable: Boolean = false,
   val upNext: UpNextViewState? = null,
   val times: PlayerTimes = PlayerTimes(),
+  val chapterRole: ChapterRole = ChapterRole.Normal,
+  val currentMarkIndex: Int? = null,
+  val totalMarkCount: Int? = null,
 ) {
+
+  val effectiveMarkIndex: Int
+    get() = currentMarkIndex ?: ((chapterNumber ?: 1) - 1)
+
+  val effectiveMarkCount: Int
+    get() = totalMarkCount ?: maxOf(chapterCount, chapterSegments.size)
 
   @Immutable
   data class UpNextViewState(
@@ -88,6 +97,8 @@ internal sealed interface BookPlayDialogViewState {
       val number: Int,
       val name: String?,
       val time: String,
+      val displayNumber: Int? = number,
+      val role: ChapterRole = ChapterRole.Normal,
     )
   }
 

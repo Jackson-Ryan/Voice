@@ -157,6 +157,7 @@
         <item quantity="other">%d δευτερόλεπτα</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Σύνδεση με το Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">Σύνδεση με το Google Drive</string>
     <string name="folder.add.action.file">Προσθήκη μεμονωμένου αρχείου</string>
     <string name="folder.add.action.folder">Επιλογή φακέλου</string>
     <string name="folder.add.help.answer.no_files">Δεν έχω ακόμα κανένα</string>
@@ -227,6 +228,37 @@
         <item quantity="one">%d αρχείο ήχου</item>
         <item quantity="other">%d αρχεία ήχου</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Λήψεις Google Drive</string>
+    <string name="google.drive.folders.add">Προσθήκη στη βιβλιοθήκη μου</string>
+    <string name="google.drive.folders.empty">Δεν υπάρχουν υποφάκελοι εδώ</string>
+    <string name="google.drive.folders.error.failed">Δεν ήταν δυνατή η φόρτωση των φακέλων.</string>
+    <string name="google.drive.folders.error.unauthorized">Η συνεδρία σας έληξε. Συνδεθείτε ξανά για να περιηγηθείτε στους φακέλους.</string>
+    <string name="google.drive.folders.error.unreachable">Δεν είναι δυνατή η πρόσβαση στο Google Drive αυτήν τη στιγμή.</string>
+    <string name="google.drive.folders.my_drive">Ο δίσκος μου</string>
+    <string name="google.drive.folders.select_current">Επιλογή «%s»</string>
+    <string name="google.drive.folders.selected">Επιλεγμένοι φάκελοι</string>
+    <string name="google.drive.folders.shared">Κοινόχρηστα με εμένα</string>
+    <string name="google.drive.folders.subtitle">Το Voice σαρώνει αυτούς τους φακέλους και όλους τους υποφακέλους για τα ηχητικά σας βιβλία.</string>
+    <string name="google.drive.folders.title">Επιλέξτε τους φακέλους με τα ηχητικά σας βιβλία</string>
+    <string name="google.drive.login.action">Σύνδεση με Google</string>
+    <string name="google.drive.login.error.cancelled">Η σύνδεση ακυρώθηκε.</string>
+    <string name="google.drive.login.error.failed">Δεν ήταν δυνατή η σύνδεση με Google. Δοκιμάστε ξανά.</string>
+    <string name="google.drive.login.error.network">Δεν ήταν δυνατή η πρόσβαση στο Google. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
+    <string name="google.drive.login.error.other_account">Αυτός είναι άλλος λογαριασμός Google. Για να αλλάξετε λογαριασμό, αποσυνδεθείτε πρώτα.</string>
+    <string name="google.drive.login.not_configured">Η σύνδεση με Google δεν έχει ρυθμιστεί ακόμη σε αυτή την έκδοση.</string>
+    <string name="google.drive.login.subtitle">Ακούστε ηχητικά βιβλία απευθείας από τους φακέλους σας στο Google Drive ή αποθηκεύστε τα για ακρόαση εκτός σύνδεσης.</string>
+    <string name="google.drive.login.title">Σύνδεση με το Google Drive</string>
+    <string name="google.drive.settings.folders">Φάκελοι ηχητικών βιβλίων</string>
+    <string name="google.drive.settings.folders.choose">Επιλογή φακέλων</string>
+    <string name="google.drive.settings.folders.none">Δεν έχουν επιλεγεί φάκελοι ακόμη</string>
+    <string name="google.drive.settings.folders.save">Αποθήκευση φακέλων</string>
+    <string name="google.drive.settings.sync_now">Συγχρονισμός τώρα</string>
+    <string name="google.drive.sign_out.message">Τα βιβλία του και οι λήψεις τους αφαιρούνται από αυτή τη συσκευή. Τα αρχεία σας στο Google Drive μένουν ανέπαφα.</string>
+    <string name="google.drive.sign_out.title">Αποσύνδεση από το Google Drive;</string>
+    <string name="google.drive.status.connected">Συνδέθηκε με το Google Drive</string>
+    <string name="google.drive.status.needs_login">Το Google Drive ζητά να συνδεθείτε ξανά</string>
+    <string name="google.drive.status.offline">Δεν είναι δυνατή η πρόσβαση στο Google Drive αυτήν τη στιγμή. Τα βιβλία που κατεβάσατε παίζουν κανονικά.</string>
+    <string name="google.drive.status.syncing">Σάρωση φακέλων Google Drive…</string>
     <string name="history.empty.message">Οι αναπαραγωγές, οι παύσεις και τα άλματα εμφανίζονται εδώ, ώστε να βρίσκετε πάντα τον δρόμο της επιστροφής.</string>
     <string name="history.empty.title">Τίποτα εδώ ακόμη</string>
     <string name="history.event.bookmark_jump">Μετάβαση σε σελιδοδείκτη</string>
@@ -463,8 +495,12 @@
     <string name="playback.book_progress.remaining_at_speed">Απομένουν %1$s στο %2$s</string>
     <string name="playback.chapter.counter">Κεφάλαιο %1$d από %2$d</string>
     <string name="playback.chapter.current.content_description">Τρέχον κεφάλαιο</string>
+    <string name="playback.chapter.edit_roles">Επισήμανση κεφαλαίων</string>
     <string name="playback.chapter.next">Επόμενο κομμάτι</string>
     <string name="playback.chapter.previous">Προηγούμενο κομμάτι</string>
+    <string name="playback.chapter.role.chapter">Κεφάλαιο</string>
+    <string name="playback.chapter.role.credits">Συντελεστές</string>
+    <string name="playback.chapter.role.intro">Εισαγωγή</string>
     <string name="playback.chapter.unnamed">Κεφάλαιο %1$d</string>
     <string name="playback.chapters.title">Κεφάλαια</string>
     <string name="playback.jump_back">Πίσω στο %1$s</string>
@@ -549,6 +585,7 @@
     <string name="settings.auto_sleep_timer.title">Αυτόματος χρονοδιακόπτης ύπνου</string>
     <string name="settings.library.audiobookshelf.summary">Ακούστε τα βιβλία από τον δικό σας διακομιστή</string>
     <string name="settings.library.folders.summary">Διαχείριση των φακέλων με τα ηχητικά σας βιβλία</string>
+    <string name="settings.library.google_drive.summary">Ακούστε ηχητικά βιβλία από τους φακέλους σας στο Google Drive</string>
     <string name="settings.library.layout.grid">Πλέγμα</string>
     <string name="settings.library.layout.list">Λίστα</string>
     <string name="settings.library.title">Βιβλιοθήκη</string>

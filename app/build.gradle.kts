@@ -50,6 +50,32 @@ android {
     // format: F-Droid replaces the next line with sed, keep it on one line.
     versionCode =
       providers.gradleProperty("voice.versionCode").orNull?.toInt() ?: localVersionCode.get()
+
+    val localPropertiesFile = layout.projectDirectory.file("../local.properties")
+    val googleDriveClientId =
+      providers
+        .gradleProperty("voice.googleDriveClientId")
+        .orElse(
+          providers.fileContents(localPropertiesFile).asText.map { text ->
+            Properties()
+              .apply { text.reader().use(::load) }
+              .getProperty("voice.googleDriveClientId", "")
+          },
+        )
+        .getOrElse("")
+        .trim()
+    val googleDriveRedirectScheme =
+      if (googleDriveClientId.endsWith(".apps.googleusercontent.com")) {
+        "com.googleusercontent.apps." +
+          googleDriveClientId.removeSuffix(".apps.googleusercontent.com")
+      } else {
+        "voice.googledrive.unconfigured"
+      }
+    val googleDriveRedirectUri = "$googleDriveRedirectScheme:/oauth2redirect"
+    val escapedClientId = googleDriveClientId.replace("\"", "\\\"")
+    buildConfigField("String", "GOOGLE_DRIVE_CLIENT_ID", "\"$escapedClientId\"")
+    buildConfigField("String", "GOOGLE_DRIVE_REDIRECT_URI", "\"$googleDriveRedirectUri\"")
+    manifestPlaceholders["googleDriveRedirectScheme"] = googleDriveRedirectScheme
   }
 
   val distributionFlavor = "distribution"
@@ -206,6 +232,9 @@ dependencies {
   implementation(projects.core.audiobookshelf.impl)
   implementation(projects.core.foldersync)
   implementation(projects.features.audiobookshelf)
+  implementation(projects.core.googledrive.api)
+  implementation(projects.core.googledrive.impl)
+  implementation(projects.features.googledrive)
 
   implementation(libs.appCompat)
   implementation(libs.lifecycle.compose)

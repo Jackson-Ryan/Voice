@@ -2,6 +2,7 @@ package voice.app.di
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.os.PowerManager
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -12,11 +13,15 @@ import java.time.ZoneId
 import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.serialization.json.Json
+import voice.app.BuildConfig
+import voice.app.MainActivity
 import voice.app.misc.AppInfoProviderImpl
 import voice.app.misc.MainActivityIntentProviderImpl
 import voice.core.common.AppInfoProvider
 import voice.core.common.DispatcherProvider
 import voice.core.common.MainScope
+import voice.core.googledrive.GoogleDriveOAuthConfig
+import voice.core.googledrive.GoogleDriveReturnIntentProvider
 import voice.core.playback.notification.MainActivityIntentProvider
 
 @BindingContainer
@@ -56,4 +61,18 @@ object AndroidModule {
   @Provides fun clock(): Clock = Clock.System
 
   @Provides fun zone(): ZoneId = ZoneId.systemDefault()
+
+  @Provides
+  fun googleDriveOAuthConfig(): GoogleDriveOAuthConfig =
+    GoogleDriveOAuthConfig(
+      clientId = BuildConfig.GOOGLE_DRIVE_CLIENT_ID,
+      redirectUri = BuildConfig.GOOGLE_DRIVE_REDIRECT_URI,
+    )
+
+  @Provides
+  fun googleDriveReturnIntentProvider(context: Context): GoogleDriveReturnIntentProvider =
+    GoogleDriveReturnIntentProvider {
+      Intent(context, MainActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    }
 }

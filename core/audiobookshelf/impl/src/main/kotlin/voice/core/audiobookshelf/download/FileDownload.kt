@@ -3,6 +3,8 @@ package voice.core.audiobookshelf.download
 import androidx.media3.exoplayer.offline.Download
 import voice.core.data.BookId
 import voice.core.data.Chapter
+import voice.core.data.download.BookDownloadState
+import voice.core.data.download.WaitingFor
 
 internal fun Int.isActive(): Boolean {
   return this == Download.STATE_QUEUED ||

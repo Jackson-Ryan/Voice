@@ -3,7 +3,6 @@ package voice.core.scanner
 import android.content.Context
 import android.net.Uri
 import androidx.media3.common.C
-import androidx.media3.common.FileTypes
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.source.TrackGroupArray
 import androidx.media3.inspector.MetadataRetriever
@@ -36,34 +35,18 @@ internal class MediaAnalyzer(
   suspend fun analyze(file: CachedDocumentFile): Metadata? {
     val builder = Metadata.Builder(file.nameWithoutExtension())
     val (duration, trackGroups) = retrieveDurationAndTrackGroups(file.uri) ?: return null
-    val extension =
-      (file.name ?: "").substringAfterLast(delimiter = ".", missingDelimiterValue = "").lowercase()
+    val extension = inferAudioExtension(file.name ?: "")
     if (duration <= Duration.ZERO) {
       Logger.w("Duration is zero or negative for a .$extension file")
       return null
     }
 
-    repeat(trackGroups.length) { trackGroupsIndex ->
-      val trackGroup = trackGroups[trackGroupsIndex]
-      if (trackGroup.type == C.TRACK_TYPE_AUDIO) {
-        repeat(trackGroup.length) { formatIndex ->
-          val format = trackGroup.getFormat(formatIndex)
-          format.metadata?.let { metadata ->
-            repeat(metadata.length()) { metadataIndex ->
-              builder.read(metadata.get(metadataIndex))
-            }
-          }
-        }
-      }
-    }
+    builder.readTrackGroups(trackGroups)
 
-    val fileType = FileTypes.inferFileTypeFromUri(file.uri)
-    if (
-      fileType == FileTypes.MP4 || extension == "mp4" || extension == "m4a" || extension == "m4b"
-    ) {
+    if (isMp4Audio(file.uri, extension)) {
       parseMp4Chapters(file, builder)
     }
-    if (fileType == FileTypes.MATROSKA || extension == "mka" || extension == "mkv") {
+    if (isMatroskaAudio(file.uri, extension)) {
       parseMatroskaMetaData(file, builder)
     }
 
@@ -76,12 +59,7 @@ internal class MediaAnalyzer(
   ) {
     try {
       matroskaExtractorFactory.create(file.uri).use { extractor ->
-        val mediaInfo = extractor.readMediaInfo()
-        builder.chapters.addAll(mediaInfo.chapters)
-        builder.artist = builder.artist ?: mediaInfo.artist
-        builder.album = builder.album ?: mediaInfo.album
-        builder.title = builder.title ?: mediaInfo.title
-        mediaInfo.tags.forEach { (name, value) -> builder.tag(name, value) }
+        builder.readMatroska(extractor)
       }
     } catch (e: MatroskaParseException) {
       Logger.w(e, "Error parsing Matroska metadata")
@@ -112,4 +90,29 @@ internal class MediaAnalyzer(
       null
     }
   }
+}
+
+internal fun Metadata.Builder.readTrackGroups(trackGroups: TrackGroupArray) {
+  repeat(trackGroups.length) { trackGroupsIndex ->
+    val trackGroup = trackGroups[trackGroupsIndex]
+    if (trackGroup.type == C.TRACK_TYPE_AUDIO) {
+      repeat(trackGroup.length) { formatIndex ->
+        val format = trackGroup.getFormat(formatIndex)
+        format.metadata?.let { metadata ->
+          repeat(metadata.length()) { metadataIndex ->
+            read(metadata.get(metadataIndex))
+          }
+        }
+      }
+    }
+  }
+}
+
+internal fun Metadata.Builder.readMatroska(extractor: MatroskaMetaDataExtractor) {
+  val mediaInfo = extractor.readMediaInfo()
+  chapters.addAll(mediaInfo.chapters)
+  artist = artist ?: mediaInfo.artist
+  album = album ?: mediaInfo.album
+  title = title ?: mediaInfo.title
+  mediaInfo.tags.forEach { (name, value) -> tag(name, value) }
 }

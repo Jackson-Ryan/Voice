@@ -23,6 +23,8 @@ import voice.core.data.category
 import voice.core.data.repo.BookRepository
 import voice.core.data.seriesPart
 import voice.core.data.store.CurrentBookStore
+import voice.core.googledrive.GoogleDriveDownloads
+import voice.core.googledrive.GoogleDriveLibrary
 import voice.core.playback.LivePlaybackState
 import voice.core.playback.PlayerController
 import voice.core.playback.overlay
@@ -44,6 +46,8 @@ class SeriesViewModel(
   private val playStateManager: PlayStateManager,
   private val serverLibrary: ServerLibrary,
   private val serverDownloads: ServerDownloads,
+  private val googleDriveLibrary: GoogleDriveLibrary,
+  private val googleDriveDownloads: GoogleDriveDownloads,
   dispatcherProvider: DispatcherProvider,
   @Assisted private val name: String,
 ) {
@@ -59,7 +63,13 @@ class SeriesViewModel(
           ?: return null)
         .id
     val playState = remember { playStateManager.playStateFlow }.collectAsState().value
-    val serverStates = rememberServerBookStates(serverLibrary, serverDownloads)
+    val serverStates =
+      rememberServerBookStates(
+        serverLibrary = serverLibrary,
+        serverDownloads = serverDownloads,
+        googleDriveLibrary = googleDriveLibrary,
+        googleDriveDownloads = googleDriveDownloads,
+      )
     val livePlaybackState = livePlaybackState(currentBookId)
     val seriesBooks = remember(books) { books.inSeries(name) }
     val series =

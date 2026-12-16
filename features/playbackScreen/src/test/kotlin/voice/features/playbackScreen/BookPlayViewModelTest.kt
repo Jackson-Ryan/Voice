@@ -49,6 +49,7 @@ import voice.core.data.MarkData
 import voice.core.data.repo.BookmarkRepo
 import voice.core.data.store.CurrentBookStore
 import voice.core.featureflag.MemoryFeatureFlag
+import voice.core.googledrive.GoogleDriveLibrary
 import voice.core.kioskmode.KioskModeDemoData
 import voice.core.kioskmode.KioskModeFeatureFlag
 import voice.core.playback.CurrentBookResolver
@@ -137,6 +138,10 @@ class BookPlayViewModelTest {
     mockk<ServerLibrary>(relaxUnitFun = true) {
       every { unavailableBooks } returns flowOf(emptySet())
     }
+  private val googleDriveLibrary =
+    mockk<GoogleDriveLibrary>(relaxUnitFun = true) {
+      every { unavailableBooks } returns flowOf(emptySet())
+    }
   private val bookmarkRepository =
     mockk<BookmarkRepo> {
       coEvery { addBookmarkAtBookPosition(book, any()) } returns
@@ -175,8 +180,10 @@ class BookPlayViewModelTest {
       historyRecorder = historyRecorder,
       clock = clock,
       serverLibrary = serverLibrary,
+      googleDriveLibrary = googleDriveLibrary,
       lastPlaybackSpeedStore = LastPlaybackSpeedStore(MemoryDataStore(1F)),
       playerTimesStore = PlayerTimesStore(MemoryDataStore(PlayerTimes())),
+      chapterRolesStore = ChapterRolesStore(MemoryDataStore(ChapterRolesData())),
       analytics = analytics,
     )
 
@@ -755,15 +762,16 @@ class BookPlayViewModelTest {
   }
 
   @Test
-  fun `opening a book while nothing plays makes it the current book`() = scope.runTest {
-    val currentBookStore = MemoryDataStore<BookId?>(BookId("other"))
+  fun `opening a book while nothing plays keeps the current book`() = scope.runTest {
+    val otherBook = BookId("other")
+    val currentBookStore = MemoryDataStore<BookId?>(otherBook)
     val player = mockk<PlayerController>()
 
     val _ = viewModel(player = player, currentBookStore = currentBookStore)
     runCurrent()
 
-    verify { player.pauseIfCurrentBookDifferentFrom(book.id) }
-    assertEquals(expected = book.id, actual = currentBookStore.data.first())
+    verify(exactly = 0) { player.pauseIfCurrentBookDifferentFrom(any()) }
+    assertEquals(expected = otherBook, actual = currentBookStore.data.first())
   }
 
   @Test
@@ -1076,6 +1084,93 @@ class BookPlayViewModelTest {
         }
     }
 
+  @Test
+  fun `unavailable google drive book flags up next as not available`() = scope.runTest {
+    val second = book(series = "Saga", part = "2").completed()
+    val third = book(series = "Saga", part = "3").notStarted()
+    val viewModel =
+      viewModel(
+        book = second,
+        library = listOf(second, third),
+        googleDriveUnavailableBooks = setOf(third.id),
+      )
+
+    backgroundScope
+      .launchStartedMolecule {
+        viewModel.viewState()
+      }
+      .test {
+        runCurrent()
+        assertEquals(expected = true, actual = expectMostRecentItem()!!.upNext?.unavailable)
+      }
+  }
+
+  @Test
+  fun `opening credits shift chapter 1 to number 1 and allow manual role override`() =
+    scope.runTest {
+      val bookId = BookId(Uuid.random().toString())
+      val chapterId = ChapterId("http://${Uuid.random()}")
+      val creditsChapter =
+        Chapter(
+          id = chapterId,
+          duration = 10.minutes.inWholeMilliseconds,
+          fileLastModified = Instant.fromEpochMilliseconds(0),
+          markData =
+            listOf(
+              MarkData(startMs = 0L, name = "Opening Credits"),
+              MarkData(
+                startMs = 1.minutes.inWholeMilliseconds,
+                name = "Chapter 1: The Boy Who Lived",
+              ),
+              MarkData(
+                startMs = 5.minutes.inWholeMilliseconds,
+                name = "Chapter 2: The Vanishing Glass",
+              ),
+              MarkData(startMs = 9.minutes.inWholeMilliseconds, name = "End Credits"),
+            ),
+          name = "book.m4b",
+          fileSize = 1_000L,
+        )
+      val bookWithCredits =
+        Book(
+          content =
+            book.content.copy(
+              id = bookId,
+              chapters = listOf(chapterId),
+              currentChapter = chapterId,
+              positionInChapter = 2.minutes.inWholeMilliseconds,
+            ),
+          chapters = listOf(creditsChapter),
+          custom = CustomMetadata(bookId),
+        )
+      val rolesStore = ChapterRolesStore(MemoryDataStore(ChapterRolesData()))
+      val vm = viewModel(book = bookWithCredits, chapterRoles = rolesStore)
+
+      backgroundScope
+        .launchStartedMolecule {
+          vm.viewState()
+        }
+        .test {
+          assertEquals(expected = null, actual = awaitItem())
+          val initial = awaitItem()!!
+          assertEquals(expected = ChapterRole.Normal, actual = initial.chapterRole)
+          assertEquals(expected = 1, actual = initial.chapterNumber)
+          assertEquals(expected = 2, actual = initial.chapterCount)
+          assertEquals(expected = 4, actual = initial.effectiveMarkCount)
+          assertEquals(expected = 1, actual = initial.effectiveMarkIndex)
+          assertEquals(expected = "Chapter 1: The Boy Who Lived", actual = initial.chapterName)
+
+          vm.onCurrentChapterClick()
+          runCurrent()
+          vm.onChapterRoleChange(number = 1, role = ChapterRole.Normal)
+          runCurrent()
+
+          val updated = expectMostRecentItem()!!
+          assertEquals(expected = 2, actual = updated.chapterNumber)
+          assertEquals(expected = 3, actual = updated.chapterCount)
+        }
+    }
+
   private fun viewModel(
     book: Book = this.book,
     player: PlayerController? = null,
@@ -1089,8 +1184,14 @@ class BookPlayViewModelTest {
     library: List<Book> = listOf(book),
     navigator: Navigator = mockk(),
     unavailableBooks: Set<BookId> = emptySet(),
+    googleDriveUnavailableBooks: Set<BookId> = emptySet(),
     playerTimes: MemoryDataStore<PlayerTimes> = MemoryDataStore(PlayerTimes()),
+    chapterRoles: ChapterRolesStore = ChapterRolesStore(MemoryDataStore(ChapterRolesData())),
   ): BookPlayViewModel {
+    val resolver =
+      mockk<CurrentBookResolver> {
+        coEvery { this@mockk.book(book.id) } returns book
+      }
     return BookPlayViewModel(
       bookRepository =
         mockk {
@@ -1098,7 +1199,7 @@ class BookPlayViewModelTest {
           every { flow(book.id) } returns bookFlow
           every { flow() } returns MutableStateFlow(library)
         },
-      currentBookResolver = currentBookResolver,
+      currentBookResolver = resolver,
       player =
         (player ?: mockk()).apply {
           every { pauseIfCurrentBookDifferentFrom(book.id) } just Runs
@@ -1131,8 +1232,13 @@ class BookPlayViewModelTest {
         mockk {
           every { this@mockk.unavailableBooks } returns flowOf(unavailableBooks)
         },
+      googleDriveLibrary =
+        mockk {
+          every { this@mockk.unavailableBooks } returns flowOf(googleDriveUnavailableBooks)
+        },
       lastPlaybackSpeedStore = LastPlaybackSpeedStore(MemoryDataStore(lastPlaybackSpeed)),
       playerTimesStore = PlayerTimesStore(playerTimes),
+      chapterRolesStore = chapterRoles,
       analytics = analytics,
     )
   }

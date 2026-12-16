@@ -83,10 +83,10 @@ import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import java.text.NumberFormat
 import kotlinx.coroutines.launch
-import voice.core.audiobookshelf.download.BookDownloadState
-import voice.core.audiobookshelf.download.WaitingFor
 import voice.core.common.rootGraphAs
 import voice.core.data.BookId
+import voice.core.data.download.BookDownloadState
+import voice.core.data.download.WaitingFor
 import voice.core.strings.R as StringsR
 import voice.core.ui.AuroraBackground
 import voice.core.ui.R as UiR

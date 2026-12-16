@@ -157,6 +157,7 @@
         <item quantity="other">%d saniye</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Audiobookshelf\'e bağlan</string>
+    <string name="folder.add.action.google_drive">Google Drive\'a bağlan</string>
     <string name="folder.add.action.file">Bunun yerine tek bir dosya ekle</string>
     <string name="folder.add.action.folder">Klasör seç</string>
     <string name="folder.add.help.answer.no_files">Henüz sesli kitabım yok</string>
@@ -227,6 +228,37 @@
         <item quantity="one">%d ses dosyası</item>
         <item quantity="other">%d ses dosyası</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Google Drive indirilenleri</string>
+    <string name="google.drive.folders.add">Kitaplığıma ekle</string>
+    <string name="google.drive.folders.empty">Burada alt klasör yok</string>
+    <string name="google.drive.folders.error.failed">Klasörler yüklenemedi.</string>
+    <string name="google.drive.folders.error.unauthorized">Oturumunuzun süresi doldu. Klasörlere göz atmak için yeniden oturum açın.</string>
+    <string name="google.drive.folders.error.unreachable">Google Drive\'a şu anda ulaşılamıyor.</string>
+    <string name="google.drive.folders.my_drive">Drive\'ım</string>
+    <string name="google.drive.folders.select_current">“%s” klasörünü seç</string>
+    <string name="google.drive.folders.selected">Seçili klasörler</string>
+    <string name="google.drive.folders.shared">Benimle paylaşılanlar</string>
+    <string name="google.drive.folders.subtitle">Voice, sesli kitaplarınız için bu klasörleri ve tüm alt klasörleri tarar.</string>
+    <string name="google.drive.folders.title">Sesli kitap klasörlerinizi seçin</string>
+    <string name="google.drive.login.action">Google ile oturum aç</string>
+    <string name="google.drive.login.error.cancelled">Oturum açma iptal edildi.</string>
+    <string name="google.drive.login.error.failed">Google ile oturum açılamadı. Lütfen tekrar deneyin.</string>
+    <string name="google.drive.login.error.network">Google\'a ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="google.drive.login.error.other_account">Bu başka bir Google hesabı. Hesap değiştirmek için önce oturumu kapatın.</string>
+    <string name="google.drive.login.not_configured">Google ile oturum açma bu derlemede henüz yapılandırılmadı.</string>
+    <string name="google.drive.login.subtitle">Sesli kitapları doğrudan Drive klasörlerinizden akışla dinleyin veya çevrimdışı dinlemek için kaydedin.</string>
+    <string name="google.drive.login.title">Google Drive\'a bağlan</string>
+    <string name="google.drive.settings.folders">Sesli kitap klasörleri</string>
+    <string name="google.drive.settings.folders.choose">Klasörleri seç</string>
+    <string name="google.drive.settings.folders.none">Henüz seçilen klasör yok</string>
+    <string name="google.drive.settings.folders.save">Klasörleri kaydet</string>
+    <string name="google.drive.settings.sync_now">Şimdi eşitle</string>
+    <string name="google.drive.sign_out.message">Kitapları ve indirilenleri bu cihazdan kaldırılır. Google Drive\'daki dosyalarınıza dokunulmaz.</string>
+    <string name="google.drive.sign_out.title">Google Drive oturumu kapatılsın mı?</string>
+    <string name="google.drive.status.connected">Google Drive\'a bağlı</string>
+    <string name="google.drive.status.needs_login">Google Drive yeniden oturum açmanızı istiyor</string>
+    <string name="google.drive.status.offline">Google Drive\'a şu anda ulaşılamıyor. İndirilen kitaplar yine de oynatılabilir.</string>
+    <string name="google.drive.status.syncing">Drive klasörleri taranıyor…</string>
     <string name="history.empty.message">Oynatma, duraklatma ve atlamalar burada görünür, böylece kaldığınız yeri her zaman bulabilirsiniz.</string>
     <string name="history.empty.title">Henüz burada bir şey yok</string>
     <string name="history.event.bookmark_jump">Yer imine gidildi</string>
@@ -463,8 +495,12 @@
     <string name="playback.book_progress.remaining_at_speed">%2$s hızda %1$s kaldı</string>
     <string name="playback.chapter.counter">Bölüm %1$d / %2$d</string>
     <string name="playback.chapter.current.content_description">Şu anki bölüm</string>
+    <string name="playback.chapter.edit_roles">Bölümleri etiketle</string>
     <string name="playback.chapter.next">Sonraki parça</string>
     <string name="playback.chapter.previous">Önceki parça</string>
+    <string name="playback.chapter.role.chapter">Bölüm</string>
+    <string name="playback.chapter.role.credits">Jenerik</string>
+    <string name="playback.chapter.role.intro">Giriş</string>
     <string name="playback.chapter.unnamed">Bölüm %1$d</string>
     <string name="playback.chapters.title">Bölümler</string>
     <string name="playback.jump_back">%1$s konumuna dön</string>
@@ -549,6 +585,7 @@
     <string name="settings.auto_sleep_timer.title">Otomatik uyku zamanlayıcısı</string>
     <string name="settings.library.audiobookshelf.summary">Kendi sunucunuzdaki kitapları akışla dinleyin</string>
     <string name="settings.library.folders.summary">Sesli kitaplar için taranan klasörleri yönetin</string>
+    <string name="settings.library.google_drive.summary">Sesli kitapları Drive klasörlerinizden akışla dinleyin</string>
     <string name="settings.library.layout.grid">Izgara</string>
     <string name="settings.library.layout.list">Liste</string>
     <string name="settings.library.title">Kitaplık</string>

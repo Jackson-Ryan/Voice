@@ -8,7 +8,7 @@ import voice.core.data.Book
 import voice.core.data.BookId
 import voice.core.data.BookMetadata
 import voice.core.data.CustomMetadata
-import voice.core.data.isRemote
+import voice.core.data.isAudiobookshelf
 import voice.core.data.repo.BookRepository
 
 enum class BookField {
@@ -53,7 +53,7 @@ class SelectedBooksEditor(
     var unreachable = false
     books.forEach { book ->
       val value = values.getValue(book.id)
-      if (book.id.isRemote) {
+      if (book.id.isAudiobookshelf) {
         // perf: each of the other books would only wait for the timeout as well
         val result =
           if (notAllowed || unreachable) {

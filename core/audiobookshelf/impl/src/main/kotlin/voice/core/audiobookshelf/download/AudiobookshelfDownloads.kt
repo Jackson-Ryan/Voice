@@ -35,7 +35,10 @@ import kotlinx.coroutines.withContext
 import voice.core.audiobookshelf.ServerDownloads
 import voice.core.audiobookshelf.account.PreferencesStore
 import voice.core.data.BookId
-import voice.core.data.isRemote
+import voice.core.data.download.BookDownload
+import voice.core.data.download.BookDownloadState
+import voice.core.data.download.WaitingFor
+import voice.core.data.isAudiobookshelf
 import voice.core.data.repo.BookRepository
 import voice.core.logging.api.Logger
 
@@ -125,7 +128,7 @@ internal constructor(
             else -> null
           }
         books
-          .filter { it.id.isRemote }
+          .filter { it.id.isAudiobookshelf }
           .mapNotNull { book ->
             val state =
               bookDownloadState(book.chapters, files, waitingFor) ?: return@mapNotNull null
@@ -221,7 +224,7 @@ internal constructor(
   }
 
   internal suspend fun reconcile() {
-    val books = bookRepository.all().filter { it.id.isRemote }
+    val books = bookRepository.all().filter { it.id.isAudiobookshelf }
     val current = books.flatMap { book -> book.chapters.map { it.id.value } }.toSet()
     val present = files.value
     // guard: by its book, as the server can replace all files of a book at once
@@ -280,7 +283,7 @@ internal constructor(
   }
 
   private suspend fun addMissingFiles(bookId: BookId): Boolean {
-    if (!bookId.isRemote) return false
+    if (!bookId.isAudiobookshelf) return false
     val book = bookRepository.get(bookId) ?: return false
     return withContext(Dispatchers.Main) {
       val present = files.value

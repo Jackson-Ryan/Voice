@@ -169,6 +169,7 @@
         <item quantity="other">%d sekúnd</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Pripojiť Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">Pripojiť Google Drive</string>
     <string name="folder.add.action.file">Radšej pridať jeden súbor</string>
     <string name="folder.add.action.folder">Vybrať priečinok</string>
     <string name="folder.add.help.answer.no_files">Zatiaľ nemám žiadne</string>
@@ -257,6 +258,37 @@
         <item quantity="many">%d zvukových súborov</item>
         <item quantity="other">%d zvukových súborov</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Sťahovanie z Google Drive</string>
+    <string name="google.drive.folders.add">Pridať do knižnice</string>
+    <string name="google.drive.folders.empty">Nie sú tu žiadne podpriečinky</string>
+    <string name="google.drive.folders.error.failed">Priečinky sa nepodarilo načítať.</string>
+    <string name="google.drive.folders.error.unauthorized">Platnosť prihlásenia vypršala. Ak chcete prehliadať priečinky, znova sa prihláste.</string>
+    <string name="google.drive.folders.error.unreachable">Google Drive je teraz nedostupný.</string>
+    <string name="google.drive.folders.my_drive">Môj disk</string>
+    <string name="google.drive.folders.select_current">Vybrať „%s“</string>
+    <string name="google.drive.folders.selected">Vybrané priečinky</string>
+    <string name="google.drive.folders.shared">Zdieľané so mnou</string>
+    <string name="google.drive.folders.subtitle">Voice v týchto priečinkoch a všetkých podpriečinkoch vyhľadá vaše zvukové knihy.</string>
+    <string name="google.drive.folders.title">Vyberte priečinky so zvukovými knihami</string>
+    <string name="google.drive.login.action">Prihlásiť sa cez Google</string>
+    <string name="google.drive.login.error.cancelled">Prihlásenie bolo zrušené.</string>
+    <string name="google.drive.login.error.failed">Prihlásenie cez Google sa nepodarilo. Skúste to znova.</string>
+    <string name="google.drive.login.error.network">Nepodarilo sa spojiť so službou Google. Skontrolujte pripojenie a skúste to znova.</string>
+    <string name="google.drive.login.error.other_account">To je iný účet Google. Ak chcete účet zmeniť, najprv sa odhláste.</string>
+    <string name="google.drive.login.not_configured">Prihlásenie cez Google ešte nie je v tomto zostavení nastavené.</string>
+    <string name="google.drive.login.subtitle">Streamujte zvukové knihy priamo z vašich priečinkov na Google Drive alebo si ich uložte na počúvanie offline.</string>
+    <string name="google.drive.login.title">Pripojiť Google Drive</string>
+    <string name="google.drive.settings.folders">Priečinky so zvukovými knihami</string>
+    <string name="google.drive.settings.folders.choose">Vybrať priečinky</string>
+    <string name="google.drive.settings.folders.none">Zatiaľ žiadne vybrané priečinky</string>
+    <string name="google.drive.settings.folders.save">Uložiť priečinky</string>
+    <string name="google.drive.settings.sync_now">Synchronizovať teraz</string>
+    <string name="google.drive.sign_out.message">Knihy z neho a ich stiahnuté súbory zmiznú z tohto zariadenia. Vaše súbory na Google Drive zostanú nedotknuté.</string>
+    <string name="google.drive.sign_out.title">Odhlásiť sa z Google Drive?</string>
+    <string name="google.drive.status.connected">Pripojené k Google Drive</string>
+    <string name="google.drive.status.needs_login">Google Drive vyžaduje opätovné prihlásenie</string>
+    <string name="google.drive.status.offline">Google Drive je teraz nedostupný. Stiahnuté knihy môžete počúvať ďalej.</string>
+    <string name="google.drive.status.syncing">Prehľadávanie priečinkov Google Drive…</string>
     <string name="history.empty.message">Prehrávania, pozastavenia a skoky sa tu zobrazujú, takže vždy nájdete cestu späť.</string>
     <string name="history.empty.title">Zatiaľ tu nič nie je</string>
     <string name="history.event.bookmark_jump">Prechod na záložku</string>
@@ -527,8 +559,12 @@
     <string name="playback.book_progress.remaining_at_speed">Zostáva %1$s pri %2$s</string>
     <string name="playback.chapter.counter">Kapitola %1$d z %2$d</string>
     <string name="playback.chapter.current.content_description">Aktuálna kapitola</string>
+    <string name="playback.chapter.edit_roles">Označiť kapitoly</string>
     <string name="playback.chapter.next">Nasledujúca skladba</string>
     <string name="playback.chapter.previous">Predchádzajúca skladba</string>
+    <string name="playback.chapter.role.chapter">Kapitola</string>
+    <string name="playback.chapter.role.credits">Titulky</string>
+    <string name="playback.chapter.role.intro">Úvod</string>
     <string name="playback.chapter.unnamed">Kapitola %1$d</string>
     <string name="playback.chapters.title">Kapitoly</string>
     <string name="playback.jump_back">Späť na %1$s</string>
@@ -621,6 +657,7 @@
     <string name="settings.auto_sleep_timer.title">Automatický časovač spánku</string>
     <string name="settings.library.audiobookshelf.summary">Streamujte knihy z vlastného servera</string>
     <string name="settings.library.folders.summary">Spravovať priečinky určené na vyhľadávanie zvukových kníh</string>
+    <string name="settings.library.google_drive.summary">Streamujte zvukové knihy z priečinkov na Google Drive</string>
     <string name="settings.library.layout.grid">Mriežka</string>
     <string name="settings.library.layout.list">Zoznam</string>
     <string name="settings.library.title">Knižnica</string>

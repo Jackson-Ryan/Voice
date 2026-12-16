@@ -35,6 +35,8 @@ import voice.core.data.repo.BookRepository
 import voice.core.data.repo.RecentBookSearchRepo
 import voice.core.data.seriesName
 import voice.core.data.store.CurrentBookStore
+import voice.core.googledrive.GoogleDriveDownloads
+import voice.core.googledrive.GoogleDriveLibrary
 import voice.core.playback.LivePlaybackState
 import voice.core.playback.PlayerController
 import voice.core.playback.overlay
@@ -68,6 +70,8 @@ class BookSearchViewModel(
   private val lastResults: LastBookSearchResults,
   private val serverLibrary: ServerLibrary,
   private val serverDownloads: ServerDownloads,
+  private val googleDriveLibrary: GoogleDriveLibrary,
+  private val googleDriveDownloads: GoogleDriveDownloads,
   private val dispatcherProvider: DispatcherProvider,
 ) {
 
@@ -101,7 +105,13 @@ class BookSearchViewModel(
     }
       .collectAsState(initial = PlayStateManager.PlayState.Paused)
       .value
-    val serverStates = rememberServerBookStates(serverLibrary, serverDownloads)
+    val serverStates =
+      rememberServerBookStates(
+        serverLibrary = serverLibrary,
+        serverDownloads = serverDownloads,
+        googleDriveLibrary = googleDriveLibrary,
+        googleDriveDownloads = googleDriveDownloads,
+      )
 
     val queryText = query.text.toString().trim()
     val results = remember {

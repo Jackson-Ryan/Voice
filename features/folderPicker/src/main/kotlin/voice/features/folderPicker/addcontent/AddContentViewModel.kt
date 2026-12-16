@@ -11,6 +11,7 @@ import voice.core.common.DispatcherProvider
 import voice.core.common.MainScope
 import voice.core.data.folders.AudiobookFolders
 import voice.core.data.folders.FolderType
+import voice.core.googledrive.GoogleDriveAccount
 import voice.features.folderPicker.findBooks.FindBooksExperiment
 import voice.features.folderPicker.folderPicker.FileTypeSelection
 import voice.navigation.Destination
@@ -25,6 +26,7 @@ class AddContentViewModel(
   private val audiobookFolders: AudiobookFolders,
   private val navigator: Navigator,
   private val serverAccount: ServerAccount,
+  private val googleDriveAccount: GoogleDriveAccount,
   private val analytics: Analytics,
   private val findBooksExperiment: FindBooksExperiment,
   dispatcherProvider: DispatcherProvider,
@@ -91,6 +93,18 @@ class AddContentViewModel(
           Destination.AudiobookshelfSettings
         } else {
           Destination.AudiobookshelfLogin(origin)
+        },
+      )
+    }
+  }
+
+  internal fun connectGoogleDrive() {
+    scope.launch {
+      navigator.goTo(
+        if (googleDriveAccount.isConnected()) {
+          Destination.GoogleDriveSettings
+        } else {
+          Destination.GoogleDriveLogin(origin)
         },
       )
     }

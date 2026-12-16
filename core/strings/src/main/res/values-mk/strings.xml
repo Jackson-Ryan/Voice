@@ -157,6 +157,7 @@
         <item quantity="other">%d секунди</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Поврзи го Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">Поврзи го Google Drive</string>
     <string name="folder.add.action.file">Наместо тоа, додај една датотека</string>
     <string name="folder.add.action.folder">Избери фолдер</string>
     <string name="folder.add.help.answer.no_files">Сè уште немам аудио книги</string>
@@ -227,6 +228,37 @@
         <item quantity="one">%d аудио датотека</item>
         <item quantity="other">%d аудио датотеки</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Преземања од Google Drive</string>
+    <string name="google.drive.folders.add">Додај во мојата библиотека</string>
+    <string name="google.drive.folders.empty">Тука нема потфолдери</string>
+    <string name="google.drive.folders.error.failed">Не можеа да се вчитаат фолдерите.</string>
+    <string name="google.drive.folders.error.unauthorized">Вашата сесија истече. Најавете се повторно за да ги прегледувате фолдерите.</string>
+    <string name="google.drive.folders.error.unreachable">Google Drive моментално не е достапен.</string>
+    <string name="google.drive.folders.my_drive">Мој диск</string>
+    <string name="google.drive.folders.select_current">Избери „%s“</string>
+    <string name="google.drive.folders.selected">Избрани фолдери</string>
+    <string name="google.drive.folders.shared">Споделено со мене</string>
+    <string name="google.drive.folders.subtitle">Voice ги скенира овие фолдери и сите потфолдери за вашите аудио книги.</string>
+    <string name="google.drive.folders.title">Изберете ги вашите фолдери со аудио книги</string>
+    <string name="google.drive.login.action">Најави се со Google</string>
+    <string name="google.drive.login.error.cancelled">Најавата беше откажана.</string>
+    <string name="google.drive.login.error.failed">Најавата со Google не успеа. Обидете се повторно.</string>
+    <string name="google.drive.login.error.network">Не можевме да пристапиме до Google. Проверете ја врската и обидете се повторно.</string>
+    <string name="google.drive.login.error.other_account">Ова е друга сметка на Google. За да ја промените сметката, прво одјавете се.</string>
+    <string name="google.drive.login.not_configured">Најавата со Google сè уште не е поставена во оваа верзија.</string>
+    <string name="google.drive.login.subtitle">Слушајте аудио книги директно од вашите фолдери на Google Drive или зачувајте ги за слушање без интернет.</string>
+    <string name="google.drive.login.title">Поврзете го Google Drive</string>
+    <string name="google.drive.settings.folders">Фолдери со аудио книги</string>
+    <string name="google.drive.settings.folders.choose">Избери фолдери</string>
+    <string name="google.drive.settings.folders.none">Сè уште нема избрани фолдери</string>
+    <string name="google.drive.settings.folders.save">Зачувај фолдери</string>
+    <string name="google.drive.settings.sync_now">Синхронизирај сега</string>
+    <string name="google.drive.sign_out.message">Книгите и нивните преземања ќе се отстранат од овој уред. Вашите датотеки на Google Drive остануваат недопрени.</string>
+    <string name="google.drive.sign_out.title">Да се одјавите од Google Drive?</string>
+    <string name="google.drive.status.connected">Поврзано со Google Drive</string>
+    <string name="google.drive.status.needs_login">Google Drive бара повторно да се најавите</string>
+    <string name="google.drive.status.offline">Google Drive моментално не е достапен. Преземените книги сè уште може да се слушаат.</string>
+    <string name="google.drive.status.syncing">Се скенираат фолдерите на Google Drive…</string>
     <string name="history.empty.message">Пуштањата, паузите и скоковите се прикажуваат тука, за секогаш да можете да се вратите.</string>
     <string name="history.empty.title">Сè уште нема ништо</string>
     <string name="history.event.bookmark_jump">Скок до обележувач</string>
@@ -463,8 +495,12 @@
     <string name="playback.book_progress.remaining_at_speed">Уште %1$s при %2$s</string>
     <string name="playback.chapter.counter">Поглавје %1$d од %2$d</string>
     <string name="playback.chapter.current.content_description">Тековно поглавје</string>
+    <string name="playback.chapter.edit_roles">Означи поглавја</string>
     <string name="playback.chapter.next">Следно поглавје</string>
     <string name="playback.chapter.previous">Претходно поглавје</string>
+    <string name="playback.chapter.role.chapter">Поглавје</string>
+    <string name="playback.chapter.role.credits">Одјава</string>
+    <string name="playback.chapter.role.intro">Вовед</string>
     <string name="playback.chapter.unnamed">Поглавје %1$d</string>
     <string name="playback.chapters.title">Поглавја</string>
     <string name="playback.jump_back">Назад на %1$s</string>
@@ -549,6 +585,7 @@
     <string name="settings.auto_sleep_timer.title">Автоматски тајмер за спиење</string>
     <string name="settings.library.audiobookshelf.summary">Слушајте ги книгите директно од вашиот сервер</string>
     <string name="settings.library.folders.summary">Управувајте со фолдерите што се скенираат за аудио книги</string>
+    <string name="settings.library.google_drive.summary">Слушајте аудио книги од вашите фолдери на Google Drive</string>
     <string name="settings.library.layout.grid">Мрежа</string>
     <string name="settings.library.layout.list">Листа</string>
     <string name="settings.library.title">Библиотека</string>

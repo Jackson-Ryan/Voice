@@ -25,6 +25,7 @@ internal fun SelectFolder(
   onBack: () -> Unit,
   onAdd: (FileTypeSelection, Uri) -> Unit,
   onConnectAudiobookshelf: () -> Unit,
+  onConnectGoogleDrive: () -> Unit,
   onFolderPickerCancel: () -> Unit,
   onHelpAnswer: (FolderHelpAnswer) -> Unit,
   onOpenLibriVox: () -> Unit,
@@ -79,6 +80,7 @@ internal fun SelectFolder(
         },
         onNoPicker = { help = FolderHelp.NoPicker },
         onConnectAudiobookshelf = onConnectAudiobookshelf,
+        onConnectGoogleDrive = onConnectGoogleDrive,
       )
     },
   )
@@ -92,6 +94,7 @@ private fun SelectFolderPreview() {
       onBack = {},
       onAdd = { _, _ -> },
       onConnectAudiobookshelf = {},
+      onConnectGoogleDrive = {},
       onFolderPickerCancel = {},
       onHelpAnswer = {},
       onOpenLibriVox = {},

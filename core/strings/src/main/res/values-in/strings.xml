@@ -151,6 +151,7 @@
         <item quantity="other">%d detik</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Hubungkan Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">Hubungkan Google Drive</string>
     <string name="folder.add.action.file">Tambahkan satu berkas saja</string>
     <string name="folder.add.action.folder">Pilih folder</string>
     <string name="folder.add.help.answer.no_files">Belum punya buku audio</string>
@@ -212,6 +213,37 @@
     <plurals name="folder.type.file_count">
         <item quantity="other">%d file audio</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Unduhan Google Drive</string>
+    <string name="google.drive.folders.add">Tambahkan ke pustaka saya</string>
+    <string name="google.drive.folders.empty">Tidak ada subfolder di sini</string>
+    <string name="google.drive.folders.error.failed">Tidak dapat memuat folder.</string>
+    <string name="google.drive.folders.error.unauthorized">Sesi Anda berakhir. Masuk lagi untuk menelusuri folder.</string>
+    <string name="google.drive.folders.error.unreachable">Google Drive tidak dapat dijangkau saat ini.</string>
+    <string name="google.drive.folders.my_drive">Drive Saya</string>
+    <string name="google.drive.folders.select_current">Pilih “%s”</string>
+    <string name="google.drive.folders.selected">Folder terpilih</string>
+    <string name="google.drive.folders.shared">Dibagikan kepada saya</string>
+    <string name="google.drive.folders.subtitle">Voice memindai folder ini dan semua subfoldernya untuk mencari buku audio Anda.</string>
+    <string name="google.drive.folders.title">Pilih folder buku audio Anda</string>
+    <string name="google.drive.login.action">Masuk dengan Google</string>
+    <string name="google.drive.login.error.cancelled">Proses masuk dibatalkan.</string>
+    <string name="google.drive.login.error.failed">Tidak dapat masuk dengan Google. Silakan coba lagi.</string>
+    <string name="google.drive.login.error.network">Tidak dapat menjangkau Google. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="google.drive.login.error.other_account">Itu akun Google lain. Untuk berganti akun, keluar dulu.</string>
+    <string name="google.drive.login.not_configured">Masuk dengan Google belum dikonfigurasi pada versi ini.</string>
+    <string name="google.drive.login.subtitle">Streaming buku audio langsung dari folder Drive Anda, atau simpan untuk didengarkan secara offline.</string>
+    <string name="google.drive.login.title">Hubungkan Google Drive</string>
+    <string name="google.drive.settings.folders">Folder buku audio</string>
+    <string name="google.drive.settings.folders.choose">Pilih folder</string>
+    <string name="google.drive.settings.folders.none">Belum ada folder yang dipilih</string>
+    <string name="google.drive.settings.folders.save">Simpan folder</string>
+    <string name="google.drive.settings.sync_now">Sinkronkan sekarang</string>
+    <string name="google.drive.sign_out.message">Buku-bukunya beserta unduhannya akan dihapus dari perangkat ini. Berkas Anda di Google Drive tetap utuh.</string>
+    <string name="google.drive.sign_out.title">Keluar dari Google Drive?</string>
+    <string name="google.drive.status.connected">Terhubung ke Google Drive</string>
+    <string name="google.drive.status.needs_login">Google Drive meminta Anda masuk lagi</string>
+    <string name="google.drive.status.offline">Google Drive tidak dapat dijangkau saat ini. Buku yang sudah diunduh tetap bisa diputar.</string>
+    <string name="google.drive.status.syncing">Memindai folder Drive…</string>
     <string name="history.empty.message">Pemutaran, jeda, dan lompatan muncul di sini, jadi Anda selalu bisa kembali ke posisi semula.</string>
     <string name="history.empty.title">Belum ada apa-apa</string>
     <string name="history.event.bookmark_jump">Pindah ke markah</string>
@@ -431,8 +463,12 @@
     <string name="playback.book_progress.remaining_at_speed">Sisa %1$s pada %2$s</string>
     <string name="playback.chapter.counter">Bab %1$d dari %2$d</string>
     <string name="playback.chapter.current.content_description">Bab saat ini</string>
+    <string name="playback.chapter.edit_roles">Tandai bab</string>
     <string name="playback.chapter.next">Trek selanjutnya</string>
     <string name="playback.chapter.previous">Trek sebelumnya</string>
+    <string name="playback.chapter.role.chapter">Bab</string>
+    <string name="playback.chapter.role.credits">Kredit</string>
+    <string name="playback.chapter.role.intro">Intro</string>
     <string name="playback.chapter.unnamed">Bab %1$d</string>
     <string name="playback.chapters.title">Bab</string>
     <string name="playback.jump_back">Kembali ke %1$s</string>
@@ -513,6 +549,7 @@
     <string name="settings.auto_sleep_timer.title">Pengatur waktu tidur otomatis</string>
     <string name="settings.library.audiobookshelf.summary">Streaming buku dari server Anda sendiri</string>
     <string name="settings.library.folders.summary">Kelola folder yang dipindai untuk buku audio</string>
+    <string name="settings.library.google_drive.summary">Streaming buku audio dari folder Drive Anda</string>
     <string name="settings.library.layout.grid">Kisi</string>
     <string name="settings.library.layout.list">Daftar</string>
     <string name="settings.library.title">Pustaka</string>

@@ -13,6 +13,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import java.io.File
@@ -22,6 +23,7 @@ import kotlinx.coroutines.runBlocking
 import voice.core.audiobookshelf.account.AccountStore
 import voice.core.audiobookshelf.http.AudiobookshelfHttp
 import voice.core.audiobookshelf.trackRef
+import voice.core.data.AUDIOBOOKSHELF_SCHEME
 import voice.core.playback.di.RemoteMediaDataSource
 
 /**
@@ -78,7 +80,9 @@ internal class AudiobookshelfMedia(
 object AudiobookshelfMediaModule {
 
   @Provides
+  @IntoSet
   @RemoteMediaDataSource
-  private fun remoteMediaDataSourceFactory(media: AudiobookshelfMedia): DataSource.Factory =
-    media.playbackDataSourceFactory
+  private fun remoteMediaDataSourceFactory(
+    media: AudiobookshelfMedia,
+  ): Pair<String, DataSource.Factory> = AUDIOBOOKSHELF_SCHEME to media.playbackDataSourceFactory
 }

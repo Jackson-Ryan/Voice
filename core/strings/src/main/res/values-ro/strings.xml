@@ -163,6 +163,7 @@
         <item quantity="other">%d secunde</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Conectează Audiobookshelf</string>
+    <string name="folder.add.action.google_drive">Conectează Google Drive</string>
     <string name="folder.add.action.file">Adaugă doar un fișier</string>
     <string name="folder.add.action.folder">Alege un director</string>
     <string name="folder.add.help.answer.no_files">Încă nu am cărți audio</string>
@@ -242,6 +243,37 @@
         <item quantity="few">%d fișiere audio</item>
         <item quantity="other">%d fișiere audio</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Descărcări Google Drive</string>
+    <string name="google.drive.folders.add">Adaugă în biblioteca mea</string>
+    <string name="google.drive.folders.empty">Niciun subdirector aici</string>
+    <string name="google.drive.folders.error.failed">Nu s-au putut încărca directoarele.</string>
+    <string name="google.drive.folders.error.unauthorized">Sesiunea ta a expirat. Conectează-te din nou pentru a răsfoi directoarele.</string>
+    <string name="google.drive.folders.error.unreachable">Google Drive nu poate fi contactat acum.</string>
+    <string name="google.drive.folders.my_drive">Drive-ul meu</string>
+    <string name="google.drive.folders.select_current">Selectează „%s”</string>
+    <string name="google.drive.folders.selected">Directoare selectate</string>
+    <string name="google.drive.folders.shared">Partajate cu mine</string>
+    <string name="google.drive.folders.subtitle">Voice scanează aceste directoare și toate subdirectoarele lor pentru cărțile tale audio.</string>
+    <string name="google.drive.folders.title">Alege directoarele tale cu cărți audio</string>
+    <string name="google.drive.login.action">Conectează-te cu Google</string>
+    <string name="google.drive.login.error.cancelled">Conectarea a fost anulată.</string>
+    <string name="google.drive.login.error.failed">Conectarea cu Google nu a reușit. Încearcă din nou.</string>
+    <string name="google.drive.login.error.network">Nu s-a putut contacta Google. Verifică conexiunea și încearcă din nou.</string>
+    <string name="google.drive.login.error.other_account">Acesta este alt cont Google. Ca să schimbi contul, deconectează-te mai întâi.</string>
+    <string name="google.drive.login.not_configured">Conectarea cu Google nu este configurată încă în această versiune.</string>
+    <string name="google.drive.login.subtitle">Ascultă cărți audio direct din directoarele tale Drive sau salvează-le ca să le asculți offline.</string>
+    <string name="google.drive.login.title">Conectează Google Drive</string>
+    <string name="google.drive.settings.folders">Directoare cu cărți audio</string>
+    <string name="google.drive.settings.folders.choose">Alege directoare</string>
+    <string name="google.drive.settings.folders.none">Niciun director selectat încă</string>
+    <string name="google.drive.settings.folders.save">Salvează directoarele</string>
+    <string name="google.drive.settings.sync_now">Sincronizează acum</string>
+    <string name="google.drive.sign_out.message">Cărțile din el și descărcările lor vor fi șterse de pe acest dispozitiv. Fișierele tale din Google Drive rămân neatinse.</string>
+    <string name="google.drive.sign_out.title">Te deconectezi de la Google Drive?</string>
+    <string name="google.drive.status.connected">Conectat la Google Drive</string>
+    <string name="google.drive.status.needs_login">Google Drive îți cere să te conectezi din nou</string>
+    <string name="google.drive.status.offline">Google Drive nu poate fi contactat acum. Poți asculta în continuare cărțile descărcate.</string>
+    <string name="google.drive.status.syncing">Se scanează directoarele Drive…</string>
     <string name="history.empty.message">Redările, pauzele și salturile apar aici, ca să găsești mereu drumul înapoi.</string>
     <string name="history.empty.title">Încă nimic aici</string>
     <string name="history.event.bookmark_jump">Salt la un semn de carte</string>
@@ -495,8 +527,12 @@
     <string name="playback.book_progress.remaining_at_speed">Mai sunt %1$s la %2$s</string>
     <string name="playback.chapter.counter">Capitolul %1$d din %2$d</string>
     <string name="playback.chapter.current.content_description">Capitolul curent</string>
+    <string name="playback.chapter.edit_roles">Etichetează capitolele</string>
     <string name="playback.chapter.next">Pista următoare</string>
     <string name="playback.chapter.previous">Pista anterioară</string>
+    <string name="playback.chapter.role.chapter">Capitol</string>
+    <string name="playback.chapter.role.credits">Credite</string>
+    <string name="playback.chapter.role.intro">Intro</string>
     <string name="playback.chapter.unnamed">Capitolul %1$d</string>
     <string name="playback.chapters.title">Capitole</string>
     <string name="playback.jump_back">Înapoi la %1$s</string>
@@ -585,6 +621,7 @@
     <string name="settings.auto_sleep_timer.title">Oprire temporizată automată</string>
     <string name="settings.library.audiobookshelf.summary">Ascultă cărțile de pe serverul tău</string>
     <string name="settings.library.folders.summary">Gestionează directoarele scanate pentru cărți audio</string>
+    <string name="settings.library.google_drive.summary">Ascultă cărți audio din directoarele tale Drive</string>
     <string name="settings.library.layout.grid">Grilă</string>
     <string name="settings.library.layout.list">Listă</string>
     <string name="settings.library.title">Bibliotecă</string>

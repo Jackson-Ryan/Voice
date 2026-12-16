@@ -8,7 +8,9 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlin.test.Test
@@ -58,6 +60,61 @@ class ChapterSheetTest {
     compose.onNodeWithText("Departure").assertIsSelected()
     compose.onNodeWithText("Arrival").assertIsNotSelected()
     compose.onNodeWithText("2 / 2").assertExists()
+  }
+
+  @Test
+  fun `chapter sheet displays intro and credits badges and updates roles via editor`() {
+    val roleChanges = mutableListOf<Pair<Int, voice.features.playbackScreen.ChapterRole>>()
+    compose.setContent {
+      VoiceTheme {
+        ChapterSheet(
+          dialogState =
+            SelectChapterDialog(
+              listOf(
+                SelectChapterDialog.ItemViewState(
+                  number = 1,
+                  name = "Opening Credits",
+                  time = "0:00",
+                  displayNumber = null,
+                  role = voice.features.playbackScreen.ChapterRole.Intro,
+                ),
+                SelectChapterDialog.ItemViewState(
+                  number = 2,
+                  name = "The Boy Who Lived",
+                  time = "1:03",
+                  displayNumber = 1,
+                  role = voice.features.playbackScreen.ChapterRole.Normal,
+                ),
+                SelectChapterDialog.ItemViewState(
+                  number = 3,
+                  name = "Closing Credits",
+                  time = "30:00",
+                  displayNumber = null,
+                  role = voice.features.playbackScreen.ChapterRole.Credits,
+                ),
+              ),
+            ),
+          currentChapterNumber = 2,
+          playing = false,
+          onChapterClick = {},
+          onDismiss = {},
+          onChapterRoleChange = { number, role -> roleChanges += number to role },
+        )
+      }
+    }
+
+    compose.onNodeWithText("I", useUnmergedTree = true).assertExists()
+    compose.onNodeWithText("C", useUnmergedTree = true).assertExists()
+    compose.onNodeWithText("1 / 1").assertExists()
+
+    compose.onNodeWithContentDescription("Label chapters").performClick()
+    compose.onNodeWithText("The Boy Who Lived").performClick()
+    compose.onNodeWithText("Credits").performClick()
+
+    assertEquals(
+      expected = listOf(2 to voice.features.playbackScreen.ChapterRole.Credits),
+      actual = roleChanges,
+    )
   }
 
   @Test

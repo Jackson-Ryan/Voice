@@ -202,7 +202,11 @@ class MainActivity : AppCompatActivity() {
                     }
                   }
                   is Destination.Activity -> {
-                    startActivity(destination.intent)
+                    try {
+                      startActivity(destination.intent)
+                    } catch (exception: ActivityNotFoundException) {
+                      Logger.w(exception, "No app to handle activity intent")
+                    }
                   }
                   Destination.BatteryOptimization -> {
                     toBatteryOptimizations()

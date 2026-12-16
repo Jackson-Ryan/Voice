@@ -30,11 +30,13 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import voice.core.audiobookshelf.ServerAccount
 import voice.core.audiobookshelf.ServerDownloads
-import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.data.Book
 import voice.core.data.BookCategory
 import voice.core.data.BookId
+import voice.core.data.download.BookDownloadState
 import voice.core.data.repo.BookRepository
+import voice.core.googledrive.GoogleDriveAccount
+import voice.core.googledrive.GoogleDriveDownloads
 import voice.core.playback.LivePlaybackState
 import voice.core.playback.PlayerController
 import voice.core.scanner.FoundBookLocation
@@ -56,7 +58,9 @@ class BottomSheetViewModelTest {
     book(chapters = listOf(chapter(duration = 10_000), chapter(duration = 10_000)), time = 0)
   private val storedBook = MutableStateFlow<Book?>(book)
   private val serverBook = book(time = 0, id = BookId("abs://item/1"))
+  private val driveBook = book(time = 0, id = BookId("gdrive://file/file-1"))
   private val downloadStates = MutableStateFlow<Map<BookId, BookDownloadState>>(emptyMap())
+  private val driveDownloadStates = MutableStateFlow<Map<BookId, BookDownloadState>>(emptyMap())
   private val serverAccount =
     mockk<ServerAccount> {
       every { serverName } returns flowOf("audiobooks.example.com")
@@ -66,12 +70,22 @@ class BottomSheetViewModelTest {
       every { states } returns downloadStates
       coEvery { shouldAskForNotifications() } returns true
     }
+  private val googleDriveAccount =
+    mockk<GoogleDriveAccount> {
+      every { accountEmail } returns flowOf("listener@example.com")
+    }
+  private val googleDriveDownloads =
+    mockk<GoogleDriveDownloads>(relaxUnitFun = true) {
+      every { states } returns driveDownloadStates
+      coEvery { shouldAskForNotifications() } returns false
+    }
   private val livePlaybackState = MutableStateFlow<LivePlaybackState?>(null)
 
   private val repo =
     mockk<BookRepository> {
       every { flow(book.id) } returns storedBook
       every { flow(serverBook.id) } returns MutableStateFlow(serverBook)
+      every { flow(driveBook.id) } returns MutableStateFlow(driveBook)
     }
   private val playerController =
     mockk<PlayerController> {
@@ -326,6 +340,29 @@ class BottomSheetViewModelTest {
       }
     }
 
+  @Test
+  fun `a google drive book routes download and remove actions to drive downloads`() =
+    runTest(dispatcher) {
+      viewModel(bookId = driveBook.id).test {
+        val loaded = awaitLoaded()
+        assertEquals(BookSource.GoogleDrive(BookSource.Download.None), loaded.source)
+        assertEquals(listOf(BottomSheetItem.Edit, BottomSheetItem.Download), loaded.items)
+      }
+
+      val vm = bottomSheetViewModel(bookId = driveBook.id)
+      vm.onItemClick(BottomSheetItem.Download)
+      vm.onItemClick(BottomSheetItem.RemoveDownload)
+
+      coVerify(exactly = 1) {
+        googleDriveDownloads.download(driveBook.id)
+        googleDriveDownloads.remove(driveBook.id)
+      }
+      coVerify(exactly = 0) {
+        serverDownloads.download(any())
+        serverDownloads.remove(any())
+      }
+    }
+
   private fun bottomSheetViewModel(
     itemViewModels: Set<BottomSheetItemViewModel> = setOf(itemViewModel),
     bookId: BookId = book.id,
@@ -336,6 +373,8 @@ class BottomSheetViewModelTest {
       repo = repo,
       serverAccount = serverAccount,
       serverDownloads = serverDownloads,
+      googleDriveAccount = googleDriveAccount,
+      googleDriveDownloads = googleDriveDownloads,
       navigator = navigator,
       playerController = playerController,
       bookSelectionRequests = bookSelectionRequests,

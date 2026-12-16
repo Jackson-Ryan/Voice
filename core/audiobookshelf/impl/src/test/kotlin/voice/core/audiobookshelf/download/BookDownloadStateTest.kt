@@ -9,6 +9,8 @@ import kotlin.time.Instant
 import voice.core.data.BookId
 import voice.core.data.Chapter
 import voice.core.data.ChapterId
+import voice.core.data.download.BookDownloadState
+import voice.core.data.download.WaitingFor
 
 class BookDownloadStateTest {
 

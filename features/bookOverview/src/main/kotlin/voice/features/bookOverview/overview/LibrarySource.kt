@@ -9,8 +9,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.SetSerializer
 import voice.core.data.Book
+import voice.core.data.isAudiobookshelf
+import voice.core.data.isGoogleDrive
 import voice.core.data.isIn
-import voice.core.data.isRemote
 import voice.core.datastore.VoiceDataStoreFactory
 
 @Serializable
@@ -21,6 +22,10 @@ sealed interface LibrarySource {
   @Serializable
   @SerialName("serverLibrary")
   data class ServerLibrary(val id: String) : LibrarySource
+
+  @Serializable
+  @SerialName("googleDriveFolder")
+  data class GoogleDriveFolder(val id: String) : LibrarySource
 }
 
 @SingleIn(AppScope::class)
@@ -40,9 +45,9 @@ class HiddenSourcesStore(store: DataStore<Set<LibrarySource>>) :
 }
 
 internal fun Book.source(folders: List<Uri>): LibrarySource? {
-  return if (id.isRemote) {
-    content.serverLibraryId?.let(LibrarySource::ServerLibrary)
-  } else {
-    folders.firstOrNull { id.isIn(it) }?.let { LibrarySource.Folder(it.toString()) }
+  return when {
+    id.isAudiobookshelf -> content.serverLibraryId?.let(LibrarySource::ServerLibrary)
+    id.isGoogleDrive -> content.serverLibraryId?.let(LibrarySource::GoogleDriveFolder)
+    else -> folders.firstOrNull { id.isIn(it) }?.let { LibrarySource.Folder(it.toString()) }
   }
 }

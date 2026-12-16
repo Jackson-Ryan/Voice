@@ -10,6 +10,7 @@ import voice.app.MainActivity
 import voice.core.audiobookshelf.ServerAccount
 import voice.core.data.folders.AudiobookFolders
 import voice.core.data.store.CurrentBookStore
+import voice.core.googledrive.GoogleDriveAccount
 import voice.core.playback.PlayerController
 import voice.features.onboarding.OnboardingCompletedStore
 import voice.navigation.Destination
@@ -21,6 +22,7 @@ class StartDestinationProvider(
   private val currentBookStore: CurrentBookStore,
   private val playerController: PlayerController,
   private val serverAccount: ServerAccount,
+  private val googleDriveAccount: GoogleDriveAccount,
   private val json: Json,
 ) {
 
@@ -65,6 +67,7 @@ class StartDestinationProvider(
       onboardingCompletedStore.data.first() -> false
       audiobookFolders.hasAnyFolders() -> false
       serverAccount.isConnected() -> false
+      googleDriveAccount.isConnected() -> false
       else -> true
     }
   }

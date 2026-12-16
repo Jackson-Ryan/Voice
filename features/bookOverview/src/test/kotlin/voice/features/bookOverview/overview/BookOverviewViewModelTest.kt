@@ -51,12 +51,12 @@ import voice.core.audiobookshelf.ServerBookEdit
 import voice.core.audiobookshelf.ServerDownloads
 import voice.core.audiobookshelf.ServerEdit
 import voice.core.audiobookshelf.ServerLibrary
-import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.common.DispatcherProvider
 import voice.core.data.Book
 import voice.core.data.BookCategory
 import voice.core.data.BookId
 import voice.core.data.CustomMetadata
+import voice.core.data.download.BookDownloadState
 import voice.core.data.folders.AudiobookFolders
 import voice.core.data.folders.FolderType
 import voice.core.data.repo.BookRepository
@@ -67,6 +67,9 @@ import voice.core.data.store.CurrentBookStore
 import voice.core.data.supporter.SupporterStatus
 import voice.core.data.supporter.SupporterStatusStore
 import voice.core.featureflag.MemoryFeatureFlag
+import voice.core.googledrive.GoogleDriveDownloads
+import voice.core.googledrive.GoogleDriveFolder
+import voice.core.googledrive.GoogleDriveLibrary
 import voice.core.kioskmode.KioskModeDemoData
 import voice.core.kioskmode.KioskModeFeatureFlag
 import voice.core.playback.LivePlaybackState
@@ -123,6 +126,16 @@ class BookOverviewViewModelTest {
     mockk<ServerDownloads> {
       every { states } returns flowOf(emptyMap())
     }
+  private val googleDriveLibrary =
+    mockk<GoogleDriveLibrary>(relaxUnitFun = true) {
+      every { syncing } returns MutableStateFlow(false)
+      every { unavailableBooks } returns flowOf(emptySet())
+      every { folders } returns flowOf(emptyList())
+    }
+  private val googleDriveDownloads =
+    mockk<GoogleDriveDownloads> {
+      every { states } returns flowOf(emptyMap())
+    }
   // platform: combine yields, and the test dispatcher's scheduler isn't the one runTest advances
   private val dispatcherProvider =
     DispatcherProvider(
@@ -173,6 +186,8 @@ class BookOverviewViewModelTest {
         dispatcherProvider = dispatcherProvider,
         serverLibrary = serverLibrary,
         serverDownloads = serverDownloads,
+        googleDriveLibrary = googleDriveLibrary,
+        googleDriveDownloads = googleDriveDownloads,
         audiobookFolders = audiobookFolders,
         emptyLibraryTracker = emptyLibraryTracker,
         survey = survey(),
@@ -289,6 +304,8 @@ class BookOverviewViewModelTest {
         dispatcherProvider = dispatcherProvider,
         serverLibrary = serverLibrary,
         serverDownloads = serverDownloads,
+        googleDriveLibrary = googleDriveLibrary,
+        googleDriveDownloads = googleDriveDownloads,
         audiobookFolders = audiobookFolders,
         emptyLibraryTracker = emptyLibraryTracker,
         survey = survey(),
@@ -1942,6 +1959,56 @@ class BookOverviewViewModelTest {
     return book.copy(content = book.content.copy(serverLibraryId = libraryId))
   }
 
+  private fun driveBook(
+    folderId: String,
+    hidden: Boolean = false,
+  ): Book {
+    val book = book(id = BookId("gdrive://file/${Uuid.random()}"), hidden = hidden)
+    return book.copy(content = book.content.copy(serverLibraryId = folderId))
+  }
+
+  @Test
+  fun `a hidden google drive folder source filters out its books and shows its chip`() = runTest {
+    every { googleDriveLibrary.folders } returns
+      flowOf(
+        listOf(
+          GoogleDriveFolder("drive-1", "Fiction"),
+          GoogleDriveFolder("drive-2", "History"),
+        ),
+      )
+    val fiction = driveBook(folderId = "drive-1")
+    val history = driveBook(folderId = "drive-2")
+    val hiddenSource = LibrarySource.GoogleDriveFolder("drive-2")
+    val viewModel =
+      viewModel(
+        books = listOf(fiction, history),
+        currentBookId = history.id,
+        hiddenSourcesStore = MemoryDataStore(setOf(hiddenSource)),
+      )
+
+    backgroundScope
+      .launchStartedMolecule {
+        viewModel.state()
+      }
+      .test {
+        assertEquals(expected = BookOverviewViewState.Loading, actual = awaitItem())
+        val state = awaitItem()
+        assertEquals(expected = listOf(fiction.id.value), actual = state.keys(BookCategory.CURRENT))
+        assertEquals(
+          expected =
+            listOf(
+              LibrarySourceViewState(
+                LibrarySource.GoogleDriveFolder("drive-1"),
+                name = "Fiction",
+                shown = true,
+              ),
+              LibrarySourceViewState(hiddenSource, name = "History", shown = false),
+            ),
+          actual = state.sources,
+        )
+      }
+  }
+
   private fun BookOverviewViewState.keys(category: BookCategory): List<String> {
     return sections.getValue(category).map { it.key }
   }
@@ -1961,6 +2028,7 @@ class BookOverviewViewModelTest {
     libraryGroupingStore: DataStore<LibraryGrouping> = MemoryDataStore(LibraryGrouping.Series),
     showNotDownloadedBooksStore: DataStore<Boolean> = MemoryDataStore(true),
     downloadStates: Flow<Map<BookId, BookDownloadState>> = flowOf(emptyMap()),
+    driveDownloadStates: Flow<Map<BookId, BookDownloadState>> = flowOf(emptyMap()),
     hiddenSourcesStore: DataStore<Set<LibrarySource>> = MemoryDataStore(emptySet()),
     repo: BookRepository = mockk {
       every { flow() } returns MutableStateFlow(books)
@@ -1995,6 +2063,11 @@ class BookOverviewViewModelTest {
       serverDownloads =
         mockk {
           every { states } returns downloadStates
+        },
+      googleDriveLibrary = googleDriveLibrary,
+      googleDriveDownloads =
+        mockk {
+          every { states } returns driveDownloadStates
         },
       audiobookFolders = audiobookFolders,
       emptyLibraryTracker = emptyLibraryTracker,

@@ -67,9 +67,9 @@ import androidx.graphics.shapes.RoundedPolygon
 import coil3.compose.AsyncImage
 import java.text.NumberFormat
 import kotlinx.coroutines.launch
-import voice.core.audiobookshelf.download.BookDownloadState
-import voice.core.audiobookshelf.download.WaitingFor
 import voice.core.data.BookCategory
+import voice.core.data.download.BookDownloadState
+import voice.core.data.download.WaitingFor
 import voice.core.strings.R as StringsR
 import voice.core.ui.MorphShape
 import voice.core.ui.R as UiR
@@ -265,6 +265,15 @@ private fun SourceLine(source: BookSource) {
             BookSource.Download.Done ->
               stringResource(StringsR.string.book_source_server_downloaded, source.name)
           }
+      is BookSource.GoogleDrive -> {
+        val driveTitle = stringResource(StringsR.string.google_drive_title)
+        UiR.drawable.ic_cloud to
+          when (source.download) {
+            BookSource.Download.None -> driveTitle
+            BookSource.Download.Done ->
+              stringResource(StringsR.string.book_source_server_downloaded, driveTitle)
+          }
+      }
     }
   Row(verticalAlignment = Alignment.CenterVertically) {
     Icon(

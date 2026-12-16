@@ -157,6 +157,7 @@
         <item quantity="other">%d seconden</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Audiobookshelf koppelen</string>
+    <string name="folder.add.action.google_drive">Google Drive koppelen</string>
     <string name="folder.add.action.file">Liever één los bestand toevoegen</string>
     <string name="folder.add.action.folder">Kies een map</string>
     <string name="folder.add.help.answer.no_files">Nog geen luisterboeken</string>
@@ -227,6 +228,37 @@
         <item quantity="one">%d audiobestand</item>
         <item quantity="other">%d audiobestanden</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Google Drive-downloads</string>
+    <string name="google.drive.folders.add">Toevoegen aan bibliotheek</string>
+    <string name="google.drive.folders.empty">Hier zijn geen submappen</string>
+    <string name="google.drive.folders.error.failed">Kan de mappen niet laden.</string>
+    <string name="google.drive.folders.error.unauthorized">Je sessie is verlopen. Log opnieuw in om door mappen te bladeren.</string>
+    <string name="google.drive.folders.error.unreachable">Google Drive is nu niet bereikbaar.</string>
+    <string name="google.drive.folders.my_drive">Mijn Drive</string>
+    <string name="google.drive.folders.select_current">“%s” selecteren</string>
+    <string name="google.drive.folders.selected">Geselecteerde mappen</string>
+    <string name="google.drive.folders.shared">Gedeeld met mij</string>
+    <string name="google.drive.folders.subtitle">Voice scant deze mappen en alle submappen op je luisterboeken.</string>
+    <string name="google.drive.folders.title">Kies je luisterboekmappen</string>
+    <string name="google.drive.login.action">Inloggen met Google</string>
+    <string name="google.drive.login.error.cancelled">Inloggen is geannuleerd.</string>
+    <string name="google.drive.login.error.failed">Inloggen met Google is niet gelukt. Probeer het opnieuw.</string>
+    <string name="google.drive.login.error.network">Kan Google niet bereiken. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="google.drive.login.error.other_account">Dat is een ander Google-account. Log eerst uit om van account te wisselen.</string>
+    <string name="google.drive.login.not_configured">Inloggen met Google is nog niet ingesteld in deze versie.</string>
+    <string name="google.drive.login.subtitle">Stream luisterboeken rechtstreeks uit je Drive-mappen, of sla ze op om offline te luisteren.</string>
+    <string name="google.drive.login.title">Google Drive koppelen</string>
+    <string name="google.drive.settings.folders">Luisterboekmappen</string>
+    <string name="google.drive.settings.folders.choose">Mappen kiezen</string>
+    <string name="google.drive.settings.folders.none">Nog geen mappen geselecteerd</string>
+    <string name="google.drive.settings.folders.save">Mappen opslaan</string>
+    <string name="google.drive.settings.sync_now">Nu synchroniseren</string>
+    <string name="google.drive.sign_out.message">De boeken en hun downloads verdwijnen van dit apparaat. Je bestanden in Google Drive blijven onaangeroerd.</string>
+    <string name="google.drive.sign_out.title">Uitloggen bij Google Drive?</string>
+    <string name="google.drive.status.connected">Verbonden met Google Drive</string>
+    <string name="google.drive.status.needs_login">Google Drive wil dat je opnieuw inlogt</string>
+    <string name="google.drive.status.offline">Google Drive is nu niet bereikbaar. Gedownloade boeken kun je nog steeds afspelen.</string>
+    <string name="google.drive.status.syncing">Drive-mappen scannen…</string>
     <string name="history.empty.message">Afspelen, pauzes en sprongen worden hier getoond, zodat je altijd je weg terugvindt.</string>
     <string name="history.empty.title">Nog niets te zien</string>
     <string name="history.event.bookmark_jump">Naar bladwijzer gegaan</string>
@@ -463,8 +495,12 @@
     <string name="playback.book_progress.remaining_at_speed">Nog %1$s op %2$s</string>
     <string name="playback.chapter.counter">Hoofdstuk %1$d van %2$d</string>
     <string name="playback.chapter.current.content_description">Huidig hoofdstuk</string>
+    <string name="playback.chapter.edit_roles">Hoofdstukken markeren</string>
     <string name="playback.chapter.next">Volgend hoofdstuk</string>
     <string name="playback.chapter.previous">Vorig hoofdstuk</string>
+    <string name="playback.chapter.role.chapter">Hoofdstuk</string>
+    <string name="playback.chapter.role.credits">Aftiteling</string>
+    <string name="playback.chapter.role.intro">Intro</string>
     <string name="playback.chapter.unnamed">Hoofdstuk %1$d</string>
     <string name="playback.chapters.title">Hoofdstukken</string>
     <string name="playback.jump_back">Terug naar %1$s</string>
@@ -549,6 +585,7 @@
     <string name="settings.auto_sleep_timer.title">Automatische slaaptimer</string>
     <string name="settings.library.audiobookshelf.summary">Stream de boeken op je eigen server</string>
     <string name="settings.library.folders.summary">Beheer mappen die op luisterboeken worden gescand</string>
+    <string name="settings.library.google_drive.summary">Stream luisterboeken uit je Drive-mappen</string>
     <string name="settings.library.layout.grid">Raster</string>
     <string name="settings.library.layout.list">Lijst</string>
     <string name="settings.library.title">Bibliotheek</string>

@@ -17,12 +17,15 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import voice.core.audiobookshelf.ServerAccount
 import voice.core.audiobookshelf.ServerDownloads
-import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.data.Book
 import voice.core.data.BookId
 import voice.core.data.category
-import voice.core.data.isRemote
+import voice.core.data.download.BookDownloadState
+import voice.core.data.isAudiobookshelf
+import voice.core.data.isGoogleDrive
 import voice.core.data.repo.BookRepository
+import voice.core.googledrive.GoogleDriveAccount
+import voice.core.googledrive.GoogleDriveDownloads
 import voice.core.playback.PlayerController
 import voice.core.playback.overlay
 import voice.core.scanner.FoundBookLocation
@@ -42,6 +45,8 @@ class BottomSheetViewModel(
   private val repo: BookRepository,
   private val serverAccount: ServerAccount,
   private val serverDownloads: ServerDownloads,
+  private val googleDriveAccount: GoogleDriveAccount,
+  private val googleDriveDownloads: GoogleDriveDownloads,
   private val navigator: Navigator,
   private val playerController: PlayerController,
   private val bookSelectionRequests: BookSelectionRequests,
@@ -63,21 +68,39 @@ class BottomSheetViewModel(
     }
       .collectAsState(initial = null)
       .value
+    val driveAccount = remember {
+      googleDriveAccount.accountEmail.map(::DriveAccount)
+    }
+      .collectAsState(initial = null)
+      .value
     val download =
-      if (bookId.isRemote) {
-        remember {
-            serverDownloads.states
-              .map { it[bookId] ?: BookDownloadState.NotDownloaded }
-              .distinctUntilChanged()
-          }
-          .collectAsState(initial = null)
-          .value ?: return null
-      } else {
-        null
+      when {
+        bookId.isAudiobookshelf ->
+          remember {
+              serverDownloads.states
+                .map { it[bookId] ?: BookDownloadState.NotDownloaded }
+                .distinctUntilChanged()
+            }
+            .collectAsState(initial = null)
+            .value ?: return null
+        bookId.isGoogleDrive ->
+          remember {
+              googleDriveDownloads.states
+                .map { it[bookId] ?: BookDownloadState.NotDownloaded }
+                .distinctUntilChanged()
+            }
+            .collectAsState(initial = null)
+            .value ?: return null
+        else -> null
       }
     val askForNotifications =
       produceState<Boolean?>(initialValue = null) {
-          value = bookId.isRemote && serverDownloads.shouldAskForNotifications()
+          value =
+            when {
+              bookId.isAudiobookshelf -> serverDownloads.shouldAskForNotifications()
+              bookId.isGoogleDrive -> googleDriveDownloads.shouldAskForNotifications()
+              else -> false
+            }
         }
         .value
     val canSelect = remember { bookSelectionRequests.canSelect }.collectAsState(null).value
@@ -90,6 +113,7 @@ class BottomSheetViewModel(
       book == null ||
         items == null ||
         server == null ||
+        driveAccount == null ||
         askForNotifications == null ||
         canSelect == null ||
         location == null
@@ -105,7 +129,7 @@ class BottomSheetViewModel(
       book = book.toItemViewState(),
       category = book.category,
       items = (items + download?.items().orEmpty() + select).toSet().sorted(),
-      source = source(server.name, download),
+      source = source(server.name, driveAccount.email != null, download),
       download = download,
       bookSize =
         book.chapters.takeIf { chapters -> chapters.all { it.fileSize > 0 } }?.sumOf { it.fileSize }
@@ -117,16 +141,19 @@ class BottomSheetViewModel(
   // product: with books only on the device there is nothing to tell apart
   private fun source(
     serverName: String?,
+    hasDriveAccount: Boolean,
     download: BookDownloadState?,
   ): BookSource? {
-    if (serverName == null) return null
-    if (!bookId.isRemote) return BookSource.Device
-    return BookSource.Server(
-      name = serverName,
-      download =
-        if (download is BookDownloadState.Downloaded) BookSource.Download.Done
-        else BookSource.Download.None,
-    )
+    if (serverName == null && !hasDriveAccount) return null
+    val downloadStatus =
+      if (download is BookDownloadState.Downloaded) BookSource.Download.Done
+      else BookSource.Download.None
+    return when {
+      bookId.isAudiobookshelf ->
+        serverName?.let { BookSource.Server(name = it, download = downloadStatus) }
+      bookId.isGoogleDrive -> BookSource.GoogleDrive(download = downloadStatus)
+      else -> BookSource.Device
+    }
   }
 
   private fun book(): Flow<Book> {
@@ -154,9 +181,13 @@ class BottomSheetViewModel(
       .launch {
         when (item) {
           BottomSheetItem.Download,
-          BottomSheetItem.RetryDownload -> serverDownloads.download(bookId)
+          BottomSheetItem.RetryDownload ->
+            if (bookId.isGoogleDrive) googleDriveDownloads.download(bookId)
+            else serverDownloads.download(bookId)
           BottomSheetItem.StopDownload,
-          BottomSheetItem.RemoveDownload -> serverDownloads.remove(bookId)
+          BottomSheetItem.RemoveDownload ->
+            if (bookId.isGoogleDrive) googleDriveDownloads.remove(bookId)
+            else serverDownloads.remove(bookId)
           BottomSheetItem.Select -> bookSelectionRequests.select(listOf(bookId))
           BottomSheetItem.SplitOrJoin ->
             foundBookLocator.locate(bookId)?.let { navigator.goTo(it.toDestination()) }
@@ -171,7 +202,11 @@ class BottomSheetViewModel(
 
   internal fun onAskedForNotifications() {
     scope.launch {
-      serverDownloads.onAskedForNotifications()
+      if (bookId.isGoogleDrive) {
+        googleDriveDownloads.onAskedForNotifications()
+      } else {
+        serverDownloads.onAskedForNotifications()
+      }
     }
   }
 
@@ -181,6 +216,8 @@ class BottomSheetViewModel(
 }
 
 private class ServerName(val name: String?)
+
+private class DriveAccount(val email: String?)
 
 private class Located(val location: FoundBookLocation?)
 

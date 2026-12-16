@@ -157,6 +157,7 @@
         <item quantity="other">%d सेकंड</item>
     </plurals>
     <string name="folder.add.action.audiobookshelf">Audiobookshelf कनेक्ट करें</string>
+    <string name="folder.add.action.google_drive">Google Drive कनेक्ट करें</string>
     <string name="folder.add.action.file">इसके बजाय एक फ़ाइल जोड़ें</string>
     <string name="folder.add.action.folder">फ़ोल्डर चुनें</string>
     <string name="folder.add.help.answer.no_files">अभी कोई ऑडियोबुक नहीं</string>
@@ -227,6 +228,37 @@
         <item quantity="one">%d ऑडियो फ़ाइल</item>
         <item quantity="other">%d ऑडियो फ़ाइलें</item>
     </plurals>
+    <string name="google.drive.downloads.channel">Google Drive डाउनलोड</string>
+    <string name="google.drive.folders.add">मेरी लाइब्रेरी में जोड़ें</string>
+    <string name="google.drive.folders.empty">यहाँ कोई सबफ़ोल्डर नहीं है</string>
+    <string name="google.drive.folders.error.failed">फ़ोल्डर लोड नहीं हो सके।</string>
+    <string name="google.drive.folders.error.unauthorized">आपका सेशन खत्म हो गया। फ़ोल्डर ब्राउज़ करने के लिए फिर से साइन इन करें।</string>
+    <string name="google.drive.folders.error.unreachable">अभी Google Drive से संपर्क नहीं हो पा रहा है।</string>
+    <string name="google.drive.folders.my_drive">मेरी ड्राइव</string>
+    <string name="google.drive.folders.select_current">“%s” चुनें</string>
+    <string name="google.drive.folders.selected">चुने गए फ़ोल्डर</string>
+    <string name="google.drive.folders.shared">मेरे साथ शेयर किए गए</string>
+    <string name="google.drive.folders.subtitle">Voice आपकी ऑडियोबुक के लिए इन फ़ोल्डरों और सभी सबफ़ोल्डरों को स्कैन करती है।</string>
+    <string name="google.drive.folders.title">अपने ऑडियोबुक फ़ोल्डर चुनें</string>
+    <string name="google.drive.login.action">Google से साइन इन करें</string>
+    <string name="google.drive.login.error.cancelled">साइन इन रद्द किया गया।</string>
+    <string name="google.drive.login.error.failed">Google से साइन इन नहीं हो पाया। कृपया फिर से कोशिश करें।</string>
+    <string name="google.drive.login.error.network">Google से संपर्क नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="google.drive.login.error.other_account">यह कोई दूसरा Google खाता है। खाता बदलने के लिए पहले साइन आउट करें।</string>
+    <string name="google.drive.login.not_configured">इस बिल्ड में Google साइन-इन अभी कॉन्फ़िगर नहीं है।</string>
+    <string name="google.drive.login.subtitle">अपने Drive फ़ोल्डरों से सीधे ऑडियोबुक स्ट्रीम करें, या ऑफ़लाइन सुनने के लिए उन्हें सहेजें।</string>
+    <string name="google.drive.login.title">Google Drive कनेक्ट करें</string>
+    <string name="google.drive.settings.folders">ऑडियोबुक फ़ोल्डर</string>
+    <string name="google.drive.settings.folders.choose">फ़ोल्डर चुनें</string>
+    <string name="google.drive.settings.folders.none">अभी तक कोई फ़ोल्डर नहीं चुना गया</string>
+    <string name="google.drive.settings.folders.save">फ़ोल्डर सहेजें</string>
+    <string name="google.drive.settings.sync_now">अभी सिंक करें</string>
+    <string name="google.drive.sign_out.message">इसकी पुस्तकें और उनके डाउनलोड इस डिवाइस से हट जाएँगे। Google Drive में आपकी फ़ाइलें वैसी ही बनी रहेंगी।</string>
+    <string name="google.drive.sign_out.title">Google Drive से साइन आउट करें?</string>
+    <string name="google.drive.status.connected">Google Drive से कनेक्ट है</string>
+    <string name="google.drive.status.needs_login">Google Drive चाहता है कि आप फिर से साइन इन करें</string>
+    <string name="google.drive.status.offline">अभी Google Drive से संपर्क नहीं हो पा रहा है। डाउनलोड की गई पुस्तकें फिर भी चलती हैं।</string>
+    <string name="google.drive.status.syncing">Drive फ़ोल्डर स्कैन हो रहे हैं…</string>
     <string name="history.empty.message">चलाने, रोकने और जंप का रिकॉर्ड यहाँ दिखता है, ताकि आप हमेशा अपनी जगह पर वापस पहुँच सकें।</string>
     <string name="history.empty.title">अभी यहाँ कुछ नहीं है</string>
     <string name="history.event.bookmark_jump">बुकमार्क पर जंप</string>
@@ -463,8 +495,12 @@
     <string name="playback.book_progress.remaining_at_speed">%2$s पर %1$s बाकी</string>
     <string name="playback.chapter.counter">%2$d में से अध्याय %1$d</string>
     <string name="playback.chapter.current.content_description">वर्तमान अध्याय</string>
+    <string name="playback.chapter.edit_roles">अध्याय चिह्नित करें</string>
     <string name="playback.chapter.next">अगला ट्रैक</string>
     <string name="playback.chapter.previous">पिछला ट्रैक</string>
+    <string name="playback.chapter.role.chapter">अध्याय</string>
+    <string name="playback.chapter.role.credits">श्रेय</string>
+    <string name="playback.chapter.role.intro">परिचय</string>
     <string name="playback.chapter.unnamed">अध्याय %1$d</string>
     <string name="playback.chapters.title">अध्याय</string>
     <string name="playback.jump_back">%1$s पर वापस जाएँ</string>
@@ -549,6 +585,7 @@
     <string name="settings.auto_sleep_timer.title">ऑटो स्लीप-टाइमर</string>
     <string name="settings.library.audiobookshelf.summary">अपने खुद के सर्वर से पुस्तकें स्ट्रीम करें</string>
     <string name="settings.library.folders.summary">ऑडियोबुक के लिए स्कैन किए गए फ़ोल्डर मैनेज करें</string>
+    <string name="settings.library.google_drive.summary">अपने Drive फ़ोल्डरों से ऑडियोबुक स्ट्रीम करें</string>
     <string name="settings.library.layout.grid">ग्रिड</string>
     <string name="settings.library.layout.list">सूची</string>
     <string name="settings.library.title">लाइब्रेरी</string>

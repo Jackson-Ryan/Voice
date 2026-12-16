@@ -11,7 +11,10 @@ internal fun String.isOwnTitle(): Boolean = isNotBlank() && !numberedTitle.match
 private val numberedTitle = Regex("""(?i)^(track|titel|title)?[\s._#-]*\d+$""")
 
 // perf: also for stored books, so they get their own name without reading the file again
-internal fun BookMetadata.withOwnTitle(book: FoundBook): BookMetadata {
-  val own = title?.takeIf { book.isFoundFile() && it.isOwnTitle() } ?: return this
+internal fun BookMetadata.withOwnTitle(book: FoundBook): BookMetadata =
+  withOwnSingleFileTitle(book.isFoundFile())
+
+public fun BookMetadata.withOwnSingleFileTitle(isSingleFileInFolder: Boolean): BookMetadata {
+  val own = title?.takeIf { isSingleFileInFolder && it.isOwnTitle() } ?: return this
   return if (name == album) copy(name = own) else this
 }
