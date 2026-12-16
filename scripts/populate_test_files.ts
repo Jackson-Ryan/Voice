@@ -8,7 +8,7 @@ const ROOT = dirname(import.meta.dirname);
 const TEST_FILES = join(ROOT, "build", "testfiles");
 const WORK_DIR = join(ROOT, "build", "testfiles-work");
 const SAMPLES = join(ROOT, "core", "scanner", "src", "test", "resources");
-const ARTWORK = join(ROOT, "artwork", "demo-data");
+const DEMO_DATA = join(ROOT, "scripts", "demo-data");
 
 interface Chapter {
   title: string;
@@ -24,7 +24,7 @@ interface Book {
 }
 
 function cover(book: Book): string {
-  return join(ARTWORK, book.artwork);
+  return join(DEMO_DATA, book.artwork);
 }
 
 function chapterFileName(book: Book, index: number): string {

@@ -51,14 +51,8 @@ node_modules/
 
 /app/apks
 
-/artwork/.vite/
-/artwork/dist/
-
 /signing/*
 
 /smoke-tests/.trailblaze/
 /smoke-tests/package.json
 /smoke-tests/trailblaze-config/dist/
-
-/website/.astro/
-/website/dist/

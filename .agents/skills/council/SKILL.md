@@ -60,7 +60,6 @@ brief.
 | The diff changes the layout of a screen, a sheet, a list row, a widget or the notification. | Render the previews of the changed UI and check them against the design skill. Use the emulator skill only for what previews can't show, like a flow, motion, the widget or the notification. |
 | No unit test can show an example of the brief, like a widget tap or a cold start. | Install the branch with the emulator skill and do these examples by hand. |
 | The diff changes the media session. | Check the notification on the emulator, and the car with the android-auto skill. |
-| The diff changes a page of the website. | Build the website and look at the page in a browser, also at phone width. |
 
 With no reason, the seat doesn't run. That is so for logic that unit tests show in full, a changed string, a
 refactoring and a build file.

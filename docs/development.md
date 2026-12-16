@@ -148,34 +148,6 @@ App Distribution is not part of the Gradle build, so the foss flavor and F-Droid
 It runs in the `release` environment and needs `FIREBASE_APP_DISTRIBUTION_SERVICE_ACCOUNT`: a service account with the
 Firebase App Distribution Admin role in the Firebase project of the Play `google-services.json`.
 
-## Play Store Artwork
-
-Play Store artwork is generated from the `artwork/` Node project and written to `fastlane/metadata/android/*/images`.
-
-Use:
-
-```sh
-npm ci
-(cd artwork && npx playwright install chromium)
-npm run render -w artwork
-```
-
-The generator uses:
-
-- `artwork/public/logo.svg` for the Play Store icon.
-- `artwork/public/raw/phone/*.png` for raw app screenshots, captured at 1080×2424 on a Pixel 9 emulator with the
-  system UI demo mode on.
-- `artwork/public/raw/feature/1.png` for the phone in the feature graphic.
-- `artwork/src/templates/` and `artwork/src/styles/` for the rendered Play Store images. `PHONE_TONES` in
-  `template.ts` gives each screenshot a background that matches the colors of its screen.
-- `fastlane/metadata/android/*/marketing.yml` for localized feature graphic text and screenshot captions.
-
-Only locales with `marketing.yml` get localized generated images. The script removes old generated screenshot folders before writing the current output, so deleted tablet screenshots do not remain in the repository.
-
-To take the raw screenshots again, run `./scripts/take_store_screenshots.ts`. It needs `ffmpeg` and starts an agent
-emulator of its own (see the emulator skill), so your devices and library stay untouched. It adds a generated library
-with the books of the kiosk mode, and uses kiosk mode for the library, bookmarks, history, and feature graphic.
-
 ## Versioning
 
 Voice uses [calendar versioning (CalVer)](https://calver.org/).
@@ -212,19 +184,5 @@ installs over every release from Play so far, and Play replaces it with a releas
 
 ## Website
 
-The [website](https://voice.woitaschek.de/) is an Astro project in `website/`, for listeners only. Contributor docs
-like this one stay in `docs/` and are read on GitHub.
-
-```sh
-npm ci
-npm run dev -w website
-```
-
-- The landing page is `website/src/pages/index.astro`. Its phones show the raw captures from `artwork/public/raw/`,
-  so new store screenshots show up on the website too. Each section picks its capture by number.
-- The FAQ and the Audiobookshelf guide are Markdown in `website/src/pages/`. The privacy policy page renders
-  `PRIVACY.md`.
-- Old URLs redirect in `website/astro.config.mjs`.
-
-The [Pages workflow](https://github.com/PaulWoitaschek/Voice/actions/workflows/deploy_pages.yml) builds the website on
-pull requests that touch it and deploys it when such a change lands on `main`.
+The [website](https://voice.woitaschek.de/) belongs to the upstream project. This fork does not build or host it.
+Contributor docs like this one stay in `docs/` and are read on GitHub.
