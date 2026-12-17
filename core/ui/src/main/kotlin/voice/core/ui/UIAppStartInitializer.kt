@@ -1,7 +1,8 @@
 package voice.core.ui
 
 import android.app.Application
-import androidx.appcompat.app.AppCompatDelegate
+import android.app.UiModeManager
+import android.os.Build
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.Uri
@@ -37,18 +38,21 @@ class UIAppStartInitializer(
         }
         .build()
     }
-    themeModeStore.data
-      .distinctUntilChanged()
-      .onEach { themeMode ->
-        val nightMode =
-          when (themeMode) {
-            ThemeMode.FollowSystem -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-            ThemeMode.Light -> AppCompatDelegate.MODE_NIGHT_NO
-            ThemeMode.Dark -> AppCompatDelegate.MODE_NIGHT_YES
-          }
-        AppCompatDelegate.setDefaultNightMode(nightMode)
-      }
-      .launchIn(scope)
+    if (Build.VERSION.SDK_INT >= 31) {
+      val uiModeManager = application.getSystemService(UiModeManager::class.java)
+      themeModeStore.data
+        .distinctUntilChanged()
+        .onEach { themeMode ->
+          val nightMode =
+            when (themeMode) {
+              ThemeMode.FollowSystem -> UiModeManager.MODE_NIGHT_AUTO
+              ThemeMode.Light -> UiModeManager.MODE_NIGHT_NO
+              ThemeMode.Dark -> UiModeManager.MODE_NIGHT_YES
+            }
+          uiModeManager?.setApplicationNightMode(nightMode)
+        }
+        .launchIn(scope)
+    }
     // perf: after the first screen, so the settings don't compute the schemes on the main thread
     scope.launch(Dispatchers.Default) {
       delay(1.seconds)

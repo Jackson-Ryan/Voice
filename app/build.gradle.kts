@@ -148,10 +148,22 @@ android {
       add("META-INF/atomicfu.kotlin_module")
       add("META-INF/core.kotlin_module")
     }
+    resources.excludes +=
+      setOf(
+        "META-INF/*.version",
+        "META-INF/version-control-info.textproto",
+        "kotlin/**/*.kotlin_builtins",
+        "DebugProbesKt.bin",
+      )
   }
 
   buildFeatures {
     buildConfig = true
+  }
+
+  androidResources {
+    // product: English-only fork; strips third-party library translations too.
+    localeFilters += "en"
   }
 }
 
@@ -238,7 +250,6 @@ dependencies {
   implementation(projects.core.googledrive.impl)
   implementation(projects.features.googledrive)
 
-  implementation(libs.appCompat)
   implementation(libs.lifecycle.compose)
   implementation(libs.datastore)
 

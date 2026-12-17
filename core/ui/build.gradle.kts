@@ -4,7 +4,6 @@ plugins {
 }
 
 dependencies {
-  implementation(libs.appCompat)
   api(projects.core.data.api)
   api(projects.core.datastore)
   implementation(projects.core.initializer)

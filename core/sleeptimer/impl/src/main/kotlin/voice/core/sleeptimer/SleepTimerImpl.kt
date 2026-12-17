@@ -1,6 +1,5 @@
 package voice.core.sleeptimer
 
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
@@ -180,7 +179,9 @@ internal constructor(
     fadeOutDuration: Duration,
   ) {
     val percentage = (left / fadeOutDuration).toFloat().coerceIn(0f, 1f)
-    val volume = 1 - FastOutSlowInInterpolator().getInterpolation(1 - percentage)
+    val t = 1f - percentage
+    val eased = t * t * (3f - 2f * t)
+    val volume = 1f - eased
     playerController.setVolume(volume)
   }
 

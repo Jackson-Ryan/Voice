@@ -3,17 +3,20 @@ package voice.app
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.View
 import android.view.ViewTreeObserver
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -51,6 +54,7 @@ import voice.core.ui.PlayerDrag
 import voice.core.ui.PureBlackStore
 import voice.core.ui.SplashScreenHolds
 import voice.core.ui.ThemeColorSchemeStore
+import voice.core.ui.ThemeMode
 import voice.core.ui.ThemeModeStore
 import voice.core.ui.VoiceTheme
 import voice.features.review.ReviewFeature
@@ -63,7 +67,7 @@ interface MainActivityGraph {
   fun inject(activity: MainActivity)
 }
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : ComponentActivity() {
 
   @Inject private lateinit var navigator: Navigator
 
@@ -123,6 +127,21 @@ class MainActivity : AppCompatActivity() {
         return@setContent
       }
       SideEffect { contentComposed = true }
+      val darkTheme =
+        when (themeMode) {
+          ThemeMode.FollowSystem -> isSystemInDarkTheme()
+          ThemeMode.Light -> false
+          ThemeMode.Dark -> true
+        }
+      LaunchedEffect(darkTheme) {
+        val barStyle =
+          if (darkTheme) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+          } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+          }
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+      }
       VoiceTheme(
         themeMode = themeMode,
         themeColorScheme = themeColorScheme,

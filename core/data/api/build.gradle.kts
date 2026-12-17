@@ -11,7 +11,6 @@ dependencies {
   api(projects.core.common)
   api(projects.core.documentfile)
   api(projects.core.datastore)
-  implementation(libs.appCompat)
 
   // https://issuetracker.google.com/issues/209688774
   api(libs.compose.runtime)
