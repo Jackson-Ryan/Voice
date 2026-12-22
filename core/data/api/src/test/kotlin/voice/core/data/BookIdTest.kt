@@ -4,7 +4,9 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 
@@ -45,6 +47,31 @@ class BookIdTest {
     assertFalse(book.isIn(file))
     assertFalse(book.isIn(audiobooks))
     assertFalse(bookIn(audiobooks, "primary:Audiobooks/Dune").isIn(file))
+  }
+
+  @Test
+  fun `an audio series is streamed and doesn't belong to a server`() {
+    val series = audioSeriesId("wolf-359")
+
+    assertEquals("wolf-359", series.audioSeriesIdentifier)
+    assertTrue(series.isAudioSeries)
+    assertTrue(series.isStreamed)
+    assertFalse(series.isRemote)
+    assertFalse(series.isIn(audiobooks))
+  }
+
+  @Test
+  fun `a server book is streamed and no audio series`() {
+    val serverBook = BookId("abs://item/dune")
+
+    assertTrue(serverBook.isStreamed)
+    assertFalse(serverBook.isAudioSeries)
+    assertNull(serverBook.audioSeriesIdentifier)
+  }
+
+  @Test
+  fun `a book in a folder isn't streamed`() {
+    assertFalse(bookIn(audiobooks, "primary:Audiobooks/Dune").isStreamed)
   }
 
   @Test

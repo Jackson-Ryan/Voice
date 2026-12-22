@@ -150,3 +150,7 @@ include(":core:googledrive:api")
 include(":core:googledrive:impl")
 
 include(":features:googledrive")
+
+include(":core:freebooks")
+
+include(":features:freeBooks")

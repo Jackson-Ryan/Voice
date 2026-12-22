@@ -54,6 +54,7 @@ internal constructor(
   private val bookmarkSync: BookmarkSync,
   private val downloads: AudiobookshelfDownloads,
   private val listeningSessionReporter: ListeningSessionReporter,
+  private val listeningSessionSync: ListeningSessionSync,
   private val bookRepository: BookRepository,
   private val contentRepo: BookContentRepo,
   private val playStateManager: PlayStateManager,
@@ -124,6 +125,11 @@ internal constructor(
     }
   }
 
+  internal suspend fun refreshProgress(bookId: BookId) {
+    val account = accountStore.data.first()?.takeUnless { it.needsLogin } ?: return
+    progressSync.pull(account, bookId)
+  }
+
   internal suspend fun cancel() {
     resyncRequested = false
     syncJob?.cancelAndJoin()
@@ -139,19 +145,26 @@ internal constructor(
       .forEach { contentRepo.put(it.copy(isActive = false)) }
   }
 
-  private suspend fun syncNow(account: Account) {
+  internal suspend fun syncNow(account: Account) {
     try {
       val api = http.authenticatedApi(account.serverUrl)
-      @Suppress("RETURN_VALUE_NOT_USED") api.me()
+      val userBeforeLibrary = api.me()
       reachability.value = ServerReachability.Reachable
+      // order: the library sync can take a while, and a book that starts to play before its place
+      // arrived overwrites the place of the other device
+      progressSync.syncAll(account, userBeforeLibrary.mediaProgress, beforeLibrary = true)
       syncLibrary(account)
-      // order: the library sync can take a while, the progress fetched after it is as fresh as it
-      // gets
+      // order: this covers the books the library sync just fetched and what moved during it
       val user = api.me()
       val books = bookRepository.all()
       progressSync.syncAll(account, user.mediaProgress)
       bookmarkSync.sync(account, user.bookmarks, books)
       lastSyncAt = SystemClock.elapsedRealtime()
+      try {
+        listeningSessionSync.sync(account, api, user.mediaProgress)
+      } catch (_: IOException) {
+        Logger.d("Could not load listening history")
+      }
     } catch (e: IOException) {
       Logger.d("Could not reach the server: ${e::class.simpleName}")
       reachability.value = ServerReachability.Unreachable
@@ -216,7 +229,7 @@ internal constructor(
 
   private fun syncWhenOnline() {
     val connectivityManager = context.getSystemService<ConnectivityManager>() ?: return
-    connectivityManager.registerDefaultNetworkCallback(
+    val callback =
       object : ConnectivityManager.NetworkCallback() {
         // perf: capabilities change all the time, only a network that just got online is worth a
         // sync
@@ -238,8 +251,13 @@ internal constructor(
           if (network == validatedNetwork) validatedNetwork = null
           reachability.value = ServerReachability.Unreachable
         }
-      },
-    )
+      }
+    try {
+      connectivityManager.registerDefaultNetworkCallback(callback)
+    } catch (e: SecurityException) {
+      // platform: Android 11 can reject the callback during app startup.
+      Logger.w(e, "Could not watch the network")
+    }
   }
 
   internal fun onSignedOut() {

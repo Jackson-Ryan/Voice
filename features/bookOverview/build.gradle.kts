@@ -13,6 +13,7 @@ dependencies {
   implementation(projects.core.kioskmode)
   implementation(projects.core.audiobookshelf.api)
   implementation(projects.core.googledrive.api)
+  implementation(projects.core.freebooks)
 
   implementation(libs.lifecycle)
   implementation(libs.lifecycle.compose)

@@ -13,13 +13,16 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import voice.core.data.BookContent
+import voice.core.data.BookId
 import voice.core.data.repo.BookRepository
 import voice.core.logging.api.Logger
+import voice.core.playback.CommandEffect
+import voice.core.playback.PlaybackCoordinator
 import voice.core.playback.di.PlaybackScope
-import voice.core.playback.session.bookId
-import voice.core.playback.session.positionInChapter
-import voice.core.playback.session.realChapterId
-import voice.core.playback.session.toMediaIdOrNull
+import voice.core.playback.history.PlaybackPosition
+import voice.core.playback.history.playbackPosition
+import voice.core.playback.saveProgress
 
 @Inject
 @SingleIn(PlaybackScope::class)
@@ -27,14 +30,47 @@ class PositionUpdater(
   private val bookRepo: BookRepository,
   private val scope: CoroutineScope,
   private val playStateManager: PlayStateManager,
+  private val coordinator: PlaybackCoordinator,
 ) : Player.Listener {
 
   private var player: Player? = null
   private var updateJob: Job? = null
+  private var applying = false
+  private var ignoredPosition: PlaybackPosition? = null
+  @Volatile
+  internal var positionChanged = false
+    private set
+
+  internal fun localCommand() {
+    if (applying) return
+    positionChanged = true
+    ignoredPosition = null
+  }
+
+  internal fun trackPositionChanges() {
+    ignoredPosition = player?.playbackPosition()
+    positionChanged = false
+  }
+
+  internal fun saveCurrentPosition() {
+    ignoredPosition = null
+    flushPosition()
+  }
+
+  internal fun applySavedPosition(seek: () -> Unit) {
+    applying = true
+    try {
+      seek()
+      ignoredPosition = player?.playbackPosition()
+    } finally {
+      applying = false
+    }
+  }
 
   fun attachTo(player: Player) {
     this.player?.removeListener(this)
     this.player = player
+    coordinator.onMediaItemChanged(player.currentMediaItem)
     player.addListener(this)
 
     updateJob = scope.launch {
@@ -64,6 +100,8 @@ class PositionUpdater(
     playWhenReady: Boolean,
     reason: Int,
   ) {
+    // platform: Media3 can clear the play request after STATE_ENDED already saved the end.
+    if (!playWhenReady && player?.playbackState == Player.STATE_ENDED) return
     flushPosition()
   }
 
@@ -77,29 +115,24 @@ class PositionUpdater(
     mediaItem: MediaItem?,
     reason: Int,
   ) {
+    coordinator.onMediaItemChanged(mediaItem)
     flushPosition()
   }
 
-  private fun flushPosition() {
-    scope.launch {
-      flushPositionNow()
-    }
-  }
-
-  suspend fun flushPositionNow() {
-    val player = player ?: return
-    val mediaItem = player.currentMediaItem ?: return
-    val currentPosition = player.currentPosition.takeIf { it >= 0 } ?: return
-    val mediaId = mediaItem.mediaId.toMediaIdOrNull() ?: return
-    val bookId = mediaId.bookId ?: return
-    val chapterId = mediaId.realChapterId ?: return
-    val positionInChapter = mediaId.positionInChapter(currentPosition) ?: return
-    bookRepo.updateBook(bookId) { content ->
+  @IgnorableReturnValue
+  private fun flushPosition(): Job? {
+    if (applying) return null
+    val position = player?.playbackPosition() ?: return null
+    if (position == ignoredPosition) return null
+    localCommand()
+    val (bookId, chapterId, positionInChapter) = position
+    val at = Clock.System.now()
+    return updateBook(bookId, CommandEffect.Position) { content ->
       if (chapterId in content.chapters) {
         content.copy(
           currentChapter = chapterId,
           positionInChapter = positionInChapter,
-          lastPlayedAt = Clock.System.now(),
+          lastPlayedAt = at,
         )
       } else {
         Logger.v("Media item not in the current book")
@@ -108,8 +141,32 @@ class PositionUpdater(
     }
   }
 
-  fun release() {
+  @IgnorableReturnValue
+  internal fun updateBook(
+    bookId: BookId,
+    effect: CommandEffect,
+    update: (BookContent) -> BookContent,
+  ): Job {
+    val repo = bookRepo
+    return coordinator.save(bookId, effect) {
+      val _ = saveProgress { repo.updateBook(bookId, update) }
+    }
+  }
+
+  suspend fun flushPositionNow() {
+    flushPosition()?.join()
+  }
+
+  fun saveAndRelease() {
+    flushPosition()
+    release()
+  }
+
+  internal fun release() {
+    localCommand()
+    coordinator.onMediaItemChanged(null)
     player?.removeListener(this)
+    player = null
     updateJob?.cancel()
   }
 }

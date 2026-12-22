@@ -10,6 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -34,8 +35,14 @@ import voice.core.data.Book
 import voice.core.data.BookId
 import voice.core.data.CustomMetadata
 import voice.core.data.repo.BookRepository
+import voice.core.playback.LastPlaybackSpeedStore
 import voice.core.playback.LivePlaybackState
+import voice.core.playback.LoadedBookProgress
+import voice.core.playback.PlaybackCoordinator
 import voice.core.playback.PlayerController
+import voice.core.playback.RemotePosition
+import voice.core.playback.RemotePositionResult
+import voice.core.playback.RemoteProgressImpl
 import voice.core.playback.playstate.PlayStateManager
 
 class ProgressSyncTest {
@@ -51,6 +58,14 @@ class ProgressSyncTest {
   private val chapters = item.chapters()!!
   private val bookId = BookId("abs://item/item")
   private val syncedProgress = MemoryDataStore<Map<String, SyncedProgress>>(emptyMap())
+  private val playState =
+    MutableStateFlow<PlayStateManager.PlayState>(PlayStateManager.PlayState.Paused)
+  private val playStateManager = PlayStateManager(playState)
+  private val coordinator = PlaybackCoordinator(playStateManager)
+  private val loadedProgress =
+    mockk<LoadedBookProgress> {
+      coEvery { applyIfLoaded(any()) } returns null
+    }
 
   @Before
   fun setUp() {
@@ -73,13 +88,66 @@ class ProgressSyncTest {
   }
 
   @Test
-  fun `progress from another device is taken over`() = runTest {
-    val repo = MemoryBookRepository(book(positionMs = 0))
+  fun `the player saves a remote seek once and the next sync does not send it back`() = runTest {
+    val book = book(positionMs = 0)
+    val repo = spyk(MemoryBookRepository(book))
+    val playedAt = Instant.fromEpochMilliseconds(10)
+    coEvery {
+      loadedProgress.applyIfLoaded(RemotePosition(book, chapters[1].id, 20_000, playedAt))
+    } coAnswers
+      {
+        repo.updateBook(bookId) {
+          it.copy(
+            currentChapter = chapters[1].id,
+            positionInChapter = 20_000,
+            lastPlayedAt = playedAt,
+          )
+        }
+        RemotePositionResult.Applied
+      }
+    val sync = progressSync(repo)
+    val progress = listOf(serverProgress(currentTime = 80.0, lastUpdate = 10))
+
+    sync.syncAll(account, progress)
+    sync.syncAll(account, progress)
+
+    assertEquals(80_000, repo.get(bookId)!!.position)
+    assertEquals(playedAt, repo.get(bookId)!!.content.lastPlayedAt)
+    assertEquals(80_000, syncedProgress.data.first()[bookId.value]!!.positionMs)
+    coVerify(exactly = 1) { repo.updateBook(any(), any()) }
+    coVerify(exactly = 0) { repo.updateBooks(match { it.isNotEmpty() }, any()) }
+    coVerify(exactly = 1) {
+      val _ = loadedProgress.applyIfLoaded(any())
+    }
+    assertEquals(0, server.requestCount)
+  }
+
+  @Test
+  fun `the first server position leaves the speed of the book alone`() = runTest {
+    val book = book(positionMs = 0)
+    val repo = MemoryBookRepository(book)
 
     progressSync(repo).syncAll(account, listOf(serverProgress(currentTime = 80.0, lastUpdate = 10)))
 
-    assertEquals(80_000, repo.get(bookId)!!.position)
-    assertEquals(chapters[1].id, repo.get(bookId)!!.content.currentChapter)
+    val saved = repo.get(bookId)!!
+    assertEquals(80_000L, saved.position)
+    assertEquals(book.content.playbackSpeed, saved.content.playbackSpeed)
+  }
+
+  @Test
+  fun `a rounded server position counts as synced without a jump or a new time`() = runTest {
+    val book = book(positionMs = 30_500, lastPlayedAt = 5)
+    val repo = MemoryBookRepository(book)
+    val controller = mockk<PlayerController>()
+
+    progressSync(repo, controller)
+      .syncAll(account, listOf(serverProgress(currentTime = 30.0, lastUpdate = 10)))
+
+    assertEquals(book, repo.get(bookId))
+    assertEquals(30_000, syncedProgress.data.first()[bookId.value]!!.positionMs)
+    coVerify(exactly = 0) {
+      val _ = loadedProgress.applyIfLoaded(any())
+    }
     assertEquals(0, server.requestCount)
   }
 
@@ -103,14 +171,20 @@ class ProgressSyncTest {
   }
 
   @Test
-  fun `a book that plays sends the position of the player`() = runTest {
+  fun `a book that plays sends the position of the player`() = sendLivePosition(isPlaying = true)
+
+  @Test
+  fun `a call stops the clock but keeps the live position for sync`() =
+    sendLivePosition(isPlaying = false)
+
+  private fun sendLivePosition(isPlaying: Boolean) = runTest {
     val repo = MemoryBookRepository(book(positionMs = 30_000))
     syncedProgress.updateData {
       mapOf(bookId.value to SyncedProgress(0, finished = false, serverLastUpdate = 10))
     }
     server.enqueue(MockResponse(code = 200))
 
-    progressSync(repo, player(positionMs = 40_000, isPlaying = true))
+    progressSync(repo, player(positionMs = 40_000, isPlaying = isPlaying, wantsPlayback = true))
       .syncAll(account, listOf(serverProgress(currentTime = 0.0, lastUpdate = 10)))
 
     val body =
@@ -288,44 +362,205 @@ class ProgressSyncTest {
   }
 
   @Test
-  fun `a seek during the sync keeps its place`() = runTest {
-    val repo = MemoryBookRepository(book(positionMs = 0))
-    val playerController =
-      mockk<PlayerController> {
-        coEvery { livePlaybackState(any()) } coAnswers
-          {
-            repo.updateBook(bookId) { it.copy(positionInChapter = 20_000) }
-            null
-          }
+  fun `a position the player rejects is neither saved nor marked as synced`() = runTest {
+    assertEquals(0, syncRemotePosition { RemotePositionResult.LocalChange }.position)
+    assertNull(syncedProgress.data.first()[bookId.value])
+  }
+
+  @Test
+  fun `a book missing from the batch write gets its position on the next sync`() = runTest {
+    val book = book(positionMs = 0)
+    val repo = spyk(MemoryBookRepository(book))
+    coEvery { repo.updateBooks(any(), any()) } returns Unit andThenAnswer { callOriginal() }
+    val sync = progressSync(repo)
+    val progress = listOf(serverProgress(currentTime = 80.0, lastUpdate = 10))
+
+    sync.syncAll(account, progress)
+
+    assertNull(syncedProgress.data.first()[bookId.value])
+    assertEquals(book, repo.get(bookId))
+
+    sync.syncAll(account, progress)
+
+    assertEquals(80_000, repo.get(bookId)!!.position)
+    assertEquals(80_000, syncedProgress.data.first()[bookId.value]!!.positionMs)
+    assertEquals(0, server.requestCount)
+  }
+
+  @Test
+  fun `a loaded book keeps playing when playback starts during sync`() = runTest {
+    val stored = syncRemotePosition {
+      playState.value = PlayStateManager.PlayState.Playing(bookId)
+      null
+    }
+
+    assertEquals(0, stored.position)
+    assertNull(syncedProgress.data.first()[bookId.value])
+  }
+
+  @Test
+  fun `a book that starts while syncing the next book keeps its place in the batch`() = runTest {
+    val first = book(positionMs = 0)
+    val second = book(positionMs = 0, itemId = "other")
+    val repo = spyk(MemoryBookRepository(first, second))
+    coEvery { loadedProgress.applyIfLoaded(match { it.book == second }) } coAnswers
+      {
+        playState.value = PlayStateManager.PlayState.Playing(first.id)
+        null
       }
 
-    progressSync(repo, playerController)
-      .syncAll(account, listOf(serverProgress(currentTime = 80.0, lastUpdate = 10)))
+    progressSync(repo)
+      .syncAll(
+        account,
+        listOf(
+          serverProgress(currentTime = 80.0, lastUpdate = 10),
+          serverProgress(currentTime = 80.0, lastUpdate = 10, itemId = "other"),
+        ),
+      )
 
-    assertEquals(20_000, repo.get(bookId)!!.position)
+    assertEquals(0, repo.get(first.id)!!.position)
+    assertEquals(80_000, repo.get(second.id)!!.position)
+    assertEquals(setOf(second.id.value), syncedProgress.data.first().keys)
+    coVerify(exactly = 1) { repo.updateBooks(any(), any()) }
+  }
+
+  @Test
+  fun `a loaded book keeps a seek during sync`() = runTest {
+    val stored = syncRemotePosition { repo ->
+      repo.updateBook(bookId) { it.copy(positionInChapter = 25_000) }
+      null
+    }
+
+    assertEquals(25_000, stored.position)
+    assertNull(syncedProgress.data.first()[bookId.value])
   }
 
   @Test
   fun `a play at the same place during the sync keeps its place`() = runTest {
-    val repo = MemoryBookRepository(book(positionMs = 0))
-    val playerController =
-      mockk<PlayerController> {
-        coEvery { livePlaybackState(any()) } coAnswers
-          {
-            repo.updateBook(bookId) { it.copy(lastPlayedAt = Instant.fromEpochMilliseconds(5)) }
-            null
-          }
-      }
+    val stored = syncRemotePosition { repo ->
+      repo.updateBook(bookId) { it.copy(lastPlayedAt = Instant.fromEpochMilliseconds(5)) }
+      null
+    }
 
-    progressSync(repo, playerController)
-      .syncAll(account, listOf(serverProgress(currentTime = 80.0, lastUpdate = 10)))
+    assertEquals(0, stored.position)
+    assertNull(syncedProgress.data.first()[bookId.value])
+  }
+
+  private suspend fun syncRemotePosition(
+    apply: suspend (BookRepository) -> RemotePositionResult?,
+  ): Book {
+    val book = book(positionMs = 0)
+    val repo = MemoryBookRepository(book)
+    coEvery {
+      loadedProgress.applyIfLoaded(
+        RemotePosition(book, chapters[1].id, 20_000, Instant.fromEpochMilliseconds(10)),
+      )
+    } coAnswers { apply(repo) }
+    progressSync(repo).syncAll(account, listOf(serverProgress(currentTime = 80.0, lastUpdate = 10)))
+    return repo.get(bookId)!!
+  }
+
+  @Test
+  fun `a book that is about to play gets the position of another device`() = runTest {
+    val repo = MemoryBookRepository(book(positionMs = 10_000))
+    syncedProgress.updateData {
+      mapOf(bookId.value to SyncedProgress(10_000, finished = false, serverLastUpdate = 10))
+    }
+    server.enqueue(
+      MockResponse(
+        code = 200,
+        body = """{"libraryItemId":"item","duration":120,"currentTime":80,"lastUpdate":20}""",
+      ),
+    )
+
+    progressSync(repo).pull(account, bookId)
+
+    assertEquals("/api/me/progress/item", server.takeRequest(1, TimeUnit.SECONDS)!!.url.encodedPath)
+    assertEquals(80_000, repo.get(bookId)!!.position)
+    assertEquals(80_000, syncedProgress.data.first()[bookId.value]!!.positionMs)
+  }
+
+  @Test
+  fun `a book that is about to play keeps its place when the server has none`() = runTest {
+    val repo = MemoryBookRepository(book(positionMs = 10_000))
+    server.enqueue(MockResponse(code = 404))
+
+    progressSync(repo).pull(account, bookId)
+
+    assertEquals(10_000, repo.get(bookId)!!.position)
+    assertEquals(1, server.requestCount)
+  }
+
+  @Test
+  fun `a book that is about to play keeps its place when the server is away`() = runTest {
+    val repo = MemoryBookRepository(book(positionMs = 10_000))
+    server.close()
+
+    progressSync(repo).pull(account, bookId)
+
+    assertEquals(10_000, repo.get(bookId)!!.position)
+  }
+
+  @Test
+  fun `a book that is about to play keeps its place when the server answers with a page`() =
+    runTest {
+      val repo = MemoryBookRepository(book(positionMs = 10_000))
+      server.enqueue(MockResponse(code = 200, body = "<html></html>"))
+
+      progressSync(repo).pull(account, bookId)
+
+      assertEquals(10_000, repo.get(bookId)!!.position)
+    }
+
+  @Test
+  fun `the place of another device is taken over before the library`() = runTest {
+    val repo = MemoryBookRepository(book(positionMs = 0))
+    val progress = listOf(serverProgress(currentTime = 80.0, lastUpdate = 10))
+
+    progressSync(repo).syncAll(account, progress, beforeLibrary = true)
+
+    assertEquals(80_000, repo.get(bookId)!!.position)
+  }
+
+  @Test
+  fun `a book that plays keeps its place`() = runTest {
+    val repo = MemoryBookRepository(book(positionMs = 0))
+    playState.value = PlayStateManager.PlayState.Playing(bookId)
+    val progress = listOf(serverProgress(currentTime = 80.0, lastUpdate = 10))
+
+    progressSync(repo).syncAll(account, progress, beforeLibrary = true)
 
     assertEquals(0, repo.get(bookId)!!.position)
+  }
+
+  @Test
+  fun `a book with another length on the server waits for the library`() = runTest {
+    val repo = MemoryBookRepository(book(positionMs = 30_000))
+    syncedProgress.updateData {
+      mapOf(bookId.value to SyncedProgress(30_000, finished = false, serverLastUpdate = 5))
+    }
+    val progress = listOf(serverProgress(currentTime = 80.0, lastUpdate = 10, duration = 180.0))
+
+    progressSync(repo).syncAll(account, progress, beforeLibrary = true)
+
+    assertEquals(30_000, repo.get(bookId)!!.position)
+    assertEquals(5, syncedProgress.data.first()[bookId.value]!!.serverLastUpdate)
+  }
+
+  @Test
+  fun `a book with another length on the server gets its place after the library`() = runTest {
+    val repo = MemoryBookRepository(book(positionMs = 0))
+    val progress = listOf(serverProgress(currentTime = 80.0, lastUpdate = 10, duration = 180.0))
+
+    progressSync(repo).syncAll(account, progress)
+
+    assertEquals(80_000, repo.get(bookId)!!.position)
   }
 
   private fun player(
     positionMs: Long,
     isPlaying: Boolean,
+    wantsPlayback: Boolean = isPlaying,
   ): PlayerController = mockk {
     coEvery { livePlaybackState(bookId) } returns
       LivePlaybackState(
@@ -333,6 +568,7 @@ class ProgressSyncTest {
         chapterId = chapters[0].id,
         positionMs = positionMs,
         isPlaying = isPlaying,
+        wantsPlayback = wantsPlayback,
         playbackSpeed = 1F,
       )
   }
@@ -352,8 +588,15 @@ class ProgressSyncTest {
         ),
       bookRepository = repo,
       syncedProgressStore = SyncedProgressStore(syncedProgress),
-      playStateManager = PlayStateManager(),
+      playStateManager = playStateManager,
       playerController = playerController,
+      remoteProgress =
+        RemoteProgressImpl(
+          repo,
+          coordinator,
+          loadedProgress,
+          LastPlaybackSpeedStore(MemoryDataStore(1.75F)),
+        ),
     )
   }
 
@@ -381,10 +624,11 @@ class ProgressSyncTest {
     lastUpdate: Long,
     isFinished: Boolean = false,
     itemId: String = "item",
+    duration: Double = 120.0,
   ) =
     AbsMediaProgress(
       libraryItemId = itemId,
-      duration = 120.0,
+      duration = duration,
       currentTime = currentTime,
       isFinished = isFinished,
       lastUpdate = lastUpdate,

@@ -1,19 +1,9 @@
 # Voice
 
-[![CI](https://github.com/PaulWoitaschek/Voice/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PaulWoitaschek/Voice/actions/workflows/ci.yml)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE.md)
+**A calm home for your audiobooks**
 
-**A clean, user-focused audiobook player for Android, built to be reliable and a joy to use.**
-
-Voice turns your own audiobook files into a calm, focused listening library. It remembers where you stopped, keeps playback controls close, and includes the audiobook-specific details that generic music players miss: chapter navigation, sleep timer, bookmarks, playback speed, silence skipping, and auto-rewind after pauses.
-
-## Why Voice?
-
-- **Made for your files:** Add a folder once and Voice organizes your local M4B, MP3, M4A, OGG, OGA, and OPUS audiobooks.
-- **Built for listening:** Resume positions, bookmarks, sleep timer fade-out, volume boost, speed control, and Android Auto support are part of the core experience.
-- **Private and uncluttered:** No account, no ads, no forced cloud sync. Your library stays on your device.
-
-## Download
+Voice plays the DRM-free audiobook files you already have, right from your phone.
+No account, no ads, nothing behind a paywall. Just you and your stories.
 
 <a href="https://play.google.com/store/apps/details?id=de.ph1b.audiobook">
   <img alt="Get it on Google Play"
@@ -26,19 +16,22 @@ Voice turns your own audiobook files into a calm, focused listening library. It 
        src="https://f-droid.org/badge/get-it-on.png" />
 </a>
 
-## Learn more
+Free and open source · Android 9 or newer · [More ways to install](https://voice.woitaschek.de/#download)
 
-The [website](https://voice.woitaschek.de) shows what Voice can do, where to get it, and answers common questions in the [FAQ](https://voice.woitaschek.de/faq/).
+## Why Voice?
 
-## Contributing
+- **The player** — Voice takes its colors from the cover and remembers your place in every book.
+- **Bookmarks and history** — Save a favorite quote or find your way back after a jump.
+- **Sleep timer** — Let the story fade out after a while or at the end of a chapter.
+- **Your library** — Pick a folder once. Voice finds new books as you add them.
+- **Audiobookshelf** — Stream from your own server or download books to listen offline.
 
-Bug reports and feature requests are very welcome, see the [Contributing guide](CONTRIBUTING.md). Pull requests only on request.
+[Explore Voice](https://voice.woitaschek.de/) · [Read the FAQ](https://voice.woitaschek.de/faq/) · [Report a problem or suggest a feature](CONTRIBUTING.md)
 
-To find your way around the code, start with [Development](docs/development.md) and [Architecture](docs/architecture.md).
+## Made by one developer, kept going by listeners
 
-## Support Voice
-
-Voice has no ads, no investors and no company behind it. It's made by one developer and kept going by its listeners. Monthly support is what lets me plan the next release, not just the next fix. Ko-fi needs no account:
+Voice has no ads, no investors, and no company behind it.
+Monthly support lets me plan the next release. Ko-fi needs no account.
 
 <a href="https://ko-fi.com/paul_voice">
   <img alt="Support on Ko-fi"

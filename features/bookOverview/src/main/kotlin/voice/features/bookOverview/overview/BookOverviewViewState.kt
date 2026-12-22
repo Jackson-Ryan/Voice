@@ -22,6 +22,7 @@ data class BookOverviewViewState(
   val showStoragePermissionBugCard: Boolean,
   val showSurveyCard: Boolean,
   val showFolderAccessBadge: Boolean,
+  val showSignInToSync: Boolean = false,
   val hiddenBookCount: Int = 0,
   val showHiddenBooks: Boolean = false,
   val notDownloadedBookCount: Int = 0,
@@ -33,7 +34,9 @@ data class BookOverviewViewState(
   val selectionEdit: SelectionEditViewState? = null,
   val upNext: Boolean = false,
   val listenedThisWeek: Duration? = null,
-  val supportCard: SupportCardViewState? = null,
+  val supportCardHours: Int? = null,
+  val showFreeBooksStart: Boolean = false,
+  val showFindMoreFreeBooks: Boolean = false,
 ) {
 
   // product: a switch only shows once it has something to filter, so a library without it stays as
@@ -155,13 +158,3 @@ internal fun AuthorGroup.toEntryViewState(category: BookCategory) =
     hidden = hidden,
     bookIds = books.map { it.id },
   )
-
-@Immutable
-sealed interface SupportCardViewState {
-  data class Letter(val hoursListened: Int) : SupportCardViewState
-
-  data class Book(
-    val name: String,
-    val cover: String?,
-  ) : SupportCardViewState
-}

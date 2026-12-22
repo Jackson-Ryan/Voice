@@ -12,6 +12,7 @@ dependencies {
   implementation(projects.core.analytics.api)
   implementation(projects.core.audiobookshelf.api)
   implementation(projects.core.googledrive.api)
+  implementation(projects.core.freebooks)
 
   implementation(libs.coil)
   implementation(libs.documentFile)

@@ -247,41 +247,57 @@ class MediaScannerTest {
 
   @Test
   fun `books on a server stay active when the scan doesn't find them`() = test {
+    val serverBook = streamedBook("abs://item/remote", chapter = "abs://item/remote/track/1/ino")
     val audiobookFolder = folder("audiobooks")
     audioFile(File(audiobookFolder, "book"), "1.mp3")
-    val serverChapter = ChapterId("abs://item/remote/track/1/ino")
-    val serverBook =
-      BookContent(
-        id = BookId("abs://item/remote"),
-        playbackSpeed = 1F,
-        skipSilence = false,
-        isActive = true,
-        lastPlayedAt = Instant.fromEpochMilliseconds(0),
-        addedAt = Instant.fromEpochMilliseconds(0),
-        chapters = listOf(serverChapter),
-        currentChapter = serverChapter,
-        positionInChapter = 0,
-        gain = 0F,
-        metadata =
-          BookMetadata(
-            name = "On the server",
-            author = null,
-            album = null,
-            title = null,
-            genre = null,
-            narrator = null,
-            series = null,
-            part = null,
-            cover = null,
-            fileLastModified = null,
-          ),
-      )
     bookContentRepo.put(serverBook)
 
     scan(FolderType.Root, audiobookFolder)
 
     assertEquals(expected = true, actual = bookContentRepo.get(serverBook.id)!!.isActive)
   }
+
+  @Test
+  fun `audio series stay active when the scan doesn't find them`() = test {
+    val freeBook = streamedBook("podcast://series/emma", chapter = "https://host.test/emma/1.mp3")
+    val audiobookFolder = folder("audiobooks")
+    audioFile(File(audiobookFolder, "book"), "1.mp3")
+    bookContentRepo.put(freeBook)
+
+    scan(FolderType.Root, audiobookFolder)
+
+    assertEquals(expected = true, actual = bookContentRepo.get(freeBook.id)!!.isActive)
+  }
+
+  private fun streamedBook(
+    id: String,
+    chapter: String,
+  ) =
+    BookContent(
+      id = BookId(id),
+      playbackSpeed = 1F,
+      skipSilence = false,
+      isActive = true,
+      lastPlayedAt = Instant.fromEpochMilliseconds(0),
+      addedAt = Instant.fromEpochMilliseconds(0),
+      chapters = listOf(ChapterId(chapter)),
+      currentChapter = ChapterId(chapter),
+      positionInChapter = 0,
+      gain = 0F,
+      metadata =
+        BookMetadata(
+          name = "Streamed",
+          author = null,
+          album = null,
+          title = null,
+          genre = null,
+          narrator = null,
+          series = null,
+          part = null,
+          cover = null,
+          fileLastModified = null,
+        ),
+    )
 
   @Test
   fun scanSingleFile() = test {
@@ -660,6 +676,60 @@ class MediaScannerTest {
       expected = "New Name",
       actual = bookContentRepo.get(BookId(book.toUri()))!!.metadata.name,
     )
+  }
+
+  @Test
+  fun `a scan keeps the position saved while it reads the new first chapter`() = test {
+    val book = folder("book")
+    val id = BookId(book.toUri())
+    val first = audioFile(book, "1.mp3")
+    val second = audioFile(book, "2.mp3")
+    val cover = File(book, "cover.jpg")
+    scan(FolderType.SingleFolder, book)
+
+    check(first.delete())
+    album = "New Name"
+    beforeRead = {
+      bookRepo.updateBook(id) {
+        it.copy(
+          currentChapter = ChapterId(second.toUri()),
+          positionInChapter = 500,
+          metadata = it.metadata.copy(cover = cover),
+        )
+      }
+    }
+    scan(FolderType.SingleFolder, book)
+
+    val content = bookContentRepo.get(id)!!
+    assertEquals("New Name", content.metadata.name)
+    assertEquals(cover, content.metadata.cover)
+    assertEquals(listOf(ChapterId(second.toUri())), content.chapters)
+    assertEquals(500, content.positionInChapter)
+  }
+
+  @Test
+  fun `a scan keeps newer progress saved while it moves bookmarks into a merged book`() = test {
+    val book = folder("book")
+    val id = BookId(book.toUri())
+    audioFile(book, "1.mp3")
+    scan(FolderType.SingleFolder, book)
+    val second = audioFile(book, "2.mp3")
+    scan(FolderType.SingleFile, second)
+    play(BookId(second.toUri()), second, 100, Instant.parse("2026-01-01T10:00:00Z"))
+
+    coEvery { bookmarkRepo.bookmarks(any()) } coAnswers
+      {
+        bookRepo.updateBook(id) {
+          it.copy(positionInChapter = 500, lastPlayedAt = Instant.parse("2026-01-02T10:00:00Z"))
+        }
+        emptyList()
+      }
+    scan(FolderType.SingleFolder, book)
+
+    val content = bookContentRepo.get(id)!!
+    assertEquals(2, content.chapters.size)
+    assertEquals(content.chapters.first(), content.currentChapter)
+    assertEquals(500, content.positionInChapter)
   }
 
   @Test
@@ -1297,12 +1367,14 @@ class MediaScannerTest {
       }
     val currentBookStore = MemoryDataStore<BookId?>(null)
     private val scannedRepo = ScannedBooksRecordingRepo(bookContentRepo)
+    val bookRepo = BookRepositoryImpl(chapterRepo, bookContentRepo, customMetadataRepo)
     val scannedBooks: List<BookId>
       get() = scannedRepo.scannedBooks
 
     private val scanner =
       MediaScanner(
         contentRepo = scannedRepo,
+        bookRepo = bookRepo,
         chapterParser =
           ChapterParser(
             chapterRepo = chapterRepo,
@@ -1310,7 +1382,6 @@ class MediaScannerTest {
           ),
         bookParser =
           BookParser(
-            contentRepo = bookContentRepo,
             customMetadataRepo = customMetadataRepo,
             mediaAnalyzer = mediaAnalyzer,
             fileFactory = FileBasedDocumentFactory,
@@ -1328,8 +1399,6 @@ class MediaScannerTest {
         bookFinder = BookFinder(folderContents),
       )
 
-    val bookRepo = BookRepositoryImpl(chapterRepo, bookContentRepo, customMetadataRepo)
-
     val previewer =
       BookPreviewerImpl(
         contentRepo = bookContentRepo,
@@ -1341,7 +1410,6 @@ class MediaScannerTest {
           ),
         bookParser =
           BookParser(
-            contentRepo = bookContentRepo,
             customMetadataRepo = customMetadataRepo,
             mediaAnalyzer = mediaAnalyzer,
             fileFactory = FileBasedDocumentFactory,

@@ -26,7 +26,6 @@ import voice.navigation.Origin
 
 @Serializable
 enum class FindBooksGroup(val analyticsName: String) {
-  // compat: no answer from the remote config in time, or folders from before the test
   None("none"),
   Layouts("layouts"),
   FindBooks("find_books"),
@@ -94,12 +93,7 @@ class FindBooksExperiment(
     }
   }
 
-  /**
-   * order: Call before the first folder or file is added, as the group stays from then on.
-   *
-   * @param preview null for a single file. The screen the listener saw decides, as Remote Config
-   *   can answer while they look at the layouts.
-   */
+  // order: Remote Config can reply after the layout sheet opens.
   suspend fun settle(
     findsOtherBooks: Boolean?,
     preview: Boolean?,
@@ -118,7 +112,7 @@ class FindBooksExperiment(
   }
 }
 
-// platform: at every start, as Firebase drops user properties without analytics consent
+// platform: Set the group at each start because Firebase drops user properties without consent.
 @ContributesIntoSet(AppScope::class)
 @Inject
 class FindBooksUserProperty(
@@ -129,10 +123,9 @@ class FindBooksUserProperty(
 
   override fun onAppStart(application: Application) {
     scope.launch {
-      store.data.filterNotNull().collect { group ->
-        if (group != FindBooksGroup.None) {
-          analytics.setUserProperty("find_books_group", group.analyticsName)
-        }
+      val group = store.data.filterNotNull().first()
+      if (group != FindBooksGroup.None) {
+        analytics.setUserProperty("find_books_group", group.analyticsName)
       }
     }
   }

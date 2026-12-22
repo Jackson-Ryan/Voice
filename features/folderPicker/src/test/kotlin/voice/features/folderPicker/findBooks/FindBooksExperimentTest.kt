@@ -10,6 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import org.junit.runner.RunWith
 import voice.core.analytics.api.Analytics
 import voice.core.data.folders.AudiobookFolders
@@ -38,6 +39,46 @@ class FindBooksExperimentTest {
       analytics = analytics,
     )
   private val uri = "content://folder".toUri()
+
+  @Test
+  fun `the saved FindBooks group keeps the preview after an update`() = runTest {
+    hasFolders = true
+    flag.value = FindBooksGroup.Layouts
+    val _ = store.updateData { Json.decodeFromString<FindBooksGroup>("\"FindBooks\"") }
+
+    assertEquals(
+      Destination.FindBooks(uri, Origin.Default),
+      experiment.destination(uri, Origin.Default),
+    )
+    FindBooksUserProperty(analytics, backgroundScope, store).onAppStart(mockk())
+    testScheduler.runCurrent()
+    verify { analytics.setUserProperty("find_books_group", "find_books") }
+  }
+
+  @Test
+  fun `the saved Layouts group keeps the layout sheet after an update`() = runTest {
+    hasFolders = true
+    flag.value = FindBooksGroup.FindBooks
+    val _ = store.updateData { Json.decodeFromString<FindBooksGroup>("\"Layouts\"") }
+
+    assertEquals(
+      Destination.SelectFolderType(uri, Origin.Default),
+      experiment.destination(uri, Origin.Default),
+    )
+    FindBooksUserProperty(analytics, backgroundScope, store).onAppStart(mockk())
+    testScheduler.runCurrent()
+    verify { analytics.setUserProperty("find_books_group", "layouts") }
+  }
+
+  @Test
+  fun `only the first folder sends the event`() = runTest {
+    flag.value = FindBooksGroup.Layouts
+    experiment.settle(findsOtherBooks = true, preview = false)
+    experiment.settle(findsOtherBooks = true, preview = false)
+    verify(exactly = 1) {
+      analytics.event("find_books_first_folder", mapOf("group" to "layouts", "differs" to "true"))
+    }
+  }
 
   @Test
   fun `listeners in the test group add a folder through the preview`() = runTest {
@@ -161,10 +202,11 @@ class FindBooksExperimentTest {
   @Test
   fun `the group is a user property once it is set, so analytics can compare the groups`() =
     runTest {
+      FindBooksUserProperty(analytics, backgroundScope, store).onAppStart(mockk())
+      testScheduler.runCurrent()
+
       flag.value = FindBooksGroup.Layouts
       experiment.settle(findsOtherBooks = false, preview = false)
-
-      FindBooksUserProperty(analytics, backgroundScope, store).onAppStart(mockk())
       testScheduler.runCurrent()
 
       verify { analytics.setUserProperty("find_books_group", "layouts") }

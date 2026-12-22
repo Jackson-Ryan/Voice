@@ -83,6 +83,8 @@
     <string name="audiobookshelf.settings.downloads.remove">Remove all</string>
     <!-- How much storage the downloaded server books take. %s is a size like 1.2 GB. -->
     <string name="audiobookshelf.settings.downloads.used">%s on this device</string>
+    <!-- How much storage the downloaded server books take when they are saved on the SD card. %s is a size like 1.2 GB. -->
+    <string name="audiobookshelf.settings.downloads.used_sd_card">%s on the SD card</string>
     <!-- Title of the section where the listener picks which libraries of the server show up in Voice. -->
     <string name="audiobookshelf.settings.libraries">Libraries</string>
     <!-- Switch that lets books download over mobile data, not only over Wi-Fi. -->
@@ -91,10 +93,22 @@
     <string name="audiobookshelf.settings.mobile_data.summary">Otherwise downloads wait for Wi-Fi</string>
     <!-- Button next to the status when the server declined the stored login and the listener has to sign in again. -->
     <string name="audiobookshelf.settings.sign_in_again">Sign in</string>
+    <!-- Library status when the Audiobookshelf server requires the listener to sign in again. -->
+    <string name="audiobookshelf.sync_paused">Audiobookshelf sync paused</string>
+    <!-- Button that opens sign-in for the saved server so Voice can resume syncing. -->
+    <string name="audiobookshelf.sign_in_to_sync">Sign in to sync</string>
     <!-- Action that signs out of the Audiobookshelf server and removes its books from Voice. -->
     <string name="audiobookshelf.settings.sign_out">Sign out</string>
     <!-- Shown under the server address. %s is the username. -->
     <string name="audiobookshelf.settings.signed_in_as">Signed in as %s</string>
+    <!-- Label of the choice where downloaded server books are saved: on the phone or on the SD card. -->
+    <string name="audiobookshelf.settings.storage">Save downloads to</string>
+    <!-- Shown under the storage choice when the SD card is chosen but not in the phone. -->
+    <string name="audiobookshelf.settings.storage.missing">SD card not found</string>
+    <!-- Option of the storage choice: downloads are saved on the phone itself. -->
+    <string name="audiobookshelf.settings.storage.phone">Phone</string>
+    <!-- Option of the storage choice: downloads are saved on the removable SD card. -->
+    <string name="audiobookshelf.settings.storage.sd_card">SD card</string>
     <!-- Button next to the offline status that tries to reach the server again. -->
     <string name="audiobookshelf.settings.try_again">Try again</string>
     <!-- Message of the sheet that confirms signing out: the books of the server and their downloads are removed from the device, the listening progress stays on the server. -->
@@ -109,6 +123,12 @@
     <string name="audiobookshelf.status.offline">Can\'t reach the server right now. Downloaded books still play.</string>
     <!-- Status of the server connection while Voice syncs books and progress with it. -->
     <string name="audiobookshelf.status.syncing">Syncing…</string>
+    <!-- Button of the sheet that confirms changing where downloads are saved. It removes the downloads. -->
+    <string name="audiobookshelf.storage.switch.confirm">Switch</string>
+    <!-- Message of the sheet that confirms changing where downloads are saved. Voice doesn't move the downloads, it removes them. -->
+    <string name="audiobookshelf.storage.switch.message">Your downloaded books will be removed. They stay on the server, and you can download them again.</string>
+    <!-- Title of the sheet that confirms changing where downloads are saved, between the phone and the SD card. -->
+    <string name="audiobookshelf.storage.switch.title">Change where downloads go?</string>
     <!-- Name of the self-hosted audiobook server. Product name, not translated. -->
     <string name="audiobookshelf.title" translatable="false">Audiobookshelf</string>
     <!-- Button below the short text about an author on the author's screen. Opens the author's Wikipedia article in the browser. Write Wikipedia the way the language does, e.g. Википедия in Russian. -->
@@ -131,6 +151,8 @@
     <string name="book.download.action">Download</string>
     <!-- Shown when the download of a server book stopped with an error: in the book actions sheet, in the downloads in the settings and in a notification. -->
     <string name="book.download.failed">The download didn\'t finish</string>
+    <!-- Shown when a server book can't download because downloads go to the SD card and the card isn't in the phone. -->
+    <string name="book.download.needs_sd_card">Insert the SD card to download</string>
     <!-- How far the download of a server book got. %1$s is the size downloaded so far, %2$s the size of the whole book, like "120 MB of 300 MB". -->
     <string name="book.download.progress">%1$s of %2$s</string>
     <!-- Bottom-sheet action that removes the download of a server book. The book stays in the library and streams again. -->
@@ -161,13 +183,17 @@
     <string name="book.edit.title.label">Title</string>
     <!-- Action in the book actions sheet. Takes the book out of the library, Continue listening, the widgets and Android Auto, without deleting its files. Search still finds it. Also in the sheet of a series, where it hides all of its books. -->
     <string name="book.hide">Hide from library</string>
+    <!-- Action in the book actions sheet of a free audio series. Takes the series and its download out of the library. A message with an undo follows. -->
+    <string name="book.remove_from_library">Remove from library</string>
     <!-- Action in the sheet of a book, a series or an author in the library. Starts selecting books to change several at once. The book, or all books of the series or author, start selected. -->
     <string name="book.select">Select</string>
     <!-- Action in the book actions sheet of a hidden book. Brings it back into the library. Also in the sheet of a series whose books are all hidden, where it brings all of them back. -->
     <string name="book.show">Show in library</string>
+    <!-- Line in the menu of a book in the library. The book is a free podcast that tells one story, like an audio drama. Its episodes are the chapters. -->
+    <string name="book.source.audio_series">Free audio series</string>
     <!-- Shown under the title in the book actions sheet for a book whose files are on the phone, once a server is connected too. -->
     <string name="book.source.device">On this device</string>
-    <!-- Shown under the title in the book actions sheet for a downloaded server book. %s is the address of the server, like audiobooks.example.com. -->
+    <!-- Shown under the title in the book actions sheet for a downloaded book that streams. %s is where the book comes from: the address of the server, like audiobooks.example.com, or the text "Free audio series". -->
     <string name="book.source.server_downloaded">%s · downloaded</string>
     <!-- Button in a sheet for a book that is a folder. Each folder or audio file in it becomes a book. %d is how many, always 2 or more. -->
     <plurals name="book.split.action">
@@ -274,7 +300,7 @@
     <string name="folder.add.action.google_drive">Connect Google Drive</string>
     <!-- Text button on the add content screen for adding one audio file instead of a folder. -->
     <string name="folder.add.action.file">Add a single file instead</string>
-    <!-- Main button on the add content screen that opens the system folder picker. Also shown when a picked folder has no audio files. -->
+    <!-- Main button on the add content screen that opens the system folder picker. Also shown when a picked folder has no audio files, and in a library with no books and no folders. -->
     <string name="folder.add.action.folder">Choose a folder</string>
     <!-- Answer chip under "Didn't find your audiobooks?" on the add content screen, shown after the system folder picker was closed without a folder. The listener has no audiobook files at all yet. Keep it short. -->
     <string name="folder.add.help.answer.no_files">No audiobooks yet</string>
@@ -385,6 +411,41 @@
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
+    <!-- Button in the sheet of a free audio series. Puts the series into the listener's library, where it plays right away as a stream. -->
+    <string name="free_books.add">Add to library</string>
+    <!-- Message when Voice cannot load the episodes of one audio series from the podcast provider. -->
+    <string name="free_books.error.message">Couldn\'t load the series. Check your connection and try again.</string>
+    <!-- Button to try loading the list or the episodes again. -->
+    <string name="free_books.error.retry">Try again</string>
+    <!-- Button that opens a list of free audio series to add to the library. On the add content screen, in its tips, and in a library with no books. -->
+    <string name="free_books.find">Find free audio series</string>
+    <!-- Text button under the books in the library. Opens the list of free audio series. -->
+    <string name="free_books.find_more">Find more free audio series</string>
+    <!-- Label on a free audio series that is already in the listener's library: read out for the check mark on its cover, and shown in its sheet instead of the Add to library button. -->
+    <string name="free_books.in_library">In your library</string>
+    <!-- Title of the sheet that lists the languages of the free audio series, and what a screen reader says for the chip that opens it. The chip shows the chosen language, like English. -->
+    <string name="free_books.language">Series language</string>
+    <!-- Read out for the button that plays a sample of the first episode. -->
+    <string name="free_books.sample.play">Play a sample</string>
+    <!-- Read out for the button on the cover in the sheet of a free audio series while the sample plays. Stops the sample. -->
+    <string name="free_books.sample.stop">Stop the sample</string>
+    <!-- Placeholder in the search field on the free audio series screen. Keep it short. -->
+    <string name="free_books.search.hint">Search title or creator</string>
+    <!-- Number of episodes in the sheet of an audio series, a podcast that tells one story. Stands where a book shows its number of chapters. -->
+    <plurals name="free_books.series.episodes">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+    <!-- Label next to the number of episodes in the sheet of an audio series. The makers marked the series as explicit: it has strong language or adult themes. Use the word podcast apps use in the language. -->
+    <string name="free_books.series.explicit">Explicit</string>
+    <!-- Line under the Add to library button in the sheet of an audio series. The series costs nothing, and its makers may put ads into the episodes. -->
+    <string name="free_books.series.podcast">A free podcast. Episodes may contain ads.</string>
+    <!-- Message on the audio series screen when a search finds nothing. %s is what the listener typed. Use the quotation marks of the language. -->
+    <string name="free_books.series.search.empty">No audio series found for “%s”.</string>
+    <!-- Subtitle on the screen that lists audio dramas and narrated stories that come out as podcasts, one episode after the other. -->
+    <string name="free_books.series.subtitle">Audio dramas and stories, episode by episode</string>
+    <!-- Title of the screen that lists free audio series to add to the library. -->
+    <string name="free_books.title">Free audio series</string>
     <!-- Name of the notification channel for books that download from Google Drive. -->
     <string name="google.drive.downloads.channel">Google Drive downloads</string>
     <!-- Primary button after picking Google Drive folders to add their audiobooks to the library. -->
@@ -501,6 +562,8 @@
     <string name="library.book.hidden.message">%1$s is hidden</string>
     <!-- Shown for a server book that isn't downloaded while the server can't be reached: on the icon on its cover, and as a small label in the player. Keep it short. -->
     <string name="library.book.offline">Not available offline</string>
+    <!-- Snackbar message after a free audio series was removed from the library, with a button to undo it. %1$s is the title of the book. -->
+    <string name="library.book.removed.message">%1$s was removed</string>
     <!-- Library category header for completed books. -->
     <string name="library.category.completed.title">Completed</string>
     <!-- Library category header for books currently being listened to. -->
@@ -517,6 +580,10 @@
     <string name="library.empty.message">Voice can\'t find any audiobooks in your folders. Check that the files are still there, or add a folder.</string>
     <!-- Button on the library card shown when no audiobooks were found. Opens the audiobook folders screen. -->
     <string name="library.empty.action">Show folders</string>
+    <!-- Message on the library screen when it has no books and no folders yet. Two buttons follow: Find free audio series and Choose a folder. -->
+    <string name="library.empty.start.message">Start with a free audio series, or choose the folder with your audiobooks.</string>
+    <!-- Title on the library screen when it has no books and no folders yet. -->
+    <string name="library.empty.start.title">Nothing here yet</string>
     <!-- Read out by screen readers for the button in the library's top bar that opens how the library groups its books and which ones it shows. -->
     <string name="library.filter">Filter</string>
     <!-- Heading in the library filter sheet, above two buttons, Series and Author, that pick how the books below Current are grouped. -->
@@ -869,6 +936,14 @@
     <string name="playback.chapter.unnamed">Chapter %1$d</string>
     <!-- Title of the sheet that lists all chapters of a book. -->
     <string name="playback.chapters.title">Chapters</string>
+    <!-- Message on the playback screen when the audio format is unsupported. -->
+    <string name="playback.error.format">This audio format isn\'t supported.</string>
+    <!-- Message on the playback screen when playback fails for an unknown reason. -->
+    <string name="playback.error.generic">Voice couldn\'t play this book.</string>
+    <!-- Message on the playback screen when Voice cannot open the audio file. -->
+    <string name="playback.error.local_file">Voice can\'t open the audio file. Check if it\'s still there.</string>
+    <!-- Message on the playback screen when the connection fails. -->
+    <string name="playback.error.network">Can\'t connect to the server. Check your internet connection.</string>
     <string name="playback.jump_back">Back to %1$s</string>
     <string name="playback.jump_back.chapter">Back to Ch. %1$d · %2$s</string>
     <!-- Menu label for toggling silence skipping during playback. -->
@@ -900,22 +975,22 @@
     <string name="review.prompt.action.later" tools:ignore="UnusedResources">Not now</string>
     <!-- Button in the rating prompt that opens Voice on Google Play. -->
     <string name="review.prompt.action.rate" tools:ignore="UnusedResources">Rate on Google Play</string>
-    <!-- Subject of the feedback email started from the rating prompt. -->
-    <string name="review.prompt.email.subject" tools:ignore="UnusedResources">Feedback on Voice</string>
     <!-- Description of the rating prompt option for reporting a bug. -->
     <string name="review.prompt.feedback.bug.subtitle" tools:ignore="UnusedResources">Opens a bug report on GitHub</string>
     <!-- Rating prompt option for reporting a bug. -->
     <string name="review.prompt.feedback.bug.title" tools:ignore="UnusedResources">Report a bug</string>
-    <!-- Rating prompt option for writing an email. The email address is shown below it. -->
-    <string name="review.prompt.feedback.email.title" tools:ignore="UnusedResources">Write an email</string>
     <!-- Description of the rating prompt option for suggesting an idea. -->
     <string name="review.prompt.feedback.idea.subtitle" tools:ignore="UnusedResources">Starts a discussion on GitHub</string>
     <!-- Rating prompt option for suggesting an idea. -->
     <string name="review.prompt.feedback.idea.title" tools:ignore="UnusedResources">Suggest an idea</string>
+    <!-- Description of the rating prompt option that opens the GitHub Q&A category. -->
+    <string name="review.prompt.feedback.question.subtitle" tools:ignore="UnusedResources">Opens Q&amp;A on GitHub</string>
+    <!-- Rating prompt option for asking the community a question. -->
+    <string name="review.prompt.feedback.question.title" tools:ignore="UnusedResources">Ask a question</string>
     <!-- Title of the ways to share feedback in the rating prompt. -->
     <string name="review.prompt.feedback.title" tools:ignore="UnusedResources">What\'s on your mind?</string>
-    <!-- Title of the rating prompt after a book was finished. The name of the book is shown above it. Also on the card in the library that asks for support after a finished book, above the name of the book. -->
-    <string name="review.prompt.finished.title">Book finished!</string>
+    <!-- Title of the rating prompt after a book was finished. The name of the book is shown above it. -->
+    <string name="review.prompt.finished.title" tools:ignore="UnusedResources">Book finished!</string>
     <!-- Message of the rating prompt. Everyone sees it, so it must not take for granted that the listener likes Voice. -->
     <string name="review.prompt.message" tools:ignore="UnusedResources">Thanks for listening with Voice! If you like it, a rating on Google Play helps other listeners find it.</string>
     <!-- Title of the rating prompt that celebrates the hours of audiobooks listened to. Also the title of the note from the developer in the library that asks for support after a finished book. -->
@@ -1087,8 +1162,6 @@
     <string name="support.badges.title">Your badge grows each month you support</string>
     <!-- Support screen action for donating through Ko-fi. -->
     <string name="support.action.donate_kofi">Donate on Ko-fi</string>
-    <!-- Message on a card in the library that shows the book the listener just finished, with its cover, and asks for support one time. Gentle, not pushy. -->
-    <string name="support.card.book.message">Voice is free and has no ads. Listeners like you keep it that way.</string>
     <!-- Button below the note from the developer in the library. Opens the support screen. Paul is the developer, keep the name. The tea matches the supporter tiers, which are named after tea. -->
     <string name="support.card.letter.action">Buy Paul a tea</string>
     <!-- A short personal note from the developer on a card in the library, written in first person and signed "— Paul". Shown one time after a finished book, below the hours the listener has listened. Warm and personal, not pushy. -->
@@ -1097,6 +1170,8 @@
     <string name="support.description.maintenance">Voice is free, open source, and maintained by one developer.</string>
     <!-- Support screen text under the main description, explaining why monthly support helps more than a one-time tip. Written by the developer in first person. -->
     <string name="support.description.monthly">Monthly support is what lets me plan the next release, not just the next fix.</string>
+    <!-- Paul thanks listeners who have already supported Voice. His signature appears separately. -->
+    <string name="support.description.letter">I build Voice in my spare time. Knowing that you enjoy it enough to support my work means a lot to me.\n\nThank you for helping me keep Voice free and ad-free for everyone.</string>
     <!-- Small print below the subscribe button. Makes clear that paying gives no features. -->
     <string name="support.fine_print">It\'s a thank-you: it unlocks nothing. Cancel anytime in Google Play.</string>
     <!-- Small print below the support button for a one-time tip. Makes clear that paying gives no features and starts no subscription. -->
@@ -1182,7 +1257,7 @@
     <string name="time.relative.this_evening">This evening</string>
     <string name="time.relative.this_morning">This morning</string>
     <string name="time.relative.yesterday">Yesterday</string>
-    <!-- Chapter line on the home screen widget, like "Ch. 42 · The Whiteness of the Whale". Keep "Ch." short. -->
+    <!-- Chapter line on the home screen widget, in the notification and in Android Auto, like "Ch. 42 · The Whiteness of the Whale". Keep "Ch." short. -->
     <string name="widget.chapter">Ch. %1$d · %2$s</string>
     <!-- Chapter position on the home screen widget, like "Ch. 42 of 135". Keep "Ch." short. -->
     <string name="widget.chapter_counter">Ch. %1$d of %2$d</string>

@@ -70,6 +70,7 @@ import voice.features.bookOverview.overview.AuthorEntryViewState
 import voice.features.bookOverview.overview.BookOverviewItemViewState
 import voice.features.bookOverview.overview.BookOverviewLayoutMode
 import voice.features.bookOverview.overview.BookOverviewViewState
+import voice.features.bookOverview.overview.BookTime
 import voice.features.bookOverview.overview.LibraryGrouping
 import voice.features.bookOverview.overview.LibraryItem
 import voice.features.bookOverview.overview.LibrarySource
@@ -136,6 +137,19 @@ fun BookOverviewScreen(modifier: Modifier = Modifier) {
     }
   }
   LaunchedEffect(bookOverviewViewModel) {
+    bookOverviewViewModel.removedFreeBooks.collect { removed ->
+      val result =
+        snackbarHostState.showSnackbar(
+          message = resources.getString(StringsR.string.library_book_removed_message, removed.name),
+          actionLabel = undoLabel,
+          duration = SnackbarDuration.Long,
+        )
+      if (result == SnackbarResult.ActionPerformed) {
+        bookOverviewViewModel.onUndoRemove(removed.id)
+      }
+    }
+  }
+  LaunchedEffect(bookOverviewViewModel) {
     bookOverviewViewModel.booksEdited.collect { edited ->
       val failed = edited.failed.size
       val message =
@@ -184,12 +198,15 @@ fun BookOverviewScreen(modifier: Modifier = Modifier) {
     onPlayButtonClick = bookOverviewViewModel::onPlayClick,
     onSearchClick = bookOverviewViewModel::onSearchClick,
     onPermissionBugCardClick = bookOverviewViewModel::onPermissionBugCardClick,
+    onSignInToSync = bookOverviewViewModel::onSignInToSync,
     onListeningClick = bookOverviewViewModel::onListeningClick,
     onSurveyClick = bookOverviewViewModel::onSurveyClick,
     onSurveyDismiss = bookOverviewViewModel::onSurveyDismiss,
     onSupportCardClick = bookOverviewViewModel::onSupportCardClick,
     onSupportCardDismiss = bookOverviewViewModel::onSupportCardDismiss,
     onShowFoldersClick = bookOverviewViewModel::onShowFoldersClick,
+    onChooseFolderClick = bookOverviewViewModel::onChooseFolderClick,
+    onFindFreeBooksClick = bookOverviewViewModel::onFindFreeBooksClick,
     onShowHiddenBooksChange = bookOverviewViewModel::onShowHiddenBooksChange,
     onGroupingChange = bookOverviewViewModel::onGroupingChange,
     onShowNotDownloadedBooksChange = bookOverviewViewModel::onShowNotDownloadedBooksChange,
@@ -225,12 +242,15 @@ internal fun BookOverview(
   onPlayButtonClick: (BookId) -> Unit,
   onSearchClick: () -> Unit,
   onPermissionBugCardClick: () -> Unit,
+  onSignInToSync: () -> Unit,
   onListeningClick: () -> Unit,
   onSurveyClick: () -> Unit,
   onSurveyDismiss: () -> Unit,
   onSupportCardClick: () -> Unit,
   onSupportCardDismiss: () -> Unit,
   onShowFoldersClick: () -> Unit,
+  onChooseFolderClick: () -> Unit,
+  onFindFreeBooksClick: () -> Unit,
   onShowHiddenBooksChange: (Boolean) -> Unit,
   onGroupingChange: (LibraryGrouping) -> Unit,
   onShowNotDownloadedBooksChange: (Boolean) -> Unit,
@@ -335,12 +355,15 @@ internal fun BookOverview(
         onAuthorLongClick = onAuthorLongClick,
         onPlayClick = onPlayButtonClick,
         onPermissionBugCardClick = onPermissionBugCardClick,
+        onSignInToSync = onSignInToSync,
         onListeningClick = onListeningClick,
         onSurveyClick = onSurveyClick,
         onSurveyDismiss = onSurveyDismiss,
         onSupportCardClick = onSupportCardClick,
         onSupportCardDismiss = onSupportCardDismiss,
         onShowFoldersClick = onShowFoldersClick,
+        onChooseFolderClick = onChooseFolderClick,
+        onFindFreeBooksClick = onFindFreeBooksClick,
         onHiddenBooksClick = { showFilterSheet = true },
         onSelectionToggle = onSelectionToggle,
       )
@@ -414,12 +437,15 @@ fun BookOverviewPreview(
       onPlayButtonClick = {},
       onSearchClick = {},
       onPermissionBugCardClick = {},
+      onSignInToSync = {},
       onListeningClick = {},
       onSurveyClick = {},
       onSurveyDismiss = {},
       onSupportCardClick = {},
       onSupportCardDismiss = {},
       onShowFoldersClick = {},
+      onChooseFolderClick = {},
+      onFindFreeBooksClick = {},
       onShowHiddenBooksChange = {},
       onGroupingChange = {},
       onShowNotDownloadedBooksChange = {},
@@ -444,7 +470,7 @@ internal class BookOverviewPreviewParameterProvider :
       cover = null,
       progress = 0.8F,
       id = BookId(Uuid.random().toString()),
-      remainingTime = "01:04",
+      time = BookTime.Remaining("01:04"),
     )
   }
 
@@ -528,6 +554,16 @@ internal class BookOverviewPreviewParameterProvider :
         playButtonState = null,
         hiddenBookCount = 3,
       ),
+      BookOverviewViewState.Loading.copy(
+        isLoading = false,
+        showEmptyLibrary = true,
+        showFreeBooksStart = true,
+      ),
+      library.copy(
+        sections = library.sections.filterKeys { it == BookCategory.FINISHED },
+        isLoading = false,
+        showFindMoreFreeBooks = true,
+      ),
       authors,
       library.copy(
         hero =
@@ -537,7 +573,7 @@ internal class BookOverviewPreviewParameterProvider :
                 name = "Interference",
                 series = "The Signal Saga 3",
                 progress = 0F,
-                remainingTime = "08:12:00",
+                time = BookTime.Duration("08:12:00"),
               ),
           ),
         upNext = true,

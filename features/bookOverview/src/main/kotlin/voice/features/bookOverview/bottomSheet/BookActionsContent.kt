@@ -114,6 +114,7 @@ internal fun BookActionsContent(
   source: BookSource?,
   download: BookDownloadState?,
   bookSize: Long,
+  needsSdCard: Boolean,
   category: BookCategory,
   items: List<BottomSheetItem>,
   onItemClick: (BottomSheetItem) -> Unit,
@@ -151,7 +152,7 @@ internal fun BookActionsContent(
             shape = segmentedShape(index, edits.size),
             onClick = { onItemClick(item) },
             modifier = Modifier.entrance(entrance, 2 + index),
-            supportingText = item.supportingText(download, bookSize),
+            supportingText = item.supportingText(download, bookSize, needsSdCard),
             progress =
               (download as? BookDownloadState.Downloading)?.progress?.takeIf {
                 item == BottomSheetItem.StopDownload
@@ -160,15 +161,23 @@ internal fun BookActionsContent(
         }
       }
     }
-    if (BottomSheetItem.DeleteBook in items) {
+    // product: the action that takes the book away stands apart. Only the one without an undo
+    // warns.
+    val leave =
+      listOf(BottomSheetItem.DeleteBook, BottomSheetItem.RemoveFromLibrary).firstOrNull {
+        it in items
+      }
+    if (leave != null) {
       Spacer(Modifier.height(12.dp))
       ActionRow(
-        item = BottomSheetItem.DeleteBook,
-        style = BottomSheetItem.DeleteBook.style(),
+        item = leave,
+        style = leave.style(),
         shape = MaterialTheme.shapes.largeIncreased,
-        onClick = { onItemClick(BottomSheetItem.DeleteBook) },
+        onClick = { onItemClick(leave) },
         modifier = Modifier.entrance(entrance, 2 + edits.size),
-        titleColor = MaterialTheme.colorScheme.error,
+        titleColor =
+          if (leave == BottomSheetItem.DeleteBook) MaterialTheme.colorScheme.error
+          else MaterialTheme.colorScheme.onSurface,
       )
     }
   }
@@ -239,8 +248,7 @@ private fun BookHeader(
         )
         Spacer(Modifier.width(8.dp))
         Text(
-          text =
-            stringResource(StringsR.string.playback_book_progress_remaining, book.remainingTime),
+          text = book.time.label,
           style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
           color = colors.onSurfaceVariant,
           maxLines = 1,
@@ -253,27 +261,26 @@ private fun BookHeader(
 }
 
 @Composable
+private fun sourceText(name: String, download: BookSource.Download): String =
+  when (download) {
+    BookSource.Download.None -> name
+    BookSource.Download.Done -> stringResource(StringsR.string.book_source_server_downloaded, name)
+  }
+
+@Composable
 private fun SourceLine(source: BookSource) {
   val (icon, text) =
     when (source) {
       BookSource.Device ->
         UiR.drawable.ic_smartphone to stringResource(StringsR.string.book_source_device)
-      is BookSource.Server ->
-        UiR.drawable.ic_dns to
-          when (source.download) {
-            BookSource.Download.None -> source.name
-            BookSource.Download.Done ->
-              stringResource(StringsR.string.book_source_server_downloaded, source.name)
-          }
+      is BookSource.Server -> UiR.drawable.ic_dns to sourceText(source.name, source.download)
       is BookSource.GoogleDrive -> {
         val driveTitle = stringResource(StringsR.string.google_drive_title)
-        UiR.drawable.ic_cloud to
-          when (source.download) {
-            BookSource.Download.None -> driveTitle
-            BookSource.Download.Done ->
-              stringResource(StringsR.string.book_source_server_downloaded, driveTitle)
-          }
+        UiR.drawable.ic_cloud to sourceText(driveTitle, source.download)
       }
+      is BookSource.AudioSeries ->
+        UiR.drawable.ic_cloud to
+          sourceText(stringResource(StringsR.string.book_source_audio_series), source.download)
     }
   Row(verticalAlignment = Alignment.CenterVertically) {
     Icon(
@@ -503,6 +510,12 @@ internal fun BottomSheetItem.style(): ActionStyle {
       ActionStyle(MaterialShapes.Sunny, colors.primaryContainer, colors.onPrimaryContainer)
     BottomSheetItem.RemoveDownload ->
       ActionStyle(MaterialShapes.Sunny, colors.surfaceContainerHighest, colors.onSurfaceVariant)
+    BottomSheetItem.RemoveFromLibrary ->
+      ActionStyle(
+        MaterialShapes.Cookie9Sided,
+        colors.surfaceContainerHighest,
+        colors.onSurfaceVariant,
+      )
     BottomSheetItem.BookCategoryMarkAsNotStarted ->
       ActionStyle(
         MaterialShapes.Cookie6Sided,
@@ -594,6 +607,7 @@ internal fun ActionRow(
 private fun BottomSheetItem.supportingText(
   download: BookDownloadState?,
   bookSize: Long,
+  needsSdCard: Boolean,
 ): String? {
   val context = LocalContext.current
   return when (this) {
@@ -617,7 +631,11 @@ private fun BottomSheetItem.supportingText(
           }
       }
     }
-    BottomSheetItem.RetryDownload -> stringResource(StringsR.string.book_download_failed)
+    BottomSheetItem.RetryDownload ->
+      stringResource(
+        if (needsSdCard) StringsR.string.book_download_needs_sd_card
+        else StringsR.string.book_download_failed,
+      )
     BottomSheetItem.RemoveDownload ->
       (download as? BookDownloadState.Downloaded)?.let {
         stringResource(

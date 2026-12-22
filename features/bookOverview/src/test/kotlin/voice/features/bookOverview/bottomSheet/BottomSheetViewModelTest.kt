@@ -30,6 +30,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import voice.core.audiobookshelf.ServerAccount
 import voice.core.audiobookshelf.ServerDownloads
+import voice.core.audiobookshelf.download.DownloadStorage
+import voice.core.audiobookshelf.download.DownloadStorageState
 import voice.core.data.Book
 import voice.core.data.BookCategory
 import voice.core.data.BookId
@@ -59,8 +61,11 @@ class BottomSheetViewModelTest {
   private val storedBook = MutableStateFlow<Book?>(book)
   private val serverBook = book(time = 0, id = BookId("abs://item/1"))
   private val driveBook = book(time = 0, id = BookId("gdrive://file/file-1"))
+  private val freeBook = book(time = 0, id = BookId("podcast://series/emma"))
   private val downloadStates = MutableStateFlow<Map<BookId, BookDownloadState>>(emptyMap())
   private val driveDownloadStates = MutableStateFlow<Map<BookId, BookDownloadState>>(emptyMap())
+  private val storage =
+    MutableStateFlow(DownloadStorageState(DownloadStorage.Phone, sdCardPresent = false))
   private val serverAccount =
     mockk<ServerAccount> {
       every { serverName } returns flowOf("audiobooks.example.com")
@@ -68,6 +73,7 @@ class BottomSheetViewModelTest {
   private val serverDownloads =
     mockk<ServerDownloads>(relaxUnitFun = true) {
       every { states } returns downloadStates
+      every { storage } returns this@BottomSheetViewModelTest.storage
       coEvery { shouldAskForNotifications() } returns true
     }
   private val googleDriveAccount =
@@ -86,6 +92,7 @@ class BottomSheetViewModelTest {
       every { flow(book.id) } returns storedBook
       every { flow(serverBook.id) } returns MutableStateFlow(serverBook)
       every { flow(driveBook.id) } returns MutableStateFlow(driveBook)
+      every { flow(freeBook.id) } returns MutableStateFlow(freeBook)
     }
   private val playerController =
     mockk<PlayerController> {
@@ -219,6 +226,59 @@ class BottomSheetViewModelTest {
           ),
           awaitItem()!!.items,
         )
+      }
+    }
+
+  @Test
+  fun `an audio series offers the download that fits its state`() =
+    runTest(dispatcher) {
+      viewModel(bookId = freeBook.id).test {
+        val state = awaitLoaded()
+        assertEquals(listOf(BottomSheetItem.Edit, BottomSheetItem.Download), state.items)
+        assertEquals(BookDownloadState.NotDownloaded, state.download)
+        assertTrue(state.askForNotifications)
+
+        downloadStates.value = mapOf(freeBook.id to BookDownloadState.Downloaded(bytes = 10))
+
+        assertEquals(
+          listOf(BottomSheetItem.Edit, BottomSheetItem.RemoveDownload),
+          awaitItem()!!.items,
+        )
+      }
+    }
+
+  @Test
+  fun `library, an audio series, open the book menu, free audio series`() =
+    runTest(dispatcher) {
+      viewModel(bookId = freeBook.id).test {
+        assertEquals(BookSource.AudioSeries(BookSource.Download.None), awaitLoaded().source)
+
+        downloadStates.value = mapOf(freeBook.id to BookDownloadState.Downloaded(bytes = 10))
+
+        assertEquals(BookSource.AudioSeries(BookSource.Download.Done), awaitItem()!!.source)
+      }
+    }
+
+  @Test
+  fun `an audio series says where it comes from without a server`() =
+    runTest(dispatcher) {
+      every { serverAccount.serverName } returns flowOf(null)
+
+      viewModel(bookId = freeBook.id).test {
+        assertEquals(BookSource.AudioSeries(BookSource.Download.None), awaitLoaded().source)
+      }
+    }
+
+  @Test
+  fun `with the SD card chosen and pulled a new download fails with insert the SD card`() =
+    runTest(dispatcher) {
+      storage.value = DownloadStorageState(DownloadStorage.SdCard, sdCardPresent = false)
+      downloadStates.value = mapOf(serverBook.id to BookDownloadState.Failed)
+
+      viewModel(bookId = serverBook.id).test {
+        val state = awaitLoaded()
+        assertEquals(BookDownloadState.Failed, state.download)
+        assertTrue(state.needsSdCard)
       }
     }
 

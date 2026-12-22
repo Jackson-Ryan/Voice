@@ -29,6 +29,12 @@ internal interface AudiobookshelfApi {
 
   @GET("api/me") suspend fun me(): AbsUser
 
+  @GET("api/me/listening-sessions")
+  suspend fun listeningSessions(
+    @Query("page") page: Int,
+    @Query("itemsPerPage") itemsPerPage: Int,
+  ): ListeningSessionsResponse
+
   @GET("api/libraries") suspend fun libraries(): LibrariesResponse
 
   @GET("api/libraries/{id}/items")
@@ -46,6 +52,9 @@ internal interface AudiobookshelfApi {
     @Path("itemId") itemId: String,
     @Body update: MediaUpdate,
   ): Response<Unit>
+
+  @GET("api/me/progress/{itemId}")
+  suspend fun progress(@Path("itemId") itemId: String): Response<AbsMediaProgress>
 
   @PATCH("api/me/progress/{itemId}")
   suspend fun updateProgress(

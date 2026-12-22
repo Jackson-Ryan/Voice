@@ -248,6 +248,15 @@ class BookTest {
     assertEquals(expected = cover.toURI().toString(), actual = withCover.coverUrl)
   }
 
+  @Test
+  fun `an audio series uses its id to load the cover`() {
+    val id = audioSeriesId("wolf-359")
+    val book = book()
+    val series = book.copy(content = book.content.copy(id = id), custom = CustomMetadata(id))
+
+    assertEquals(expected = id.value, actual = series.coverUrl)
+  }
+
   private fun serverBook(updatedAt: Long): Book {
     val id = BookId("abs://item/item")
     val chapter =

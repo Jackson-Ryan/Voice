@@ -4,24 +4,31 @@ import androidx.media3.common.C
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.session.MediaSession.MediaItemsWithStartPosition
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.ZERO
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import voice.core.analytics.api.Analytics
 import voice.core.data.BookContent
 import voice.core.data.ListeningEvent
+import voice.core.data.isAudioSeries
 import voice.core.data.isAudiobookshelf
 import voice.core.data.isGoogleDrive
+import voice.core.data.isStreamed
 import voice.core.data.repo.BookRepository
-import voice.core.data.store.CurrentBookStore
 import voice.core.logging.api.Logger
 import voice.core.playback.AutoRewindAmountStore
+import voice.core.playback.CommandEffect
 import voice.core.playback.LastPlaybackSpeedStore
+import voice.core.playback.PlaybackAction
 import voice.core.playback.SeekTimeStore
 import voice.core.playback.di.PlaybackScope
 import voice.core.playback.history.CommandSource
@@ -29,9 +36,13 @@ import voice.core.playback.history.CommandSourceResolver
 import voice.core.playback.history.ListeningHistoryRecorder
 import voice.core.playback.history.PlaybackPosition
 import voice.core.playback.history.playbackPosition
+import voice.core.playback.loadForCommand
 import voice.core.playback.misc.Decibel
 import voice.core.playback.misc.VolumeGain
 import voice.core.playback.nextChapterTarget
+import voice.core.playback.playbackFacts
+import voice.core.playback.playstate.PositionUpdater
+import voice.core.playback.session.MediaItemProvider
 import voice.core.playback.session.bookId
 import voice.core.playback.session.currentBookId
 import voice.core.playback.session.toMediaIdOrNull
@@ -44,7 +55,8 @@ import voice.core.sleeptimer.SleepTimerState
 class VoicePlayer(
   private val player: ChapterMarkPlayer,
   private val repo: BookRepository,
-  private val currentBookStoreId: CurrentBookStore,
+  private val mediaItemProvider: MediaItemProvider,
+  private val positionUpdater: PositionUpdater,
   private val seekTimeStore: SeekTimeStore,
   private val autoRewindAmountStore: AutoRewindAmountStore,
   private val lastPlaybackSpeedStore: LastPlaybackSpeedStore,
@@ -165,39 +177,69 @@ class VoicePlayer(
     seekForward()
   }
 
-  override fun seekBack() {
-    val source = commandSourceResolver.current()
-    val position = player.playbackPosition()
-    scope.launch {
-      val skipAmount = seekTimeStore.data.first()
-      recordExternalCommand(source, ListeningEvent.Type.SkipBack, position)
-      player.seekBackBy(skipAmount, crossMediaItems = true)
+  override fun seekBack() = skip(ListeningEvent.Type.SkipBack)
+
+  override fun seekForward() = skip(ListeningEvent.Type.SkipForward)
+
+  internal var pendingSeeks = 0
+    private set
+
+  private var seekGeneration = 0
+  private var pendingRestart: Job? = null
+
+  private fun cancelPendingSeeks() {
+    seekGeneration++
+    pendingSeeks = 0
+  }
+
+  private fun localCommand() {
+    pendingRestart?.cancel()
+    positionUpdater.localCommand()
+  }
+
+  @IgnorableReturnValue
+  private fun <T> launchSeek(
+    read: suspend () -> T,
+    start: CoroutineStart = CoroutineStart.DEFAULT,
+    seek: (T) -> Unit,
+  ): Job {
+    val generation = seekGeneration
+    pendingSeeks++
+    return scope.launch(start = start) {
+      try {
+        val value = read()
+        if (isActive && generation == seekGeneration) seek(value)
+      } finally {
+        if (generation == seekGeneration) pendingSeeks--
+      }
     }
   }
 
-  override fun seekForward() {
+  private fun skip(type: ListeningEvent.Type) {
+    localCommand()
     val source = commandSourceResolver.current()
     val position = player.playbackPosition()
-    scope.launch {
-      val skipAmount = seekTimeStore.data.first()
-      recordExternalCommand(source, ListeningEvent.Type.SkipForward, position)
+    launchSeek({ seekTimeStore.data.first() }) { skipAmount ->
+      recordExternalCommand(source, type, position)
+      val facts = player.playbackFacts()
+      if (facts.actionFor(type) == PlaybackAction.Pause) player.pause()
+      if (facts.failed) player.prepare()
+      if (type == ListeningEvent.Type.SkipBack) {
+        player.seekBackBy(skipAmount, crossMediaItems = true)
+        return@launchSeek
+      }
 
       val currentPosition =
         player.currentPosition.takeUnless { it == C.TIME_UNSET }?.milliseconds?.coerceAtLeast(ZERO)
-          ?: return@launch
+          ?: return@launchSeek
       val newPosition = currentPosition + skipAmount
 
       val duration =
-        player.duration.takeUnless { it == C.TIME_UNSET }?.milliseconds ?: return@launch
+        player.duration.takeUnless { it == C.TIME_UNSET }?.milliseconds ?: return@launchSeek
 
       if (newPosition > duration) {
-        if (nextMediaItemIndex == C.INDEX_UNSET) {
-          val (index, endMs) = player.nextChapterTarget() ?: return@launch
-          player.seekTo(index, endMs)
-        } else {
-          // product: The listener should hear the first words of the new chapter.
-          player.seekTo(nextMediaItemIndex, 0)
-        }
+        val (index, time) = player.nextChapterTarget() ?: return@launchSeek
+        player.seekTo(index, time)
       } else {
         player.seekTo(newPosition.inWholeMilliseconds)
       }
@@ -205,7 +247,8 @@ class VoicePlayer(
   }
 
   override fun seekTo(positionMs: Long) {
-    recordExternalSeek(currentMediaItemIndex, positionMs)
+    localCommand()
+    beforeExternalSeek(currentMediaItemIndex, positionMs)
     super.seekTo(positionMs)
   }
 
@@ -213,25 +256,26 @@ class VoicePlayer(
     mediaItemIndex: Int,
     positionMs: Long,
   ) {
-    recordExternalSeek(mediaItemIndex, positionMs)
+    localCommand()
+    beforeExternalSeek(mediaItemIndex, positionMs)
     super.seekTo(mediaItemIndex, positionMs)
   }
 
-  // platform: Media3 calls this before play when the player ended.
+  // platform: Media3 asks for the default position before Play.
   override fun seekToDefaultPosition() {
-    if (isAtTheEndOfTheBook()) {
-      player.seekTo(0, 0)
-    } else {
+    if (
+      player.playbackFacts().actionFor(ListeningEvent.Type.Play, stopped) != PlaybackAction.Restart
+    ) {
       super.seekToDefaultPosition()
     }
   }
 
   override fun seekToDefaultPosition(mediaItemIndex: Int) {
-    recordExternalSeek(mediaItemIndex, 0)
+    beforeExternalSeek(mediaItemIndex, 0)
     super.seekToDefaultPosition(mediaItemIndex)
   }
 
-  private fun recordExternalSeek(
+  private fun beforeExternalSeek(
     mediaItemIndex: Int,
     positionMs: Long,
   ) {
@@ -242,6 +286,7 @@ class VoicePlayer(
       } else {
         ListeningEvent.Type.ChapterChange
       }
+    if (player.playbackFacts().actionFor(type) == PlaybackAction.Pause) player.pause()
     recordExternalCommand(
       source = source,
       type = type,
@@ -269,47 +314,90 @@ class VoicePlayer(
     playWhenReady = true
   }
 
+  fun refreshSeries(items: MediaItemsWithStartPosition) {
+    cancelPendingSeeks()
+    if (player.playbackFacts().needsPreparation) {
+      // platform: an ended player can still have playWhenReady set
+      player.pause()
+      player.clearMediaItems()
+    } else {
+      player.refreshSeries(items)
+    }
+  }
+
+  override fun clearMediaItems() {
+    cancelPendingSeeks()
+    super.clearMediaItems()
+  }
+
   override fun setMediaItems(
     mediaItems: List<MediaItem>,
     startIndex: Int,
     startPositionMs: Long,
   ) {
-    if (mediaItems.firstOrNull()?.mediaId?.toMediaIdOrNull()?.bookId != player.currentBookId()) {
+    cancelPendingSeeks()
+    val bookId = mediaItems.firstOrNull()?.mediaId?.toMediaIdOrNull()?.bookId
+    if (bookId != player.currentBookId()) {
+      localCommand()
       stopped = true
+      // product: A setting must not make an older position win the next folder sync.
+      if (
+        bookId != null &&
+          !bookId.isStreamed &&
+          !playWhenReady &&
+          commandSourceResolver.current() == null
+      ) {
+        positionUpdater.applySavedPosition {
+          super.setMediaItems(mediaItems, startIndex, startPositionMs)
+        }
+        return
+      }
     }
     super.setMediaItems(mediaItems, startIndex, startPositionMs)
   }
 
   override fun setPlayWhenReady(playWhenReady: Boolean) {
+    localCommand()
     Logger.d("setPlayWhenReady=$playWhenReady")
     val source = commandSourceResolver.current()
-    if (playWhenReady != getPlayWhenReady()) {
-      recordExternalCommand(
-        source = source,
-        type = if (playWhenReady) ListeningEvent.Type.Play else ListeningEvent.Type.Pause,
-        position = player.playbackPosition(),
-      )
+    val type = if (playWhenReady) ListeningEvent.Type.Play else ListeningEvent.Type.Pause
+    val action = player.playbackFacts().actionFor(type, stopped)
+    if (action == PlaybackAction.Restart) {
+      val bookId = player.currentBookId() ?: return
+      pendingRestart =
+        launchSeek({ repo.get(bookId) }, start = CoroutineStart.UNDISPATCHED) { book ->
+          if (book == null || player.playbackFacts().actionFor(type, stopped) != action)
+            return@launchSeek
+          val items = mediaItemProvider.mediaItemsWithStartPosition(book)
+          loadForCommand(items, action, useLivePosition = true)
+          applyPlaybackCommand(type, action, source)
+        }
+    } else {
+      applyPlaybackCommand(type, action, source)
     }
-    if (playWhenReady && (!getPlayWhenReady() || stopped)) {
-      stopped = false
-      if (isAtTheEndOfTheBook()) player.seekTo(0, 0)
-      trackPlay(source)
+  }
+
+  private fun applyPlaybackCommand(
+    type: ListeningEvent.Type,
+    action: PlaybackAction,
+    source: CommandSource?,
+  ) {
+    val playWhenReady = type == ListeningEvent.Type.Play
+    if (action != PlaybackAction.Keep) {
+      recordExternalCommand(source, type, player.playbackPosition())
+      if (playWhenReady) {
+        stopped = false
+        trackPlay(source)
+      }
     }
 
     if (playWhenReady) {
-      updateLastPlayedAt()
+      updateLoadedBook(CommandEffect.Position) { it.copy(lastPlayedAt = Clock.System.now()) }
       rememberSpeed(playbackParameters.speed)
     } else {
       analytics.event("pause")
     }
     super.setPlayWhenReady(playWhenReady)
-  }
-
-  private fun isAtTheEndOfTheBook(): Boolean {
-    if (player.nextMediaItemIndex != C.INDEX_UNSET) return false
-    if (player.playbackState == STATE_ENDED) return true
-    val duration = player.duration.takeUnless { it == C.TIME_UNSET } ?: return false
-    return player.currentPosition >= duration
   }
 
   private fun trackPlay(commandSource: CommandSource?) {
@@ -329,6 +417,7 @@ class VoicePlayer(
           when {
             bookId.isAudiobookshelf -> "audiobookshelf"
             bookId.isGoogleDrive -> "googledrive"
+            bookId.isAudioSeries -> "series"
             else -> "folder"
           },
       ),
@@ -336,16 +425,14 @@ class VoicePlayer(
   }
 
   private fun autoRewind() {
-    // product: a finished book stays at its end
-    if (player.playbackState == STATE_ENDED) return
+    // guard: Clearing a pending play request must not rewind the book.
+    val facts = player.playbackFacts()
+    if (facts.ended || facts.failed) return
     val currentPosition =
       player.currentPosition.takeUnless { it == C.TIME_UNSET }?.milliseconds ?: ZERO
     if (currentPosition > ZERO) {
-      scope.launch {
-        player.seekBackBy(
-          rewind = autoRewindAmountStore.data.first(),
-          crossMediaItems = false,
-        )
+      launchSeek({ autoRewindAmountStore.data.first() }) { rewind ->
+        player.seekBackBy(rewind, crossMediaItems = false)
       }
     }
   }
@@ -354,15 +441,11 @@ class VoicePlayer(
     playWhenReady = false
   }
 
-  private fun updateLastPlayedAt() {
+  private fun updateLoadedBook(effect: CommandEffect, update: (BookContent) -> BookContent) {
     // guard: the book that plays, which can differ from the current book until the app loads that
     // one
     val bookId = player.currentBookId() ?: return
-    scope.launch {
-      repo.updateBook(bookId) {
-        it.copy(lastPlayedAt = Clock.System.now())
-      }
-    }
+    positionUpdater.updateBook(bookId, effect, update)
   }
 
   fun applySettings(content: BookContent) {
@@ -374,9 +457,7 @@ class VoicePlayer(
 
   override fun setPlaybackSpeed(speed: Float) {
     super.setPlaybackSpeed(speed)
-    scope.launch {
-      updateBook { it.copy(playbackSpeed = speed) }
-    }
+    updateLoadedBook(CommandEffect.Settings) { it.copy(playbackSpeed = speed) }
     rememberSpeed(speed)
   }
 
@@ -389,22 +470,13 @@ class VoicePlayer(
 
   fun setSkipSilenceEnabled(enabled: Boolean) {
     skipSilence = enabled
-    scope.launch {
-      updateBook { it.copy(skipSilence = enabled) }
-    }
+    updateLoadedBook(CommandEffect.Settings) { it.copy(skipSilence = enabled) }
     player.setSkipSilenceEnabled(enabled)
   }
 
   fun setGain(gain: Decibel) {
     volumeGain.gain = gain
-    scope.launch {
-      updateBook { it.copy(gain = gain.value) }
-    }
-  }
-
-  private suspend fun updateBook(update: (BookContent) -> BookContent) {
-    val bookId = currentBookStoreId.data.first() ?: return
-    repo.updateBook(bookId, update)
+    updateLoadedBook(CommandEffect.Settings) { it.copy(gain = gain.value) }
   }
 }
 

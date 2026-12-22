@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import voice.core.audiobookshelf.ServerAccount
 import voice.core.audiobookshelf.ServerDownloads
 import voice.core.audiobookshelf.ServerLibrary
 import voice.core.common.DispatcherProvider
@@ -37,11 +38,13 @@ import voice.core.data.category
 import voice.core.data.download.BookDownloadState
 import voice.core.data.folders.AudiobookFolders
 import voice.core.data.folders.FolderType
-import voice.core.data.isRemote
+import voice.core.data.isStreamed
 import voice.core.data.nextInSeries
 import voice.core.data.repo.BookRepository
 import voice.core.data.store.CurrentBookStore
 import voice.core.documentfile.nameWithoutExtension
+import voice.core.freebooks.FreeBookLibrary
+import voice.core.freebooks.FreeBooksExperiment
 import voice.core.googledrive.GoogleDriveDownloads
 import voice.core.googledrive.GoogleDriveLibrary
 import voice.core.kioskmode.DemoAudiobook
@@ -59,6 +62,8 @@ import voice.core.ui.GridMode
 import voice.core.ui.GridModeStore
 import voice.features.bookOverview.di.BookOverviewScope
 import voice.features.bookOverview.editBook.nameSuggestions
+import voice.features.bookOverview.freeBooks.LibraryFreeBooks
+import voice.features.bookOverview.freeBooks.RemovedFreeBook
 import voice.features.bookOverview.hideBook.BookHider
 import voice.features.bookOverview.hideBook.HiddenBooks
 import voice.features.bookOverview.select.BookField
@@ -70,11 +75,11 @@ import voice.features.bookOverview.select.SelectionViewState
 import voice.features.bookOverview.select.of
 import voice.features.bookOverview.stats.WeekListening
 import voice.features.bookOverview.support.SupportCard
-import voice.features.bookOverview.support.SupportCardLook
 import voice.features.bookOverview.support.SupportCardOffer
 import voice.features.bookOverview.survey.Survey
 import voice.navigation.Destination
 import voice.navigation.Navigator
+import voice.navigation.Origin
 
 @SingleIn(BookOverviewScope::class)
 @Inject
@@ -90,6 +95,7 @@ class BookOverviewViewModel(
   private val deviceHasStoragePermissionBug: DeviceHasStoragePermissionBug,
   private val kioskModeFeatureFlag: KioskModeFeatureFlag,
   private val dispatcherProvider: DispatcherProvider,
+  private val serverAccount: ServerAccount,
   private val serverLibrary: ServerLibrary,
   private val serverDownloads: ServerDownloads,
   private val googleDriveLibrary: GoogleDriveLibrary,
@@ -106,6 +112,9 @@ class BookOverviewViewModel(
   private val selectedBooksEditor: SelectedBooksEditor,
   private val weekListening: WeekListening,
   private val supportCard: SupportCard,
+  private val freeBooks: LibraryFreeBooks,
+  private val freeBookLibrary: FreeBookLibrary,
+  private val freeBooksExperiment: FreeBooksExperiment,
 ) {
 
   private val scope = MainScope(dispatcherProvider)
@@ -116,6 +125,9 @@ class BookOverviewViewModel(
 
   internal val hiddenBooks: Flow<HiddenBooks>
     get() = bookHider.hidden
+
+  internal val removedFreeBooks: Flow<RemovedFreeBook>
+    get() = freeBooks.removed
 
   internal val selectionRequests: Flow<List<BookId>>
     get() = bookSelectionRequests.requests
@@ -153,6 +165,7 @@ class BookOverviewViewModel(
       .collectAsState(initial = null)
       .value
     val scanning = remember { mediaScanner.scannerActive }.collectAsState(initial = false).value
+    val connection = remember { serverAccount.connection }.collectAsState(initial = null).value
     val syncing = remember { serverLibrary.syncing }.collectAsState(initial = false).value
     val driveSyncing = remember {
       googleDriveLibrary.syncing
@@ -170,6 +183,17 @@ class BookOverviewViewModel(
     val gridMode = remember { gridModeStore.data }.collectAsState(initial = null).value
     val hasFoldersWithoutAccess = remember {
       audiobookFolders.withoutAccess().map { folders -> folders.values.any { it.isNotEmpty() } }
+    }
+      .collectAsState(initial = null)
+      .value
+    val hasFolders = remember {
+      audiobookFolders.all().map { folders -> folders.values.any { it.isNotEmpty() } }
+    }
+      .collectAsState(initial = null)
+      .value
+    val hasFreeBooks = remember { freeBookLibrary.hasBooks }.collectAsState(initial = null).value
+    val inFreeBooksTest = remember {
+      freeBooksExperiment.inTestGroup
     }
       .collectAsState(initial = null)
       .value
@@ -205,19 +229,22 @@ class BookOverviewViewModel(
         currentBook == null ||
         gridMode == null ||
         hasFoldersWithoutAccess == null ||
+        hasFolders == null ||
+        hasFreeBooks == null ||
+        inFreeBooksTest == null ||
         hasSurvey == null ||
         supportCardOffer == null ||
         showHiddenBooks == null ||
         showNotDownloadedBooks == null ||
         grouping == null ||
-        // ux: server books would pop in and out of the library while their downloads load
+        // ux: streamed books would pop in and out of the library while their downloads load
         library.books.any { !serverStates.isReady(it.id) }
     ) {
       return BookOverviewViewState.Loading
     }
     // product: the current book stays, so the library keeps its controls while it plays
     fun Book.notDownloaded() =
-      id.isRemote &&
+      id.isStreamed &&
         id != currentBook.id &&
         serverStates.downloadFor(id) !is BookDownloadState.Downloaded
     fun Book.passesHiddenFilter() = showHiddenBooks || !custom.hidden
@@ -250,32 +277,21 @@ class BookOverviewViewModel(
 
     // product: with every book hidden, the folders still have books, so there's nothing to add
     val showEmptyLibrary = !hasStoragePermissionBug && !scannerActive && library.books.isEmpty()
+    // product: with a folder, the listener has books of their own to look for first
+    val showFreeBooksStart = showEmptyLibrary && inFreeBooksTest && !hasFolders
     LaunchedEffect(showEmptyLibrary) {
       if (showEmptyLibrary) emptyLibraryTracker.track()
     }
 
     // product: adding books comes first
     val showSurveyCard = hasSurvey && !showEmptyLibrary
-    val supportCardNow =
-      (supportCardOffer as? SupportCardOffer.Now)?.takeIf { !showEmptyLibrary && !showSurveyCard }
-    val supportCardState =
-      when (supportCardNow?.look) {
-        SupportCardLook.Letter ->
-          SupportCardViewState.Letter(supportCardNow.listened.inWholeHours.toInt())
-        // product: a hidden book stays hidden
-        SupportCardLook.Book ->
-          books
-            .firstOrNull { it.id == supportCardNow.finishedBook }
-            ?.let { SupportCardViewState.Book(it.name, it.coverUrl) }
-        SupportCardLook.None,
-        null -> null
+    val supportCardHours =
+      (supportCardOffer as? SupportCardOffer.Now)?.hoursListened?.takeIf {
+        !showEmptyLibrary && !showSurveyCard
       }
-    val supportCardHeldBack = supportCardNow?.look == SupportCardLook.None
-    LaunchedEffect(supportCardState != null, supportCardHeldBack) {
-      when {
-        supportCardState != null -> supportCard.shown()
-        supportCardHeldBack -> supportCard.heldBack()
-      }
+    val showSupportCard = supportCardHours != null
+    LaunchedEffect(showSupportCard) {
+      if (showSupportCard) supportCard.shown()
     }
 
     val layoutMode =
@@ -366,6 +382,7 @@ class BookOverviewViewModel(
       showSearchIcon = library.books.isNotEmpty(),
       showFilterIcon = library.books.isNotEmpty(),
       isLoading = scannerActive,
+      showSignInToSync = connection?.needsLogin == true,
       showStoragePermissionBugCard = hasStoragePermissionBug,
       showSurveyCard = showSurveyCard,
       showFolderAccessBadge = hasFoldersWithoutAccess,
@@ -385,7 +402,10 @@ class BookOverviewViewModel(
         },
       selectionEdit = selectionEdit,
       listenedThisWeek = listenedThisWeek,
-      supportCard = supportCardState,
+      supportCardHours = supportCardHours,
+      showFreeBooksStart = showFreeBooksStart,
+      // product: a free book keeps the row after the test ends; the start already has the button
+      showFindMoreFreeBooks = hasFreeBooks || (inFreeBooksTest && !showFreeBooksStart),
     )
   }
 
@@ -460,6 +480,10 @@ class BookOverviewViewModel(
 
   fun onSettingsClick() {
     navigator.goTo(Destination.Settings)
+  }
+
+  fun onSignInToSync() {
+    navigator.goTo(Destination.AudiobookshelfLogin(Origin.Default, renew = true))
   }
 
   fun onListeningClick() {
@@ -628,6 +652,20 @@ class BookOverviewViewModel(
     navigator.goTo(Destination.FolderPicker)
   }
 
+  fun onChooseFolderClick() {
+    navigator.goTo(Destination.AddContent(Origin.Default))
+  }
+
+  fun onFindFreeBooksClick() {
+    freeBooks.open()
+  }
+
+  internal fun onUndoRemove(id: BookId) {
+    scope.launch {
+      freeBooks.restore(id)
+    }
+  }
+
   fun onSurveyClick() {
     scope.launch {
       val url = survey.url().first() ?: return@launch
@@ -698,7 +736,7 @@ private fun DemoAudiobook.toItemViewState() =
     cover = coverUrl,
     progress = progress / 100F,
     id = id,
-    remainingTime = remaining,
+    time = BookTime.Remaining(remaining),
   )
 
 private class SourcedLibrary(

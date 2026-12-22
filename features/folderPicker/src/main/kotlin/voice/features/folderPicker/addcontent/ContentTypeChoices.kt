@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import voice.core.logging.api.Logger
 import voice.core.strings.R as StringsR
 import voice.core.ui.OnboardingButton
+import voice.core.ui.R as UiR
 import voice.features.folderPicker.folderPicker.FileTypeSelection
 
 /**
@@ -28,6 +29,7 @@ internal fun ColumnScope.ContentTypeChoices(
   onNoPicker: () -> Unit,
   onConnectAudiobookshelf: () -> Unit,
   onConnectGoogleDrive: () -> Unit,
+  onFindFreeBooks: (() -> Unit)?,
 ) {
   val openDocumentLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -65,6 +67,14 @@ internal fun ColumnScope.ContentTypeChoices(
     onClick = onConnectGoogleDrive,
     primary = false,
   )
+  if (onFindFreeBooks != null) {
+    OnboardingButton(
+      text = stringResource(StringsR.string.free_books_find),
+      onClick = onFindFreeBooks,
+      primary = false,
+      leadingIcon = UiR.drawable.ic_search,
+    )
+  }
   TextButton(
     modifier = Modifier.fillMaxWidth(),
     onClick = {

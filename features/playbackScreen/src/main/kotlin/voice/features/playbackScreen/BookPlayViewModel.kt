@@ -44,6 +44,7 @@ import voice.core.data.repo.BookRepository
 import voice.core.data.repo.BookmarkRepo
 import voice.core.data.seriesLine
 import voice.core.data.store.CurrentBookStore
+import voice.core.freebooks.AudioSeriesRefresh
 import voice.core.googledrive.GoogleDriveLibrary
 import voice.core.kioskmode.KioskModeDemoData
 import voice.core.kioskmode.KioskModeFeatureFlag
@@ -91,6 +92,7 @@ class BookPlayViewModel(
   private val playerTimesStore: PlayerTimesStore,
   private val chapterRolesStore: ChapterRolesStore,
   private val analytics: Analytics,
+  private val audioSeriesRefresh: AudioSeriesRefresh,
   @Assisted private val bookId: BookId,
 ) {
 
@@ -102,6 +104,16 @@ class BookPlayViewModel(
 
   internal val dialogState: State<BookPlayDialogViewState?>
     field = mutableStateOf<BookPlayDialogViewState?>(null)
+
+  init {
+    // product: a playing book goes on, only an idle player switches to the opened book
+    inOrder {
+      if (playStateManager.playState !is PlayStateManager.PlayState.Playing) {
+        selectBook()
+      }
+    }
+    scope.launch { audioSeriesRefresh.refresh(bookId) }
+  }
 
   @Composable
   fun viewState(): BookPlayViewState? {
@@ -129,13 +141,13 @@ class BookPlayViewModel(
       .collectAsState()
 
     val book = livePlaybackState?.let(persistedBook::overlay) ?: persistedBook
-    val isPlaying =
-      livePlaybackState?.isPlaying
+    val showsPauseButton =
+      livePlaybackState?.showsPauseButton
         ?: (managerPlayState == PlayStateManager.PlayState.Playing(bookId))
 
     val currentMark = book.currentChapter.markForPosition(book.content.positionInChapter)
     val positionInCurrentMark =
-      if (isPlaying && currentMark.durationMs > 0) {
+      if (showsPauseButton && currentMark.durationMs > 0) {
         val relativePosition = book.content.positionInChapter - currentMark.startMs
         relativePosition.coerceIn(0L, currentMark.durationMs)
       } else {
@@ -170,7 +182,7 @@ class BookPlayViewModel(
       .value
     // guard: a book counts as completed in its last seconds, and a pause there would rewind it
     val nextBook =
-      if (book.category == BookCategory.FINISHED && !isPlaying) {
+      if (book.category == BookCategory.FINISHED && !showsPauseButton) {
         remember {
             bookRepository
               .flow()
@@ -185,7 +197,8 @@ class BookPlayViewModel(
       }
     return BookPlayViewState(
       sleepTimerState = sleepTime.toViewState(),
-      playing = isPlaying,
+      playing = showsPauseButton,
+      playbackFailure = livePlaybackState?.failure,
       title = book.name,
       author = book.author,
       showPreviousNextButtons = hasMoreThanOneChapter,

@@ -16,6 +16,10 @@ These are the services:
 - Audiobookshelf: only the server you connect Voice to.
 - Authors: Wikipedia and Wikidata, from the Wikimedia Foundation.
 - Cover search: DuckDuckGo, and the website of the cover you pick.
+- Free audio series. Voice searches the list on your device. When you browse, it requests covers from the podcast
+  providers. When you open a series, Voice asks its provider for details and episodes. Voice checks for new episodes
+  when you open a series in your library. If you play a sample, stream or download, the audio host receives the request.
+  Podcast providers can include ads in the audio.
 - Links: the website that opens in your browser.
 
 ## Backups
@@ -72,10 +76,10 @@ keeping Voice working (Art. 6(1)(f) GDPR).
 You can turn analytics off anytime, and uninstalling Voice stops everything. You can ask me what data I have about you,
 and have it corrected or deleted. You can also object to its use and complain to a data protection authority.
 
-## Contact
+## Privacy contact
 
-Paul Woitaschek, [woitaschek@gmail.com](mailto:woitaschek@gmail.com)
+For questions about your data, email Paul Woitaschek at [voice-app@posteo.com](mailto:voice-app@posteo.com).
 
 When Voice starts sending a new kind of data, this page changes with that release.
 
-Last updated: 2026-11-18
+Last updated: 2026-12-20

@@ -7,7 +7,6 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
-import io.mockk.verify
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -27,14 +26,18 @@ import org.junit.runner.RunWith
 import voice.core.common.DispatcherProvider
 import voice.core.data.Book
 import voice.core.data.BookId
-import voice.core.data.ListeningEvent
 import voice.core.data.folders.AudiobookFolders
 import voice.core.data.folders.DocumentFileWithUri
 import voice.core.data.folders.FolderType
 import voice.core.data.repo.BookmarkRepo
 import voice.core.data.store.CurrentBookStore
 import voice.core.data.syncKey
-import voice.core.playback.PlayerController
+import voice.core.playback.LastPlaybackSpeedStore
+import voice.core.playback.LoadedBookProgress
+import voice.core.playback.PlaybackCoordinator
+import voice.core.playback.RemotePosition
+import voice.core.playback.RemotePositionResult
+import voice.core.playback.RemoteProgressImpl
 import voice.core.playback.playstate.PlayStateManager
 import voice.core.scanner.MediaScanTrigger
 
@@ -42,8 +45,14 @@ import voice.core.scanner.MediaScanTrigger
 class FolderSyncTest {
 
   private val scope = TestScope()
-  private val playerController = mockk<PlayerController>(relaxUnitFun = true)
-  private val playStateManager = PlayStateManager()
+  private val playState =
+    MutableStateFlow<PlayStateManager.PlayState>(PlayStateManager.PlayState.Paused)
+  private val playStateManager = PlayStateManager(playState)
+  private val coordinator = PlaybackCoordinator(playStateManager)
+  private val loadedProgress =
+    mockk<LoadedBookProgress> {
+      coEvery { applyIfLoaded(any()) } returns null
+    }
   private val currentBookStore = MemoryDataStore<BookId?>(null)
   private val scannerActive = MutableStateFlow(false)
   private val mediaScanTrigger =
@@ -68,13 +77,10 @@ class FolderSyncTest {
     }
 
   @Test
-  fun `a newer place from another device is taken over with its speed`() = scope.runTest {
-    val book = book(currentFile = 0, position = 5000, lastPlayedAt = 1000, playbackSpeed = 1.25F)
+  fun `a newer place from an older app keeps the local speed`() = scope.runTest {
+    val book = book(currentFile = 0, position = 5000, lastPlayedAt = 1000, playbackSpeed = 1.75F)
     val repo = MemoryBookRepository(book)
-    otherDevice(
-      book,
-      SyncedBook(place = place(file = 1, position = 3000, speed = 1.5F, playedAt = 2000)),
-    )
+    every { syncFiles.read(folder()) } returns mapOf("sync-other.json" to book.legacyFile())
 
     folderSync(repo).sync()
 
@@ -82,53 +88,340 @@ class FolderSyncTest {
     assertEquals(book.chapters[1].id, content.currentChapter)
     assertEquals(3000, content.positionInChapter)
     assertEquals(Instant.fromEpochMilliseconds(2000), content.lastPlayedAt)
-    assertEquals(1.5F, content.playbackSpeed)
-    verify(exactly = 0) { playerController.setPosition(any(), any(), any(), any()) }
+    assertEquals(1.75F, content.playbackSpeed)
   }
 
   @Test
-  fun `a speed the player can't play is not taken over`() = scope.runTest {
-    val book = book(currentFile = 0, position = 5000, lastPlayedAt = 1000, playbackSpeed = 1.25F)
+  fun `a book first played on another device gets the local default speed`() = scope.runTest {
+    val book = book()
     val repo = MemoryBookRepository(book)
+    every { syncFiles.read(folder()) } returns mapOf("sync-other.json" to book.legacyFile())
 
-    folderSync(repo)
-      .takeOver(book.id, place(file = 1, position = 3000, speed = 0F, playedAt = 2000))
+    folderSync(repo).sync()
+
+    assertEquals(
+      book(currentFile = 1, position = 3000, lastPlayedAt = 2000, playbackSpeed = 1.25F),
+      repo.get(book.id),
+    )
+  }
+
+  @Test
+  fun `changing only the local speed leaves an older sync file untouched`() = scope.runTest {
+    val book = book(currentFile = 1, position = 3000, lastPlayedAt = 2000, playbackSpeed = 1.5F)
+    val repo = MemoryBookRepository(book)
+    val sync = folderSync(repo)
+    ownFile(sync, book.legacyFile())
+
+    repo.updateBook(book.id) { it.copy(playbackSpeed = 1.75F) }
+    sync.sync()
+
+    assertEquals(emptyList(), written)
+  }
+
+  @Test
+  fun `one write per folder includes every copy and keeps a local jump during sync`() =
+    scope.runTest {
+      val first = book(path = "First")
+      val copy = book(path = "Copy")
+      val second =
+        book(
+          path = "Second",
+          fileSizes = listOf(30, 40),
+          lastPlayedAt = 1000,
+          playbackSpeed = 1.75F,
+        )
+      val repo = spyk(MemoryBookRepository(first, copy, second))
+      val remote = SyncedBook(place = place())
+      every { syncFiles.read(folder()) } returns
+        mapOf("sync-other.json" to SyncFile(mapOf(first.key() to remote, second.key() to remote)))
+      coEvery { loadedProgress.applyIfLoaded(match { it.book == second }) } coAnswers
+        {
+          repo.updateBook(first.id) {
+            it.copy(positionInChapter = 25_000, lastPlayedAt = Instant.fromEpochMilliseconds(3000))
+          }
+          null
+        }
+
+      folderSync(repo).sync()
+
+      val local = place(file = 0, position = 25_000, playedAt = 3000)
+      assertEquals(local, repo.get(first.id)!!.content.place())
+      assertEquals(remote.place, repo.get(copy.id)!!.content.place())
+      assertEquals(remote.place, repo.get(second.id)!!.content.place())
+      assertEquals(1.25F, repo.get(copy.id)!!.content.playbackSpeed)
+      assertEquals(1.75F, repo.get(second.id)!!.content.playbackSpeed)
+      assertEquals(local, written.single().books.getValue(first.key()).place)
+      assertEquals(remote.place, written.single().books.getValue(second.key()).place)
+      coVerify(exactly = 1) { repo.updateBooks(setOf(first.id, copy.id, second.id), any()) }
+    }
+
+  @Test
+  fun `a newer timestamp near the same place keeps the saved place in the folder`() =
+    scope.runTest {
+      val book = book(currentFile = 1, position = 2500, lastPlayedAt = 1000)
+      otherDevice(book, SyncedBook(place = place()))
+
+      folderSync(MemoryBookRepository(book)).sync()
+
+      assertEquals(book.content.place(), written.single().books.getValue(book.key()).place)
+    }
+
+  @Test
+  fun `a new sync file sends only the position to the player`() = scope.runTest {
+    val book = book(currentFile = 0, position = 5000, lastPlayedAt = 1000, playbackSpeed = 1.75F)
+    val repo = MemoryBookRepository(book)
+    otherDevice(book, SyncedBook(place = place()))
+
+    folderSync(repo).sync()
 
     val content = repo.get(book.id)!!.content
     assertEquals(3000, content.positionInChapter)
-    assertEquals(1.25F, content.playbackSpeed)
+    assertEquals(1.75F, content.playbackSpeed)
+    coVerify(exactly = 1) {
+      val _ =
+        loadedProgress.applyIfLoaded(
+          RemotePosition(book, book.chapters[1].id, 3000, Instant.fromEpochMilliseconds(2000)),
+        )
+    }
   }
 
   @Test
-  fun `the loaded book jumps to the new place and speed`() = scope.runTest {
+  fun `a rejected jump keeps the local place and speed`() = scope.runTest {
     val book = book(lastPlayedAt = 1000)
-    currentBookStore.updateData { book.id }
-    coEvery { playerController.livePlaybackState(book.id) } returns mockk()
+    val repo = MemoryBookRepository(book)
+    coEvery { loadedProgress.applyIfLoaded(any()) } returns RemotePositionResult.LocalChange
+    otherDevice(book, SyncedBook(place = place()))
 
-    folderSync(MemoryBookRepository(book))
-      .takeOver(book.id, place(file = 1, position = 3000, speed = 1.5F))
+    folderSync(repo).sync()
 
-    verify {
-      playerController.setPosition(
-        time = 3000,
-        id = book.chapters[1].id,
-        source = ListeningEvent.Source.OtherDevice,
-      )
-      playerController.setSpeed(1.5F)
+    assertEquals(book, repo.get(book.id))
+    assertEquals(
+      place(file = 0, position = 0, playedAt = 1000),
+      written.single().books.getValue(book.key()).place,
+    )
+  }
+
+  @Test
+  fun `a jump while reading the folder keeps its place`() = scope.runTest {
+    val book = book(lastPlayedAt = 1000)
+    val moved = book.update { it.copy(positionInChapter = 25_000) }
+    val repo = spyk(MemoryBookRepository(moved))
+    coEvery { repo.all() } returns listOf(book)
+    otherDevice(book, SyncedBook(place = place()))
+
+    folderSync(repo).sync()
+
+    assertEquals(moved, repo.get(book.id))
+    assertEquals(moved.content.place(), written.single().books.getValue(book.key()).place)
+    coVerify(exactly = 0) {
+      val _ = loadedProgress.applyIfLoaded(any())
     }
+  }
+
+  @Test
+  fun `removing the target file blocks the jump`() = scope.runTest {
+    val book = book(lastPlayedAt = 1000)
+    val changed = book(fileSizes = listOf(10), lastPlayedAt = 1000)
+    val repo = spyk(MemoryBookRepository(changed))
+    coEvery { repo.all() } returns listOf(book)
+    otherDevice(book, SyncedBook(place = place()))
+
+    folderSync(repo).sync()
+
+    assertEquals(changed, repo.get(book.id))
+    coVerify(exactly = 0) {
+      val _ = loadedProgress.applyIfLoaded(any())
+    }
+  }
+
+  @Test
+  fun `removing the target file before saving keeps the local place`() = scope.runTest {
+    val book = book(lastPlayedAt = 1000)
+    val changed = book(fileSizes = listOf(10), lastPlayedAt = 1000)
+    val repo = spyk(MemoryBookRepository(changed))
+    coEvery { repo.all() } returns listOf(book)
+    coEvery { repo.get(book.id) } returns book andThenAnswer { callOriginal() }
+    otherDevice(book, SyncedBook(place = place()))
+
+    folderSync(repo).sync()
+
+    assertEquals(changed, repo.get(book.id))
+  }
+
+  @Test
+  fun `play during sync keeps the local place and speed`() = scope.runTest {
+    val stored = syncRemotePosition { book, _ ->
+      playState.value = PlayStateManager.PlayState.Playing(book.id)
+    }
+
+    assertEquals(book(lastPlayedAt = 1000), stored)
+  }
+
+  @Test
+  fun `starting another book during sync only moves the folder book`() = scope.runTest {
+    val other = PlayStateManager.PlayState.Playing(BookId("other"))
+    val stored = syncRemotePosition { _, _ ->
+      playState.value = other
+    }
+
+    assertEquals(
+      book(currentFile = 1, position = 3000, lastPlayedAt = 2000),
+      stored,
+    )
+    assertEquals(other, playStateManager.playState)
+  }
+
+  @Test
+  fun `a seek during sync keeps the local place and speed`() = scope.runTest {
+    val stored = syncRemotePosition { book, repo ->
+      repo.updateBook(book.id) { it.copy(positionInChapter = 25_000) }
+    }
+
+    assertEquals(book(position = 25_000, lastPlayedAt = 1000), stored)
+  }
+
+  @Test
+  fun `a play at the same place during sync keeps the local place and speed`() = scope.runTest {
+    val stored = syncRemotePosition { book, repo ->
+      repo.updateBook(book.id) { it.copy(lastPlayedAt = Instant.fromEpochMilliseconds(3000)) }
+    }
+
+    assertEquals(book(lastPlayedAt = 3000), stored)
+  }
+
+  @Test
+  fun `a speed change during sync keeps the new speed and takes the newer place`() = scope.runTest {
+    val stored = syncRemotePosition { book, repo ->
+      repo.updateBook(book.id) { it.copy(playbackSpeed = 1.75F) }
+    }
+
+    assertEquals(
+      book(currentFile = 1, position = 3000, playbackSpeed = 1.75F, lastPlayedAt = 2000),
+      stored,
+    )
+  }
+
+  @Test
+  fun `a speed change while reading the folder still takes the newer place`() = scope.runTest {
+    val book = book(lastPlayedAt = 1000)
+    val faster = book.update { it.copy(playbackSpeed = 1.75F) }
+    val repo = spyk(MemoryBookRepository(faster))
+    coEvery { repo.all() } returns listOf(book)
+    every { syncFiles.read(folder()) } returns mapOf("sync-other.json" to book.legacyFile())
+
+    folderSync(repo).sync()
+
+    assertEquals(
+      book(currentFile = 1, position = 3000, playbackSpeed = 1.75F, lastPlayedAt = 2000),
+      repo.get(book.id),
+    )
+    assertEquals(place(), written.single().books.getValue(book.key()).place)
+  }
+
+  @Test
+  fun `a local jump to the same place keeps the local speed`() = scope.runTest {
+    val stored = syncRemotePosition { book, repo ->
+      repo.updateBook(book.id) {
+        it.copy(
+          currentChapter = book.chapters[1].id,
+          positionInChapter = 3000,
+          lastPlayedAt = Instant.fromEpochMilliseconds(3000),
+        )
+      }
+    }
+
+    assertEquals(
+      book(currentFile = 1, position = 3000, lastPlayedAt = 3000),
+      stored,
+    )
+  }
+
+  @Test
+  fun `the folder keeps the time the player saved at the last mark`() = scope.runTest {
+    val book = book(lastPlayedAt = 1000)
+    val repo = spyk(MemoryBookRepository(book))
+    val playedAt = Instant.fromEpochMilliseconds(2000)
+    otherDevice(book, SyncedBook(place = place(position = 60_000)))
+    coEvery {
+      loadedProgress.applyIfLoaded(
+        RemotePosition(book, book.chapters[1].id, 60_000, playedAt),
+      )
+    } coAnswers
+      {
+        repo.updateBook(book.id) {
+          it.copy(
+            currentChapter = book.chapters[1].id,
+            positionInChapter = 59_999,
+            lastPlayedAt = playedAt,
+          )
+        }
+        RemotePositionResult.Applied
+      }
+
+    val sync = folderSync(repo)
+    sync.sync()
+    ownFile(sync, written.single())
+    sync.sync()
+
+    assertEquals(
+      place(position = 59_999, playedAt = 2000),
+      written.single().books.getValue(book.key()).place,
+    )
+    coVerify(exactly = 1) { repo.updateBook(any(), any()) }
+    coVerify(exactly = 0) { repo.updateBooks(match { it.isNotEmpty() }, any()) }
+    coVerify(exactly = 1) {
+      val _ = loadedProgress.applyIfLoaded(any())
+    }
+  }
+
+  private suspend fun TestScope.syncRemotePosition(
+    duringSync: suspend (Book, MemoryBookRepository) -> Unit,
+  ): Book {
+    val book = book(lastPlayedAt = 1000)
+    val repo = MemoryBookRepository(book)
+    coEvery {
+      loadedProgress.applyIfLoaded(
+        RemotePosition(book, book.chapters[1].id, 3000, Instant.fromEpochMilliseconds(2000)),
+      )
+    } coAnswers
+      {
+        duringSync(book, repo)
+        null
+      }
+    otherDevice(book, SyncedBook(place = place()))
+    folderSync(repo).sync()
+    return repo.get(book.id)!!
+  }
+
+  @Test
+  fun `a playing book keeps its place in the sync file and takes the new name`() = scope.runTest {
+    val book = book(position = 5000, lastPlayedAt = 1000)
+    val repo = MemoryBookRepository(book)
+    playState.value = PlayStateManager.PlayState.Playing(book.id)
+    val name = SyncedText("New name", changedAt = 2000)
+    otherDevice(book, SyncedBook(place = place(), name = name))
+
+    folderSync(repo).sync()
+
+    val saved = written.single().books.getValue(book.key())
+    assertEquals(place(file = 0, position = 5000, playedAt = 1000), saved.place)
+    assertEquals(name, saved.name)
+    assertEquals(name.value, repo.get(book.id)!!.custom.name)
   }
 
   @Test
   fun `the book playing here stays where it is`() = scope.runTest {
     val book = book(lastPlayedAt = 1000)
     val repo = MemoryBookRepository(book)
-    currentBookStore.updateData { book.id }
-    playStateManager.playState = PlayStateManager.PlayState.Playing(book.id)
+    playState.value = PlayStateManager.PlayState.Playing(book.id)
 
-    folderSync(repo).takeOver(book.id, place(playedAt = 2000))
+    otherDevice(book, SyncedBook(place = place()))
+    folderSync(repo).sync()
 
     assertEquals(book, repo.get(book.id))
-    verify(exactly = 0) { playerController.setPosition(any(), any(), any(), any()) }
+    coVerify(exactly = 0) {
+      val _ = loadedProgress.applyIfLoaded(any())
+    }
   }
 
   @Test
@@ -497,6 +790,11 @@ class FolderSyncTest {
 
   private fun Book.key(): String = chapters.syncKey()!!
 
+  private fun Book.legacyFile(): SyncFile =
+    parseSyncFile(
+      """{"books":{"${key()}":{"place":{"file":1,"position":3000,"speed":1.5,"playedAt":2000}}}}""",
+    )!!
+
   private fun TestScope.folderSync(
     repo: MemoryBookRepository,
     bookmarkRepo: BookmarkRepo = MemoryBookmarkRepo(),
@@ -508,8 +806,13 @@ class FolderSyncTest {
       audiobookFolders = audiobookFolders,
       bookRepository = repo,
       bookmarkRepo = bookmarkRepo,
-      playerController = playerController,
-      playStateManager = playStateManager,
+      remoteProgress =
+        RemoteProgressImpl(
+          repo,
+          coordinator,
+          loadedProgress,
+          LastPlaybackSpeedStore(MemoryDataStore(1.25F)),
+        ),
       mediaScanTrigger = mediaScanTrigger,
       currentBookStore = CurrentBookStore(currentBookStore),
       clock =

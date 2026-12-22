@@ -7,11 +7,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
+import kotlinx.serialization.json.Json
 import org.junit.runner.RunWith
 import voice.core.data.Book
 import voice.core.data.BookId
 import voice.core.data.Bookmark
 import voice.core.data.CustomMetadata
+import voice.core.playback.RemotePosition
 
 @RunWith(AndroidJUnit4::class)
 class PositionsTest {
@@ -43,8 +45,9 @@ class PositionsTest {
 
     assertEquals(
       expected =
-        TakenOverPosition(
-          book.chapters[1].id,
+        RemotePosition(
+          book = book,
+          chapterId = book.chapters[1].id,
           positionInChapter = 3000,
           playedAt = Instant.fromEpochMilliseconds(2000),
         ),
@@ -91,8 +94,7 @@ class PositionsTest {
     val file =
       SyncFile(
         mapOf(
-          "a" to
-            SyncedBook(place = SyncedPlace(file = 1, position = 2, speed = 1.5F, playedAt = 3)),
+          "a" to SyncedBook(place = SyncedPlace(file = 1, position = 2, playedAt = 3)),
         ),
       )
 
@@ -100,6 +102,24 @@ class PositionsTest {
     assertEquals(file, parseSyncFile(file.encode()))
     assertNull(parseSyncFile("""{"books":{"a":{"place":{"file":1"""))
     assertNull(parseSyncFile("garbage"))
+  }
+
+  @Test
+  fun `rewriting an older entry keeps its place, name and bookmarks without sharing its speed`() {
+    val legacy =
+      """
+      {"books":{"a":{
+        "place":{"file":1,"position":2,"speed":1.5,"playedAt":3},
+        "name":{"value":"Book","changedAt":4},
+        "bookmarks":{"00000000-0000-0000-0000-000000000001":{"file":1,"time":2,"addedAt":3,"changedAt":4}}
+      }}}
+    """
+    val file = parseSyncFile(legacy)!!
+
+    assertEquals(
+      Json.parseToJsonElement(legacy.replace("1.5", "0.0")),
+      Json.parseToJsonElement(file.encode()),
+    )
   }
 
   @Test

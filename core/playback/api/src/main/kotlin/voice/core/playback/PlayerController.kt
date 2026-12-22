@@ -16,6 +16,10 @@ interface PlayerController {
     source: ListeningEvent.Source = ListeningEvent.Source.App,
   )
 
+  fun jumpFromHistory(time: Long, id: ChapterId)
+
+  suspend fun resetBook(bookId: BookId, defaultSpeed: Float)
+
   fun pauseIfCurrentBookDifferentFrom(
     id: BookId,
     source: ListeningEvent.Source = ListeningEvent.Source.App,
@@ -24,6 +28,8 @@ interface PlayerController {
   fun pause()
 
   fun unload(id: BookId)
+
+  fun refreshSeries(id: BookId)
 
   fun skipSilence(skip: Boolean)
 

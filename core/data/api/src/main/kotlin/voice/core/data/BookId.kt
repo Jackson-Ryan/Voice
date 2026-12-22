@@ -34,6 +34,24 @@ public val BookId.isGoogleDrive: Boolean
 public val BookId.isRemote: Boolean
   get() = isAudiobookshelf || isGoogleDrive
 
+private const val AUDIO_SERIES_PREFIX = "podcast://series/"
+
+public fun audioSeriesId(seriesIdentifier: String): BookId =
+  BookId("$AUDIO_SERIES_PREFIX$seriesIdentifier")
+
+public val BookId.audioSeriesIdentifier: String?
+  get() =
+    value
+      .takeIf { it.startsWith(AUDIO_SERIES_PREFIX) }
+      ?.removePrefix(AUDIO_SERIES_PREFIX)
+      ?.takeIf { it.isNotEmpty() }
+
+public val BookId.isAudioSeries: Boolean
+  get() = audioSeriesIdentifier != null
+
+public val BookId.isStreamed: Boolean
+  get() = isRemote || isAudioSeries
+
 public fun BookId.isIn(folder: Uri): Boolean {
   val book = toUri()
   // platform: a single file added on its own has a document uri, so nothing is in it

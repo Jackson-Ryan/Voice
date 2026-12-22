@@ -21,6 +21,7 @@ import voice.core.data.Book
 import voice.core.data.BookId
 import voice.core.data.category
 import voice.core.data.download.BookDownloadState
+import voice.core.data.isAudioSeries
 import voice.core.data.isAudiobookshelf
 import voice.core.data.isGoogleDrive
 import voice.core.data.repo.BookRepository
@@ -75,7 +76,7 @@ class BottomSheetViewModel(
       .value
     val download =
       when {
-        bookId.isAudiobookshelf ->
+        bookId.isAudiobookshelf || bookId.isAudioSeries ->
           remember {
               serverDownloads.states
                 .map { it[bookId] ?: BookDownloadState.NotDownloaded }
@@ -93,11 +94,17 @@ class BottomSheetViewModel(
             .value ?: return null
         else -> null
       }
+    val needsSdCard =
+      bookId.isAudiobookshelf &&
+        remember { serverDownloads.storage.map { it.sdCardMissing } }
+          .collectAsState(initial = false)
+          .value
     val askForNotifications =
       produceState<Boolean?>(initialValue = null) {
           value =
             when {
-              bookId.isAudiobookshelf -> serverDownloads.shouldAskForNotifications()
+              bookId.isAudiobookshelf || bookId.isAudioSeries ->
+                serverDownloads.shouldAskForNotifications()
               bookId.isGoogleDrive -> googleDriveDownloads.shouldAskForNotifications()
               else -> false
             }
@@ -134,6 +141,7 @@ class BottomSheetViewModel(
       bookSize =
         book.chapters.takeIf { chapters -> chapters.all { it.fileSize > 0 } }?.sumOf { it.fileSize }
           ?: 0L,
+      needsSdCard = needsSdCard,
       askForNotifications = askForNotifications,
     )
   }
@@ -144,10 +152,12 @@ class BottomSheetViewModel(
     hasDriveAccount: Boolean,
     download: BookDownloadState?,
   ): BookSource? {
-    if (serverName == null && !hasDriveAccount) return null
     val downloadStatus =
       if (download is BookDownloadState.Downloaded) BookSource.Download.Done
       else BookSource.Download.None
+    // product: a free book always tells where it comes from, as it is no file of the listener
+    if (bookId.isAudioSeries) return BookSource.AudioSeries(downloadStatus)
+    if (serverName == null && !hasDriveAccount) return null
     return when {
       bookId.isAudiobookshelf ->
         serverName?.let { BookSource.Server(name = it, download = downloadStatus) }

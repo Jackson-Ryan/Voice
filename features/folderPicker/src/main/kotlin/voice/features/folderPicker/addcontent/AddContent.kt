@@ -1,6 +1,8 @@
 package voice.features.folderPicker.addcontent
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.retain
 import androidx.navigation3.runtime.NavEntry
 import dev.zacsweers.metro.AppScope
@@ -52,5 +54,7 @@ fun AddContent(origin: Origin) {
     onHelpSurvey = viewModel::openHelpSurvey,
     onConnectAudiobookshelf = viewModel::connectAudiobookshelf,
     onConnectGoogleDrive = viewModel::connectGoogleDrive,
+    onFindFreeBooks = viewModel::findFreeBooks,
+    showFreeBooks = remember(viewModel) { viewModel.showFreeBooks }.collectAsState(false).value,
   )
 }

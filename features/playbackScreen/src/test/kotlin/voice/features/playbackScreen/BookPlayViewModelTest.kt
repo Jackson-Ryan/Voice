@@ -55,6 +55,8 @@ import voice.core.kioskmode.KioskModeFeatureFlag
 import voice.core.playback.CurrentBookResolver
 import voice.core.playback.LastPlaybackSpeedStore
 import voice.core.playback.LivePlaybackState
+import voice.core.playback.PlaybackError
+import voice.core.playback.PlaybackFailure
 import voice.core.playback.PlayerController
 import voice.core.playback.SeekTimeStore
 import voice.core.playback.history.ListeningHistoryRecorder
@@ -174,6 +176,7 @@ class BookPlayViewModelTest {
       sleepTimerPreferenceStore = SleepTimerPreferenceStore(sleepTimerDataStore),
       seekTimeStore = SeekTimeStore(MemoryDataStore(20.seconds)),
       bookId = book.id,
+      audioSeriesRefresh = mockk(relaxUnitFun = true),
       dispatcherProvider =
         DispatcherProvider(scope.coroutineContext, scope.coroutineContext, scope.coroutineContext),
       kioskModeFeatureFlag = KioskModeFeatureFlag(MemoryFeatureFlag(false)),
@@ -462,6 +465,41 @@ class BookPlayViewModelTest {
   }
 
   @Test
+  fun `the screen shows each failure until the book resumes`() = scope.runTest {
+    val live = MutableStateFlow<LivePlaybackState?>(null)
+    val viewModel = viewModel(livePlaybackFlow = live)
+    val failed =
+      LivePlaybackState(
+        bookId = book.id,
+        chapterId = book.chapters.first().id,
+        positionMs = 0L,
+        isPlaying = false,
+        playbackSpeed = 1F,
+        failure = PlaybackFailure(PlaybackError.Network, 1L),
+      )
+
+    backgroundScope
+      .launchStartedMolecule { viewModel.viewState() }
+      .test {
+        assertNull(awaitItem())
+        assertNull(awaitItem()!!.playbackFailure)
+        live.value = failed
+        assertEquals(failed.failure, awaitItem()!!.playbackFailure)
+        val repeated = PlaybackFailure(PlaybackError.Network, 2L)
+        live.value = failed.copy(failure = repeated)
+        assertEquals(repeated, awaitItem()!!.playbackFailure)
+        live.value =
+          failed.copy(
+            isPlaying = true,
+            wantsPlayback = true,
+            showsPauseButton = true,
+            failure = null,
+          )
+        assertNull(awaitItem()!!.playbackFailure)
+      }
+  }
+
+  @Test
   fun `viewState prefers live playback state when feature flag is enabled`() = scope.runTest {
     val persistedBook = book()
     val livePlaybackFlow = MutableStateFlow<LivePlaybackState?>(null)
@@ -484,7 +522,9 @@ class BookPlayViewModelTest {
             bookId = persistedBook.id,
             chapterId = persistedBook.chapters.first().id,
             positionMs = 1.minutes.inWholeMilliseconds,
-            isPlaying = true,
+            isPlaying = false,
+            wantsPlayback = true,
+            showsPauseButton = true,
             playbackSpeed = 1F,
           )
 
@@ -1219,6 +1259,7 @@ class BookPlayViewModelTest {
       sleepTimerPreferenceStore = SleepTimerPreferenceStore(sleepTimerDataStore),
       seekTimeStore = SeekTimeStore(MemoryDataStore(20.seconds)),
       bookId = book.id,
+      audioSeriesRefresh = mockk(relaxUnitFun = true),
       dispatcherProvider =
         DispatcherProvider(
           main = scope.coroutineContext,

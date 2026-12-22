@@ -9,6 +9,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.SerializationException
 import voice.core.audiobookshelf.account.Account
 import voice.core.audiobookshelf.account.SyncedProgress
 import voice.core.audiobookshelf.account.SyncedProgressStore
@@ -17,13 +18,15 @@ import voice.core.audiobookshelf.api.ProgressUpdate
 import voice.core.audiobookshelf.http.AudiobookshelfHttp
 import voice.core.audiobookshelf.itemId
 import voice.core.data.Book
-import voice.core.data.BookContent
 import voice.core.data.BookId
 import voice.core.data.ListeningEvent
 import voice.core.data.isAudiobookshelf
 import voice.core.data.repo.BookRepository
 import voice.core.logging.api.Logger
 import voice.core.playback.PlayerController
+import voice.core.playback.RemotePosition
+import voice.core.playback.RemotePositionResult
+import voice.core.playback.RemoteProgress
 import voice.core.playback.overlay
 import voice.core.playback.playstate.PlayStateManager
 
@@ -40,6 +43,7 @@ internal class ProgressSync(
   private val syncedProgressStore: SyncedProgressStore,
   private val playStateManager: PlayStateManager,
   private val playerController: PlayerController,
+  private val remoteProgress: RemoteProgress,
 ) {
 
   private val mutex = Mutex()
@@ -47,6 +51,7 @@ internal class ProgressSync(
   suspend fun syncAll(
     account: Account,
     serverProgress: List<AbsMediaProgress>,
+    beforeLibrary: Boolean = false,
   ) = mutex.withLock {
     val progressByItem =
       serverProgress
@@ -61,10 +66,51 @@ internal class ProgressSync(
         val itemId = stale.id.itemId ?: return@forEach
         // guard: read right before deciding, as sending the books before can take a while
         val book = bookRepository.get(stale.id) ?: return@forEach
-        sync(account, book, syncedProgress[book.id.value], progressByItem[itemId], changes)
+        val server = progressByItem[itemId]
+        // guard: another length means the server replaced the files. A place set now moves when
+        // the library sync brings the new files, and then looks like a place of this device.
+        if (
+          beforeLibrary &&
+            server != null &&
+            abs(server.duration * 1000 - book.duration) > POSITION_TOLERANCE_MS
+        )
+          return@forEach
+        sync(account, book, syncedProgress[book.id.value], server, changes)
       }
-    // perf: one write each, as each write of a book updates the whole library
-    bookRepository.updateBooks(changes.positions.keys) { changes.positions.getValue(it.id)(it) }
+    write(changes)
+  }
+
+  suspend fun pull(
+    account: Account,
+    bookId: BookId,
+  ) = mutex.withLock {
+    val itemId = bookId.itemId ?: return@withLock
+    val server =
+      try {
+        http.authenticatedApi(account.serverUrl).progress(itemId).body()
+      } catch (_: IOException) {
+        null
+      } catch (e: SerializationException) {
+        Logger.w(e, "The server answered in an unexpected way")
+        null
+      } ?: return@withLock
+    val book = bookRepository.get(bookId) ?: return@withLock
+    val changes = Changes()
+    sync(account, book, syncedProgressStore.data.first()[bookId.value], server, changes)
+    write(changes)
+  }
+
+  private suspend fun write(changes: Changes) {
+    val results = remoteProgress.apply(changes.imports.map { it.first })
+    for ((position, progress) in changes.imports) {
+      val id = position.book.id
+      when (results.getValue(id)) {
+        RemotePositionResult.Applied,
+        RemotePositionResult.AlreadyCurrent -> changes.synced[id.value] = progress
+        RemotePositionResult.LocalChange,
+        RemotePositionResult.Retry -> Unit
+      }
+    }
     if (changes.synced.isNotEmpty()) syncedProgressStore.updateData { it + changes.synced }
   }
 
@@ -111,64 +157,19 @@ internal class ProgressSync(
     }
 
     when {
-      serverChanged && !localChanged -> applyServer(book, server, changes)
-      serverChanged && localChanged -> {
-        if (
-          isPlaying(book.id) || book.content.lastPlayedAt.toEpochMilliseconds() > server.lastUpdate
-        ) {
-          send(account, book, server.lastUpdate)?.let { changes.synced[book.id.value] = it }
-        } else {
-          applyServer(book, server, changes)
-        }
+      serverChanged &&
+        localChanged &&
+        (wantsPlayback(book.id) ||
+          book.content.lastPlayedAt.toEpochMilliseconds() > server.lastUpdate) -> {
+        send(account, book, server.lastUpdate)?.let { changes.synced[book.id.value] = it }
       }
+      serverChanged -> if (!wantsPlayback(book.id)) changes.queueImport(book, serverProgress)
       localChanged -> {
         send(account, book, synced?.serverLastUpdate ?: 0)?.let {
           changes.synced[book.id.value] = it
         }
       }
     }
-  }
-
-  private suspend fun applyServer(
-    book: Book,
-    server: AbsMediaProgress,
-    changes: Changes,
-  ) {
-    val serverProgress = book.progressOnServer(server)
-    if (isPlaying(book.id)) {
-      // product: what plays here is newer than anything on the server
-      return
-    }
-    if (book.movedAwayFrom(serverProgress)) {
-      val position = book.positionAt(serverProgress.positionMs)
-      Logger.d("Taking over the position ${serverProgress.positionMs} from the server")
-      val live = playerController.livePlaybackState(book.id)
-      if (live != null) {
-        playerController.setPosition(
-          time = position.positionInChapter,
-          id = position.chapterId,
-          source = ListeningEvent.Source.OtherDevice,
-        )
-      }
-      changes.positions[book.id] = { content ->
-        // guard: a pause, a seek or a play since then is newer
-        if (
-          content.currentChapter != book.content.currentChapter ||
-            content.positionInChapter != book.content.positionInChapter ||
-            content.lastPlayedAt != book.content.lastPlayedAt
-        ) {
-          content
-        } else {
-          content.copy(
-            currentChapter = position.chapterId,
-            positionInChapter = position.positionInChapter,
-            lastPlayedAt =
-              maxOf(content.lastPlayedAt, Instant.fromEpochMilliseconds(server.lastUpdate)),
-          )
-        }
-      }
-    }
-    changes.synced[book.id.value] = serverProgress
   }
 
   private suspend fun send(
@@ -178,8 +179,10 @@ internal class ProgressSync(
   ): SyncedProgress? {
     // guard: while the book plays, the stored position lags behind
     val book =
-      playerController.livePlaybackState(stored.id)?.takeIf { it.isPlaying }?.let(stored::overlay)
-        ?: stored
+      playerController
+        .livePlaybackState(stored.id)
+        ?.takeIf { it.wantsPlayback }
+        ?.let(stored::overlay) ?: stored
     val itemId = book.id.itemId ?: return null
     val durationSeconds = book.duration / 1000.0
     val finished = book.isFinished
@@ -211,7 +214,7 @@ internal class ProgressSync(
     }
   }
 
-  private fun isPlaying(bookId: BookId): Boolean {
+  private fun wantsPlayback(bookId: BookId): Boolean {
     return playStateManager.playState == PlayStateManager.PlayState.Playing(bookId)
   }
 
@@ -268,5 +271,22 @@ private const val BOOK_START_MS = 1_000
 
 private class Changes {
   val synced = mutableMapOf<String, SyncedProgress>()
-  val positions = mutableMapOf<BookId, (BookContent) -> BookContent>()
+  val imports = mutableListOf<Pair<RemotePosition, SyncedProgress>>()
+
+  fun queueImport(book: Book, progress: SyncedProgress) {
+    val position =
+      if (book.movedAwayFrom(progress)) book.positionAt(progress.positionMs)
+      else BookPosition(book.content.currentChapter, book.content.positionInChapter)
+    imports +=
+      RemotePosition(
+        book = book,
+        chapterId = position.chapterId,
+        positionInChapter = position.positionInChapter,
+        playedAt =
+          maxOf(
+            book.content.lastPlayedAt,
+            Instant.fromEpochMilliseconds(progress.serverLastUpdate),
+          ),
+      ) to progress
+  }
 }

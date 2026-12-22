@@ -1,0 +1,265 @@
+package voice.features.freeBooks
+
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.util.Locale
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import org.junit.Rule
+import org.junit.runner.RunWith
+import voice.core.freebooks.FreeBookLanguage
+import voice.core.ui.VoiceTheme
+
+@RunWith(AndroidJUnit4::class)
+class FreeBooksScreenTest {
+
+  @get:Rule val compose = createComposeRule()
+
+  private val wolf =
+    FreeBookViewState(
+      identifier = "wolf-359",
+      title = "Wolf 359",
+      author = "Kinda Evil Genius Productions",
+      cover = "",
+      inLibrary = false,
+    )
+  private val blackout =
+    FreeBookViewState(
+      identifier = "blackout",
+      title = "Blackout",
+      author = "QCODE & Endeavor Content",
+      cover = "",
+      inLibrary = true,
+    )
+  private val series = FreeBooksContent.Books(listOf(wolf, blackout))
+
+  @Test
+  fun `free audio series opens directly on the series without tabs or genres`() {
+    setContent(series)
+
+    compose.onNodeWithText("Free audio series").assertExists()
+    compose.onNodeWithText("Audio dramas and stories, episode by episode").assertExists()
+    compose.onNodeWithText("Search title or creator").assertExists()
+    compose
+      .onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+      .assertDoesNotExist()
+    compose.onNodeWithText("Mystery").assertDoesNotExist()
+    compose.onNodeWithText("Wolf 359").assertExists()
+    compose.onNodeWithText("Kinda Evil Genius Productions").assertExists()
+  }
+
+  @Test
+  fun `the shelf shows the selected language`() {
+    setContent(series, language = FreeBookLanguage.German)
+
+    compose.onNodeWithText("German").assertExists()
+  }
+
+  @Test
+  fun `a search without results shows the search text`() {
+    setContent(FreeBooksContent.Empty("qwertz"))
+
+    compose.onNodeWithText("No audio series found for “qwertz”.").assertExists()
+  }
+
+  @Test
+  fun `the sheet shows the title, creator, episode count, length, description and add to library`() {
+    var added = 0
+    setSheet(
+      wolf,
+      duration = 38.hours,
+      chapterCount = 61,
+      description = "Life aboard a space station.",
+      onAdd = { added++ },
+    )
+
+    compose.onNodeWithText("Wolf 359").assertExists()
+    compose.onNodeWithText("Kinda Evil Genius Productions").assertExists()
+    compose.onNodeWithText("61 episodes · 38 hr").assertExists()
+    compose.onNodeWithText("Life aboard a space station.").assertExists()
+    compose.onNodeWithText("Add to library").assertIsEnabled().performClick()
+
+    assertEquals(expected = 1, actual = added)
+  }
+
+  @Test
+  fun `the sheet, a feed with the mark explicit, explicit is next to the number of episodes`() {
+    setSheet(wolf, duration = 38.hours, chapterCount = 61, explicit = true)
+
+    compose.onNodeWithText("61 episodes · Explicit · 38 hr").assertExists()
+  }
+
+  @Test
+  fun `the sheet, a feed without the mark, no explicit`() {
+    setSheet(wolf, duration = 38.hours, chapterCount = 61)
+
+    compose.onNodeWithText("Explicit", substring = true).assertDoesNotExist()
+  }
+
+  @Test
+  fun `the sheet of a series, under the button, a free podcast and episodes may contain ads`() {
+    setSheet(wolf)
+
+    compose.onNodeWithText("A free podcast. Episodes may contain ads.").assertExists()
+  }
+
+  @Test
+  fun `the sheet of a series, the cover has a play button that plays a sample`() {
+    var sampled = 0
+    setSheet(wolf, onSampleClick = { sampled++ })
+
+    compose.onNodeWithContentDescription("Play a sample").performClick()
+
+    assertEquals(expected = 1, actual = sampled)
+  }
+
+  @Test
+  fun `a series with one episode has one episode`() {
+    setSheet(wolf, duration = Duration.ZERO, chapterCount = 1)
+
+    compose.onNodeWithText("1 episode").assertExists()
+  }
+
+  @Test
+  fun `the language sheet offers English and German`() {
+    var selected: FreeBookLanguage? = null
+    setContent(series, onLanguageSelect = { selected = it })
+
+    compose.onNodeWithContentDescription("Series language, English").performClick()
+    compose
+      .onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+      .assertCountEquals(2)
+    compose.onNodeWithText("German").performClick()
+
+    assertEquals(expected = FreeBookLanguage.German, actual = selected)
+  }
+
+  @Test
+  fun `a language has its name in the language of the app`() {
+    assertEquals(
+      expected = "Deutsch",
+      actual = FreeBookLanguage.German.displayName(Locale.GERMAN),
+    )
+    assertEquals(
+      expected = "Anglais",
+      actual = FreeBookLanguage.English.displayName(Locale.FRENCH),
+    )
+  }
+
+  @Test
+  fun `a shelf error offers to try again`() {
+    var retries = 0
+    setContent(FreeBooksContent.Error, onRetry = { retries++ })
+
+    compose.onNodeWithText("Something went wrong 😢").assertExists()
+    compose.onNodeWithText("Try again").performScrollTo().performClick()
+
+    assertEquals(expected = 1, actual = retries)
+  }
+
+  @Test
+  fun `a series in the library has a check mark on the cover`() {
+    setContent(series)
+
+    compose
+      .onNodeWithText("Blackout")
+      .assert(
+        SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "In your library"),
+      )
+    compose
+      .onNodeWithText("Wolf 359")
+      .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+  }
+
+  @Test
+  fun `the sheet, a sample plays, the button on the cover stops it`() {
+    setSheet(wolf, sample = SampleState.Playing)
+
+    compose.onNodeWithContentDescription("Stop the sample").assertExists()
+  }
+
+  @Test
+  fun `the sheet of a series in the library can't add it again`() {
+    setSheet(blackout)
+
+    compose.onNodeWithText("In your library").assertIsNotEnabled()
+  }
+
+  @Test
+  fun `a length has hours and minutes`() {
+    assertEquals(expected = "11 hr, 4 min", actual = lengthText(11.hours + 4.minutes, Locale.US))
+    assertEquals(expected = "45 min", actual = lengthText(45.minutes, Locale.US))
+  }
+
+  private fun setContent(
+    content: FreeBooksContent,
+    language: FreeBookLanguage = FreeBookLanguage.English,
+    onLanguageSelect: (FreeBookLanguage) -> Unit = {},
+    onRetry: () -> Unit = {},
+  ) {
+    compose.setContent {
+      VoiceTheme {
+        FreeBooks(
+          viewState = FreeBooksViewState(language = language, content = content, sheet = null),
+          query = TextFieldState(),
+          onBack = {},
+          onLanguageSelect = onLanguageSelect,
+          onBookClick = {},
+          onRetry = onRetry,
+          onDetailRetry = {},
+          onAdd = {},
+          onSampleClick = {},
+          onSheetDismiss = {},
+        )
+      }
+    }
+  }
+
+  private fun setSheet(
+    book: FreeBookViewState,
+    duration: Duration = 11.hours,
+    sample: SampleState = SampleState.Stopped,
+    description: String? = null,
+    explicit: Boolean = false,
+    chapterCount: Int = 12,
+    onAdd: () -> Unit = {},
+    onSampleClick: () -> Unit = {},
+  ) {
+    compose.setContent {
+      VoiceTheme {
+        FreeBookSheetContent(
+          viewState =
+            FreeBookSheetViewState(
+              book = book,
+              detail =
+                FreeBookSheetViewState.Detail.Loaded(
+                  chapterCount = chapterCount,
+                  duration = duration,
+                  description = description,
+                  sample = sample,
+                  explicit = explicit,
+                ),
+            ),
+          onAdd = onAdd,
+          onSampleClick = onSampleClick,
+          onRetry = {},
+        )
+      }
+    }
+  }
+}

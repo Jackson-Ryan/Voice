@@ -35,6 +35,7 @@ import voice.core.playback.misc.VolumeGain
 import voice.core.playback.notification.MainActivityIntentProvider
 import voice.core.playback.player.DurationInconsistenciesUpdater
 import voice.core.playback.player.OnlyAudioRenderersFactory
+import voice.core.playback.player.PlaybackLoadErrorPolicy
 import voice.core.playback.player.VoicePlayer
 import voice.core.playback.player.onAudioSessionIdChanged
 import voice.core.playback.player.streamBuffer
@@ -76,6 +77,7 @@ object PlaybackModule {
       )
     val extractorsFactory = DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
     return DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
+      .setLoadErrorHandlingPolicy(PlaybackLoadErrorPolicy())
   }
 
   @Provides
@@ -131,14 +133,17 @@ object PlaybackModule {
         }
         player.addListener(
           object : Player.Listener {
-            // platform: a server book streams, and over Wi-Fi that needs the Wi-Fi to stay awake
-            // while the screen is off
+            // platform: a server book or a free book streams, and over Wi-Fi that needs the Wi-Fi
+            // to stay awake while the screen is off
             override fun onMediaItemTransition(
               mediaItem: MediaItem?,
               reason: Int,
             ) {
               val scheme = mediaItem?.localConfiguration?.uri?.scheme
-              val streams = scheme == AUDIOBOOKSHELF_SCHEME || scheme == GOOGLE_DRIVE_SCHEME
+              val streams =
+                scheme == AUDIOBOOKSHELF_SCHEME ||
+                  scheme == GOOGLE_DRIVE_SCHEME ||
+                  scheme == "https"
               player.setWakeMode(if (streams) C.WAKE_MODE_NETWORK else C.WAKE_MODE_LOCAL)
             }
 

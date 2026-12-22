@@ -51,12 +51,11 @@ private fun SyncedText.isFrom(files: String?): Boolean = value != null && value 
 
 private fun List<Book>.played(): Book = maxBy { it.content.lastPlayedAt }
 
-private fun BookContent.place(): SyncedPlace? {
+internal fun BookContent.place(): SyncedPlace? {
   if (lastPlayedAt == Instant.fromEpochMilliseconds(0)) return null
   return SyncedPlace(
     file = currentChapterIndex,
     position = positionInChapter,
-    speed = playbackSpeed,
     playedAt = lastPlayedAt.toEpochMilliseconds(),
   )
 }

@@ -4,6 +4,7 @@ import android.app.Notification
 import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
+import androidx.media3.exoplayer.offline.DefaultDownloadIndex
 import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadManager
 import androidx.media3.exoplayer.offline.DownloadRequest
@@ -21,6 +22,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -35,9 +38,11 @@ import kotlinx.coroutines.withContext
 import voice.core.audiobookshelf.ServerDownloads
 import voice.core.audiobookshelf.account.PreferencesStore
 import voice.core.data.BookId
+import voice.core.data.ChapterId
 import voice.core.data.download.BookDownload
 import voice.core.data.download.BookDownloadState
 import voice.core.data.download.WaitingFor
+import voice.core.data.isAudioSeries
 import voice.core.data.isAudiobookshelf
 import voice.core.data.repo.BookRepository
 import voice.core.logging.api.Logger
@@ -52,22 +57,36 @@ internal constructor(
   private val bookRepository: BookRepository,
   private val preferencesStore: PreferencesStore,
   private val notifications: DownloadNotifications,
+  sdCard: SdCard,
 ) : ServerDownloads {
 
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
   private val files = MutableStateFlow<Map<String, FileDownload>>(emptyMap())
+  private val refused = MutableStateFlow<Map<String, FileDownload>>(emptyMap())
   private val notMetRequirements = MutableStateFlow(0)
   private val initialized = MutableStateFlow(false)
   private var ticking = false
   private var appVisible = false
 
+  override val storage: SharedFlow<DownloadStorageState> =
+    combine(preferencesStore.data, sdCard.present) { preferences, present ->
+        DownloadStorageState(preferences.downloadStorage, present)
+      }
+      .distinctUntilChanged()
+      .shareIn(scope, SharingStarted.Eagerly, replay = 1)
+
+  // product: while the SD card is missing its downloads count as not there
+  private val present: Flow<Map<String, FileDownload>> =
+    combine(files, refused, storage) { files, refused, storage ->
+      if (storage.sdCardMissing) refused else files
+    }
+
   internal val downloadManager: DownloadManager by lazy {
+    val executor = Executors.newFixedThreadPool(2)
     DownloadManager(
         context,
-        media.databaseProvider,
-        media.cache,
-        media.downloadDataSourceFactory,
-        Executors.newFixedThreadPool(2),
+        DefaultDownloadIndex(media.databaseProvider),
+        { request -> media.downloader(request, executor) },
       )
       .apply {
         maxParallelDownloads = 2
@@ -116,7 +135,7 @@ internal constructor(
   private val tracked: StateFlow<Map<BookId, BookDownload>?> =
     combine(
         initialized,
-        files,
+        present,
         notMetRequirements,
         bookRepository.flow(),
       ) { initialized, files, notMetRequirements, books ->
@@ -128,7 +147,7 @@ internal constructor(
             else -> null
           }
         books
-          .filter { it.id.isAudiobookshelf }
+          .filter { it.id.isAudiobookshelf || it.id.isAudioSeries }
           .mapNotNull { book ->
             val state =
               bookDownloadState(book.chapters, files, waitingFor) ?: return@mapNotNull null
@@ -147,6 +166,18 @@ internal constructor(
       val manager = downloadManager
       manager.requirements = requirements(preferencesStore.data.first().downloadOverMobileData)
       notMetRequirements.value = manager.notMetRequirements
+      // guard: downloads to a missing SD card would fail, they wait for the card instead
+      storage
+        .map { it.sdCardMissing }
+        .distinctUntilChanged()
+        .collect { missing ->
+          manager.setStopReason(
+            null,
+            if (missing) STOP_REASON_SD_CARD_MISSING else Download.STOP_REASON_NONE,
+          )
+          val waiting = files.value.values.any { it.state == Download.STATE_STOPPED }
+          if (!missing && waiting && appVisible) startService()
+        }
     }
     notifyResults()
   }
@@ -175,7 +206,7 @@ internal constructor(
       .distinctUntilChanged()
 
   override val usedBytes: Flow<Long> =
-    files
+    present
       .map { files ->
         files.values.sumOf { it.bytesDownloaded }
       }
@@ -191,6 +222,14 @@ internal constructor(
     }
   }
 
+  override suspend fun setStorage(storage: DownloadStorage) {
+    removeAll()
+    initialized.first { it }
+    files.first { it.isEmpty() }
+    preferencesStore.updateData { it.copy(downloadStorage = storage) }
+    withContext(Dispatchers.IO) { media.clearCache() }
+  }
+
   override suspend fun shouldAskForNotifications(): Boolean =
     !preferencesStore.data.first().askedForNotifications
 
@@ -199,6 +238,15 @@ internal constructor(
   }
 
   override suspend fun download(bookId: BookId) {
+    if (storage.first().sdCardMissing) {
+      val book = bookRepository.get(bookId) ?: return
+      refused.update { refused ->
+        refused +
+          book.chapters.associate { it.id.value to FileDownload(bookId, Download.STATE_FAILED, 0) }
+      }
+      return
+    }
+    refused.value = emptyMap()
     if (addMissingFiles(bookId)) startService()
   }
 
@@ -206,7 +254,13 @@ internal constructor(
     remove(setOf(bookId))
   }
 
+  override suspend fun isDownloaded(chapterId: ChapterId): Boolean {
+    initialized.first { it }
+    return files.value[chapterId.value]?.state == Download.STATE_COMPLETED
+  }
+
   private suspend fun remove(bookIds: Set<BookId>) {
+    refused.update { refused -> refused.filterValues { it.bookId !in bookIds } }
     withContext(Dispatchers.Main) {
       files.value
         .filterValues { it.bookId in bookIds }
@@ -217,14 +271,29 @@ internal constructor(
   }
 
   override suspend fun removeAll() {
+    refused.value = emptyMap()
     withContext(Dispatchers.Main) {
       downloadManager.removeAllDownloads()
     }
     notifications.cancelResults()
   }
 
+  // product: the downloads of free books stay, they don't belong to the account
+  internal suspend fun removeServerDownloads() {
+    withContext(Dispatchers.Main) {
+      val manager = downloadManager
+      // order: before that, the downloads from the last run of Voice are unknown
+      initialized.first { it }
+      files.value.keys.filter(::isServerFile).forEach(manager::removeDownload)
+    }
+    notifications.cancelResults()
+  }
+
   internal suspend fun reconcile() {
-    val books = bookRepository.all().filter { it.id.isAudiobookshelf }
+    // guard: the files on a missing SD card can't be removed or added to
+    if (storage.first().sdCardMissing) return
+    val books =
+      bookRepository.all().filter { it.id.isAudiobookshelf || it.id.isAudioSeries }
     val current = books.flatMap { book -> book.chapters.map { it.id.value } }.toSet()
     val present = files.value
     // guard: by its book, as the server can replace all files of a book at once
@@ -283,7 +352,7 @@ internal constructor(
   }
 
   private suspend fun addMissingFiles(bookId: BookId): Boolean {
-    if (!bookId.isAudiobookshelf) return false
+    if (!bookId.isAudiobookshelf && !bookId.isAudioSeries) return false
     val book = bookRepository.get(bookId) ?: return false
     return withContext(Dispatchers.Main) {
       val present = files.value
@@ -355,6 +424,8 @@ internal constructor(
     }
   }
 }
+
+private const val STOP_REASON_SD_CARD_MISSING = 1
 
 private fun Download.bookId(): BookId? =
   request.data.takeIf { it.isNotEmpty() }?.decodeToString()?.let(::BookId)
