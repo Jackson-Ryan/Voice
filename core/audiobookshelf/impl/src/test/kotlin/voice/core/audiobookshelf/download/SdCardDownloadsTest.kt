@@ -49,6 +49,7 @@ import voice.core.audiobookshelf.account.PreferencesStore
 import voice.core.audiobookshelf.http.AudiobookshelfHttp
 import voice.core.data.Book
 import voice.core.data.Chapter
+import voice.core.data.download.BookDownloadState
 
 @RunWith(AndroidJUnit4::class)
 class SdCardDownloadsTest {
