@@ -3,6 +3,7 @@
 Voice is a modular Android audiobook player.
 
 - Build the app: `./gradlew :app:assembleFossDebug`.
+- Run builds, tests, compilers, package managers and scripts on the Google Colab MCP server with the `colab-compute` skill. Do not run heavy commands on the local VM. Keep local commands to file edits, `git` and `gh`.
 - If installing a debug build fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, the installed app was signed with a different key. Never uninstall it to get around this, as that wipes the user's library. Ask the user instead.
 - Local builds take a version code from the clock, above every release so far. If an install still fails with `INSTALL_FAILED_VERSION_DOWNGRADE`, `adb install -r -d` works over an installed debug build. Otherwise ask the user, never uninstall.
 - Write new scripts in TypeScript, in `scripts/` or in the `scripts/` folder of a skill. They run directly on Node 24.2+.
