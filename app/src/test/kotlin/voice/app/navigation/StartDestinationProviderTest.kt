@@ -22,6 +22,7 @@ import org.junit.runner.RunWith
 import voice.core.audiobookshelf.ServerLibrary
 import voice.core.data.BookId
 import voice.core.data.store.CurrentBookStore
+import voice.core.googledrive.GoogleDriveAccount
 import voice.core.playback.PlayerController
 import voice.features.onboarding.OnboardingCompletedStore
 import voice.navigation.Destination
@@ -58,6 +59,7 @@ class StartDestinationProviderTest {
       currentBookStore = mockk(),
       playerController = mockk(),
       serverAccount = mockk { coEvery { isConnected() } returns false },
+      googleDriveAccount = mockk { coEvery { isConnected() } returns false },
       freeBookLibrary = mockk { every { hasBooks } returns flowOf(hasFreeBooks) },
       serverLibrary = serverLibrary,
       scope = scope.backgroundScope,
