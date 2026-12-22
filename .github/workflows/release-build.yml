@@ -1,0 +1,57 @@
+name: Temporary Release Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Set up signing and Google services
+        env:
+          GH_SIGNING_KEYSTORE: ${{ secrets.GH_SIGNING_KEYSTORE }}
+          GH_SIGNING_STORE_PASSWORD: ${{ secrets.GH_SIGNING_STORE_PASSWORD }}
+          GH_SIGNING_KEY_ALIAS: ${{ secrets.GH_SIGNING_KEY_ALIAS }}
+          GH_SIGNING_KEY_PASSWORD: ${{ secrets.GH_SIGNING_KEY_PASSWORD }}
+          GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES }}
+        run: |
+          mkdir -p signing app/src/play
+          echo "$GH_SIGNING_KEYSTORE" | base64 --decode > signing/signing.keystore
+          cat > signing/signing.properties <<PROPS
+          STORE_PASSWORD=$GH_SIGNING_STORE_PASSWORD
+          KEY_ALIAS=$GH_SIGNING_KEY_ALIAS
+          KEY_PASSWORD=$GH_SIGNING_KEY_PASSWORD
+          PROPS
+          echo "$GOOGLE_SERVICES" | base64 --decode > app/src/play/google-services.json
+
+      - name: Build release APKs
+        run: |
+          ./gradlew :app:assembleFossRelease :app:assemblePlayRelease \
+            -Pvoice.versionName=26.12.6 \
+            -Pvoice.versionCode=5466379 \
+            --no-daemon
+          mkdir -p artifacts
+          cp app/build/outputs/apk/foss/release/app-foss-release.apk artifacts/voice-foss-release.apk
+          cp app/build/outputs/apk/play/release/app-play-release.apk artifacts/voice-release.apk
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: release-apks
+          path: artifacts/
+          if-no-files-found: warn
+
+      - name: Run unit tests
+        run: ./gradlew voiceUnitTest --no-daemon
