@@ -106,12 +106,6 @@ class BookPlayViewModel(
     field = mutableStateOf<BookPlayDialogViewState?>(null)
 
   init {
-    // product: a playing book goes on, only an idle player switches to the opened book
-    inOrder {
-      if (playStateManager.playState !is PlayStateManager.PlayState.Playing) {
-        selectBook()
-      }
-    }
     scope.launch { audioSeriesRefresh.refresh(bookId) }
   }
 
