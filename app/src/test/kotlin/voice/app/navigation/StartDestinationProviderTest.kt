@@ -108,6 +108,7 @@ class StartDestinationProviderTest {
       currentBookStore = mockk<CurrentBookStore> { every { data } returns flowOf(currentBook) },
       playerController = playerController,
       serverAccount = mockk(),
+      googleDriveAccount = mockk(),
       freeBookLibrary = mockk(),
       serverLibrary = serverLibrary,
       scope = scope.backgroundScope,
